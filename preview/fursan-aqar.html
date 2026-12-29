@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>الفرسان سيستم — العقارات</title>
+<meta name="theme-color" content="#07070b" />
+<meta name="description" content="عقارات مكتب الفرسان — شقق ومحلات وأراضٍ وفيلات في شرق القاهرة." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#07070b; --card:#0f0f16; --line:#1e1c17; --line2:#2b2721;
+  --gold:#d9b25f; --gold2:#f2d9a4; --text:#f4efe6; --muted:#a8a195; --dim:#837c70;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+
+/* ===== header ===== */
+.top{position:sticky;top:0;z-index:40;background:rgba(7,7,11,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(217,178,95,.07)}
+.topin{display:flex;align-items:center;gap:10px;padding:9px 14px;max-width:520px;margin:0 auto;min-height:58px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#1c1710,#0a0a0f);border:1px solid #3a3122;display:grid;place-items:center;flex:0 0 auto}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-size:16px;font-weight:800;color:var(--gold2);line-height:1.25}
+.brand span{font-size:11.5px;color:var(--dim);line-height:1.3}
+.iconbtn{margin-inline-start:auto;width:40px;height:40px;border-radius:12px;background:#12121a;border:1px solid var(--line2);display:grid;place-items:center;color:var(--gold2)}
+.iconbtn:active{transform:scale(.96)}
+
+/* ===== sample banner ===== */
+.demo{background:linear-gradient(90deg,#241d10,#191510);border-bottom:1px solid #3a2f1c;color:#e8cf95;font-size:12.5px;text-align:center;padding:6px 12px;letter-spacing:.1px}
+
+/* ===== search ===== */
+.searchwrap{padding:12px 0 2px;position:relative}
+.searchwrap svg{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-40%);color:var(--dim);pointer-events:none}
+input.search{width:100%;height:48px;background:#12121a;border:1px solid var(--line2);border-radius:14px;color:var(--text);font-size:15.5px;font-family:inherit;padding:0 42px 0 14px;outline:none}
+input.search::placeholder{color:#6f6a61}
+input.search:focus{border-color:#4a3f28;background:#15151e}
+
+/* ===== chips ===== */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 15px;border-radius:999px;border:1px solid var(--line2);background:#12121a;color:#d6cfc2;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.on{background:linear-gradient(180deg,#e6c47e,#c39a45);border-color:transparent;color:#171207;font-weight:800}
+
+/* ===== toolbar ===== */
+.toolbar{display:flex;align-items:center;gap:10px;padding:8px 0 12px}
+.filterbtn{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:#12121a;color:#e4dccb;font-size:14px;font-weight:700}
+.filterbtn.has{border-color:#5a4a29;color:var(--gold2);background:#171308}
+.count{font-size:13px;color:var(--muted);margin-inline-start:auto}
+.badge{min-width:19px;height:19px;border-radius:999px;background:var(--gold);color:#171207;font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+
+/* ===== cards ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px;display:block;width:100%;text-align:start;padding:0;color:inherit}
+.card:active{transform:scale(.994)}
+.ph{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#1b1b24,#0c0c12);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,7,11,.82);border:1px solid #3d3423;color:#e9d29e;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999;backdrop-filter:blur(4px)}
+.pcount{position:absolute;bottom:9px;inset-inline-end:9px;background:rgba(7,7,11,.78);color:#d9d2c4;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999;display:flex;align-items:center;gap:5px}
+.bd{padding:11px 14px 13px}
+.price{color:#eccd8b;font-weight:900;font-size:20px;line-height:1.3;display:flex;align-items:baseline;gap:6px}
+.price small{font-size:12.5px;font-weight:600;color:#a89771}
+.title{font-size:15.5px;font-weight:600;color:#f0ebe1;margin:1px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--muted)}
+.meta span+span::before{content:"·";color:#5b564d;margin-inline-end:9px;font-weight:700}
+.metarow{display:flex;align-items:center;gap:6px}
+.meta span{white-space:nowrap}
+
+/* ===== empty ===== */
+.empty{text-align:center;padding:46px 20px;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+
+/* ===== detail ===== */
+.gal{position:relative;background:#0a0a10}
+.galscroll{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3;max-height:320px}
+.galscroll::-webkit-scrollbar{display:none}
+.galscroll img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.dots{position:absolute;bottom:10px;inset-inline:0;display:flex;justify-content:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.35)}
+.dot.on{background:var(--gold);width:16px}
+.detailbody{padding:14px 14px 0}
+.dtitle{font-size:19px;font-weight:800;line-height:1.4;margin:0 0 4px}
+.dprice{color:#eccd8b;font-weight:900;font-size:25px;line-height:1.3}
+.dprice small{font-size:13px;color:#a89771;font-weight:600}
+.addr{color:var(--muted);font-size:14px;margin-bottom:12px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.spec{background:#0d0d14;border:1px solid var(--line);border-radius:13px;padding:9px 12px}
+.spec span{display:block;font-size:11.5px;color:var(--dim);line-height:1.4}
+.spec b{font-size:15px;font-weight:700;color:#eee7db}
+h3.sec{font-size:14px;color:var(--gold);margin:18px 0 6px;font-weight:700}
+.desc{font-size:14.5px;color:#cfc8bb;margin:0}
+.feats{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
+.feats li{font-size:14px;color:#d5cec1;display:flex;gap:8px;align-items:flex-start}
+.feats li::before{content:"";flex:0 0 auto;width:6px;height:6px;border-radius:999px;background:var(--gold);margin-top:9px}
+.note{font-size:12px;color:var(--dim);border:1px dashed #332c1e;border-radius:12px;padding:9px 11px;margin:16px 0 0;background:#0c0c11}
+.cta{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(7,7,11,0),rgba(7,7,11,.96) 34%);padding:14px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:9px;max-width:520px;margin:0 auto}
+.btn-wa{flex:1;height:52px;border-radius:15px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px}
+.btn-call{width:52px;height:52px;border-radius:15px;border:1px solid var(--line2);background:#12121a;color:var(--gold2);display:grid;place-items:center}
+
+/* ===== sheet ===== */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:61;background:#0b0b11;border-top:1px solid #2c2620;border-radius:20px 20px 0 0;max-width:520px;margin:0 auto;max-height:88vh;display:flex;flex-direction:column}
+.sheethead{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sheethead b{font-size:16px;font-weight:800}
+.sheethead button{margin-inline-start:auto;background:none;border:0;color:var(--muted);font-size:13.5px;font-weight:700;padding:6px}
+.sheetbody{padding:6px 16px 4px;overflow-y:auto}
+.flabel{display:block;font-size:12.5px;color:var(--gold);font-weight:700;margin:14px 0 7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input.num,select.sel{width:100%;height:46px;background:#12121a;border:1px solid var(--line2);border-radius:12px;color:var(--text);font-family:inherit;font-size:15px;padding:0 12px;outline:none}
+input.num::placeholder{color:#6f6a61}
+select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23948d80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:40px}
+.sheetfoot{display:flex;gap:9px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.btn-ghost{flex:0 0 40%;height:50px;border-radius:14px;border:1px solid var(--line2);background:#12121a;color:#ddd6c9;font-size:15px;font-weight:700}
+.btn-gold{flex:1;height:50px;border-radius:14px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-size:15.5px;font-weight:800}
+
+footer.pf{padding:18px 14px 34px;text-align:center;color:#6a655c;font-size:12px;line-height:1.9}
+footer.pf b{color:#a9a294;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+var OFFICE = { wa: "201228795861", tel: "+201228795861", show: "01228795861" };
+
+var IMG = function (id, w) {
+  return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=" + (w || 900) + "&q=65";
+};
+
+var L = [
+  {
+    id: 1, ref: "FR-101", type: "شقة", district: "النهضة",
+    title: "شقة 120م — 3 غرف — شارع 40",
+    area: 120, rooms: 3, baths: 2, floor: "الدور الثالث",
+    price: 3150000,
+    imgs: ["1600566753086-00f18fb6b3ea", "1560448204-e02f11c3d0e2", "1522708323590-d24dbb6b0267"],
+    desc: "شقة 120 متر في قلب النهضة، قريبة من شارع 40 والخدمات. تشطيب سوبر لوكس وثلاث غرف واسعة وصالة كبيرة. العمارة بها أسانسير وعداد كهرباء ومياه باسم المالك.",
+    feats: ["تشطيب سوبر لوكس", "أسانسير", "عداد كهرباء ومياه", "سند ملكية", "على بعد دقيقتين من شارع 40"]
+  },
+  {
+    id: 2, ref: "FR-102", type: "شقة", district: "السلام",
+    title: "شقة 95م — 2 غرف — مدينة السلام",
+    area: 95, rooms: 2, baths: 1, floor: "الدور الثاني",
+    price: 2400000,
+    imgs: ["1502672260266-1c1ef2d93688", "1493809842364-78817add7ffb", "1600566753086-00f18fb6b3ea"],
+    desc: "شقة 95 متر بحري، غرفتين وصالة، جاهزة للسكن. الشارع هادي وبعيد عن الزحمة، وقريبة من المدارس والمواصلات.",
+    feats: ["جاهزة للسكن", "فيو مفتوح", "شارع هادي", "قريبة من المواصلات"]
+  },
+  {
+    id: 3, ref: "FR-103", type: "شقة", district: "الشروق",
+    title: "شقة 140م — 3 غرف — الشروق",
+    area: 140, rooms: 3, baths: 2, floor: "الدور الأول",
+    price: 4200000,
+    imgs: ["1560448204-e02f11c3d0e2", "1600607687939-ce8a6c25118c", "1502672260266-1c1ef2d93688"],
+    desc: "شقة 140 متر في كمبوند بالشروق، ثلاث غرف وريسبشن كبير. الكمبوند به أمن على مدار اليوم ومساحات خضراء.",
+    feats: ["داخل كمبوند", "أمن 24 ساعة", "ريسبشن كبير", "مساحات خضراء", "عدادات مستقلة"]
+  },
+  {
+    id: 4, ref: "FR-104", type: "شقة", district: "العبور",
+    title: "شقة 110م — 3 غرف — العبور",
+    area: 110, rooms: 3, baths: 2, floor: "الدور الرابع",
+    price: 2850000,
+    imgs: ["1522708323590-d24dbb6b0267", "1493809842364-78817add7ffb", "1560448204-e02f11c3d0e2"],
+    desc: "شقة 110 متر بالعبور، ثلاث غرف وصالة، تشطيب جيد. قريبة من الأسواق والجامعة، ومناسبة للسكن أو التأجير.",
+    feats: ["تشطيب جيد", "أسانسير", "قريبة من الجامعة", "مناسبة للاستثمار"]
+  },
+  {
+    id: 5, ref: "FR-105", type: "شقة", district: "النزهة",
+    title: "شقة 130م — 3 غرف — النزهة",
+    area: 130, rooms: 3, baths: 2, floor: "الدور الخامس",
+    price: 5400000,
+    imgs: ["1600607687939-ce8a6c25118c", "1600566753086-00f18fb6b3ea", "1493809842364-78817add7ffb"],
+    desc: "شقة 130 متر بالنزهة، موقع مميز وقريبة من النادي. تشطيب حديث وغرف واسعة، مع سند ملكية واضح.",
+    feats: ["تشطيب حديث", "موقع مميز", "سند ملكية", "قريبة من النادي", "أسانسير"]
+  },
+  {
+    id: 6, ref: "FR-106", type: "شقة", district: "قباء",
+    title: "شقة 85م — 2 غرف — قباء",
+    area: 85, rooms: 2, baths: 1, floor: "الدور الثاني",
+    price: 2150000,
+    imgs: ["1493809842364-78817add7ffb", "1502672260266-1c1ef2d93688", "1522708323590-d24dbb6b0267"],
+    desc: "شقة 85 متر بقباء، مناسبة كبداية سكن أو للبيع بالتقسيط. تحتاج دهان بسيط فقط.",
+    feats: ["سعر مناسب", "غرفتين وصالة", "قريبة من الخدمات", "تحتاج دهان"]
+  },
+  {
+    id: 7, ref: "FR-107", type: "محل", district: "النهضة",
+    title: "محل 60م — واجهة — النهضة",
+    area: 60, rooms: 0, baths: 1, floor: "الدور الأرضي",
+    price: 3600000,
+    imgs: ["1441986300917-64674bd600d8", "1497366754035-f200968a6e72"],
+    desc: "محل 60 متر بواجهة زجاج كاملة على الشارع الرئيسي، في منطقة حركة ومحلات تجارية. مناسب لمحل ملابس أو صيدلية أو كافيه.",
+    feats: ["واجهة زجاج كاملة", "شارع رئيسي", "كهرباء 3 فاز", "حمام ومطبخ صغير", "حيوي"]
+  },
+  {
+    id: 8, ref: "FR-108", type: "محل", district: "جسر السويس",
+    title: "محل 85م — جسر السويس",
+    area: 85, rooms: 0, baths: 1, floor: "الدور الأرضي",
+    price: 4800000,
+    imgs: ["1497366754035-f200968a6e72", "1441986300917-64674bd600d8"],
+    desc: "محل 85 متر على جسر السويس بمساحة مفتوحة وارتفاع مناسب. الحركة عالية والواجهة واضحة للمارة والسيارات.",
+    feats: ["مساحة مفتوحة", "حركة عالية", "ارتفاع مناسب", "حمام", "سند ملكية"]
+  },
+  {
+    id: 9, ref: "FR-109", type: "أرض", district: "بدر",
+    title: "أرض 300م — بدر",
+    area: 300, rooms: 0, baths: 0, floor: "أرض فضاء",
+    price: 2700000,
+    imgs: ["1500382017468-9049fed747ef"],
+    desc: "قطعة أرض 300 متر بمدينة بدر، موقعها واضح ومستوية بالكامل. التراخيص والبناء حسب اشتراطات المدينة.",
+    feats: ["مستوية بالكامل", "موقع واضح", "سند ملكية", "مناسبة للبناء"]
+  },
+  {
+    id: 10, ref: "FR-110", type: "فيلا", district: "الشروق",
+    title: "فيلا 320م — 5 غرف — الشروق",
+    area: 320, rooms: 5, baths: 4, floor: "فيلا مستقلة",
+    price: 12500000,
+    imgs: ["1613490493576-7fde63acd811", "1512917774080-9991f1c4c750", "1600607687939-ce8a6c25118c"],
+    desc: "فيلا مستقلة 320 متر بالشروق، خمس غرف نوم وحمام سباحة وحديقة. تشطيب فاخر وجاهزة للسكن فورًا.",
+    feats: ["فيلا مستقلة", "حمام سباحة", "حديقة خاصة", "تشطيب فاخر", "سند ملكية", "جراج"]
+  },
+  {
+    id: 11, ref: "FR-111", type: "فيلا", district: "النزهة",
+    title: "فيلا 260م — 4 غرف — النزهة",
+    area: 260, rooms: 4, baths: 3, floor: "فيلا مستقلة",
+    price: 15000000,
+    imgs: ["1600585154340-be6161a56a0c", "1600596542815-ffad4c1539a9", "1560448204-e02f11c3d0e2"],
+    desc: "فيلا 260 متر بالنزهة على شارعين، أربع غرف وريسبشن كبير. الأرض ملكية وكل الأوراق سليمة.",
+    feats: ["على شارعين", "أربع غرف", "أرض ملكية", "ريسبشن كبير", "سند ملكية"]
+  },
+  {
+    id: 12, ref: "FR-112", type: "فيلا", district: "العبور",
+    title: "فيلا 400م — 5 غرف — العبور",
+    area: 400, rooms: 5, baths: 4, floor: "فيلا مستقلة",
+    price: 9800000,
+    imgs: ["1416331108676-a22ccb276e35", "1568605114967-8130f3a36994", "1600566753086-00f18fb6b3ea"],
+    desc: "فيلا 400 متر بالعبور بحديقة كبيرة، مناسبة للسكن العائلي. تحتاج تشطيب داخلي حسب ذوقك.",
+    feats: ["حديقة كبيرة", "مساحة 400 متر", "سند ملكية", "شارع واسع", "تحتاج تشطيب داخلي"]
+  }
+];
+
+var TYPES = ["الكل", "شقة", "محل", "أرض", "فيلا"];
+var DISTRICTS = [];
+(function () {
+  var seen = {};
+  for (var i = 0; i < L.length; i++) {
+    if (!seen[L[i].district]) { seen[L[i].district] = 1; DISTRICTS.push(L[i].district); }
+  }
+})();
+
+var state = { q: "", type: "الكل", district: "الكل", pmin: "", pmax: "", amin: "", amax: "", sort: "new" };
+
+function money(n) { return Number(n).toLocaleString("en-US"); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+
+function filtered() {
+  var q = state.q.trim();
+  var pmin = parseFloat(state.pmin) || 0;
+  var pmax = parseFloat(state.pmax) || Infinity;
+  var amin = parseFloat(state.amin) || 0;
+  var amax = parseFloat(state.amax) || Infinity;
+  var out = L.filter(function (l) {
+    if (state.type !== "الكل" && l.type !== state.type) return false;
+    if (state.district !== "الكل" && l.district !== state.district) return false;
+    if (l.price < pmin || l.price > pmax) return false;
+    if (l.area < amin || l.area > amax) return false;
+    if (q) {
+      var hay = (l.title + " " + l.district + " " + l.type + " " + l.ref + " " + l.desc).toLowerCase();
+      if (hay.indexOf(q.toLowerCase()) === -1) return false;
+    }
+    return true;
+  });
+  if (state.sort === "cheap") out.sort(function (a, b) { return a.price - b.price; });
+  else if (state.sort === "expensive") out.sort(function (a, b) { return b.price - a.price; });
+  else if (state.sort === "big") out.sort(function (a, b) { return b.area - a.area; });
+  return out;
+}
+
+function activeFilters() {
+  var n = 0;
+  if (state.type !== "الكل") n++;
+  if (state.district !== "الكل") n++;
+  if (state.pmin) n++;
+  if (state.pmax) n++;
+  if (state.amin) n++;
+  if (state.amax) n++;
+  return n;
+}
+
+var LOGO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d9b25f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01M15 11h.01"/></svg>';
+
+function header(title, sub, back) {
+  return '<div class="top"><div class="topin">' +
+    (back
+      ? '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="history.length>1?history.back():location.hash=\'#/\'" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
+      : '<div class="logo">' + LOGO + "</div>") +
+    '<div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div>" +
+    '<a class="iconbtn" href="https://wa.me/' + OFFICE.wa + '" aria-label="واتساب المكتب"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a11 11 0 0 1-5.6-4.9c-.4-.7-.6-1.4-.5-2 0-.5.5-1.4 1.1-1.6.2-.1.5-.1.7 0 .2 0 .3.1.5.5l.6 1.4c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6a8 8 0 0 0 3.3 2.8c.3.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.2.4.4 0 .1 0 .5-.1.9Z"/></svg></a>' +
+    "</div></div>";
+}
+
+function card(l) {
+  var meta = "<span>" + l.area + " م²</span>";
+  if (l.rooms) meta += "<span>" + l.rooms + " غرف</span>";
+  meta += "<span>" + esc(l.district) + "</span>";
+  return '<a class="card" href="#/aqar/' + l.id + '">' +
+    '<div class="ph"><img src="' + IMG(l.imgs[0], 800) + '" alt="' + esc(l.title) + '" loading="lazy" width="800" height="500" onerror="this.style.display=\'none\'">' +
+    '<span class="tag">' + esc(l.type) + "</span>" +
+    (l.imgs.length > 1 ? '<span class="pcount">' + l.imgs.length + " صور</span>" : "") +
+    "</div>" +
+    '<div class="bd"><div class="price">' + money(l.price) + " <small>جنيه</small></div>" +
+    '<div class="title">' + esc(l.title) + "</div>" +
+    '<div class="meta">' + meta + "</div></div></a>";
+}
+
+function listView() {
+  var rows = filtered();
+  var af = activeFilters();
+  var html = header("الفرسان سيستم", "إدارة العقارات — نسخة تجريبية") +
+    '<div class="demo">بيانات تجريبية للعرض — الأسعار والصور غير حقيقية</div>' +
+    '<div class="wrap">' +
+    '<div class="searchwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+    '<input class="search" id="q" type="search" placeholder="ابحث بالمنطقة أو الكود…" value="' + esc(state.q) + '" oninput="onSearch(this.value)"></div>' +
+    '<div class="chips">' + TYPES.map(function (t) {
+      return '<button class="chip' + (state.type === t ? " on" : "") + '" onclick="setType(\'' + t + '\')">' + t + "</button>";
+    }).join("") + "</div>" +
+    '<div class="toolbar"><button class="filterbtn' + (af ? " has" : "") + '" onclick="location.hash=\'#/filter\'">' +
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg> فلترة' +
+    (af ? '<span class="badge">' + af + "</span>" : "") + "</button>" +
+    '<span class="count">' + rows.length + " عقار</span></div>" +
+    (rows.length ? rows.map(card).join("") : '<div class="empty"><b>مفيش عقارات مطابقة</b>جرّب تشيل بعض الفلاتر أو تغيّر كلمة البحث.</div>') +
+    '<footer class="pf"><b>الفرسان سيستم — إدارة العقارات</b><br>نسخة معاينة · بيانات تجريبية<br>واتساب المكتب: ' + OFFICE.show + "</footer>" +
+    "</div>";
+  document.getElementById("app").innerHTML = html + (location.hash === "#/filter" ? sheetView() : "");
+}
+
+function sheetView() {
+  return '<div class="backdrop" onclick="closeSheet()"></div>' +
+    '<div class="sheet"><div class="sheethead"><b>فلترة النتائج</b><button onclick="closeSheet()">إغلاق</button></div>' +
+    '<div class="sheetbody">' +
+    '<span class="flabel">النوع</span><div class="chips" style="padding-top:0">' + TYPES.map(function (t) {
+      return '<button class="chip' + (state.type === t ? " on" : "") + '" onclick="setType(\'' + t + '\',true)">' + t + "</button>";
+    }).join("") + "</div>" +
+    '<span class="flabel">المنطقة</span><select class="sel" id="fdist" onchange="state.district=this.value">' +
+    ['الكل'].concat(DISTRICTS).map(function (d) { return '<option' + (state.district === d ? " selected" : "") + ">" + d + "</option>"; }).join("") +
+    "</select>" +
+    '<span class="flabel">السعر (جنيه)</span><div class="two">' +
+    '<input class="num" inputmode="numeric" placeholder="من" value="' + esc(state.pmin) + '" oninput="state.pmin=this.value">' +
+    '<input class="num" inputmode="numeric" placeholder="إلى" value="' + esc(state.pmax) + '" oninput="state.pmax=this.value"></div>' +
+    '<span class="flabel">المساحة (م²)</span><div class="two">' +
+    '<input class="num" inputmode="numeric" placeholder="من" value="' + esc(state.amin) + '" oninput="state.amin=this.value">' +
+    '<input class="num" inputmode="numeric" placeholder="إلى" value="' + esc(state.amax) + '" oninput="state.amax=this.value"></div>' +
+    '<span class="flabel">الترتيب</span><select class="sel" onchange="state.sort=this.value">' +
+    [["new", "الأحدث"], ["cheap", "الأرخص أولًا"], ["expensive", "الأغلى أولًا"], ["big", "الأكبر مساحة"]].map(function (o) {
+      return '<option value="' + o[0] + '"' + (state.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+    }).join("") + "</select></div>" +
+    '<div class="sheetfoot"><button class="btn-ghost" onclick="resetFilters()">مسح</button><button class="btn-gold" onclick="closeSheet()">تطبيق (' + filtered().length + ")</button></div></div>";
+}
+
+function detailView(id) {
+  var l = null;
+  for (var i = 0; i < L.length; i++) if (L[i].id === id) l = L[i];
+  if (!l) return listView();
+  var msg = "السلام عليكم، أنا مهتم بالعقار: " + l.title + " — كود " + l.ref + " — " + l.district + " — " + money(l.price) + " جنيه. (من تطبيق الفرسان)";
+  var specs = [
+    ["المساحة", l.area + " م²"],
+    ["النوع", l.type],
+    ["المنطقة", l.district],
+    ["الدور", l.floor]
+  ];
+  if (l.rooms) specs.push(["الغرف", l.rooms + " غرف"]);
+  if (l.baths) specs.push(["الحمامات", l.baths]);
+  specs.push(["الكود", l.ref]);
+
+  return header("تفاصيل العقار", l.type + " — " + l.district, true) +
+    '<div class="wrap" style="padding:0">' +
+    '<div class="gal"><div class="galscroll" id="gal">' + l.imgs.map(function (im) {
+      return '<img src="' + IMG(im, 1000) + '" alt="' + esc(l.title) + '" onerror="this.style.display=\'none\'">';
+    }).join("") + "</div>" +
+    (l.imgs.length > 1 ? '<div class="dots" id="dots">' + l.imgs.map(function (_, i) {
+      return '<span class="dot' + (i === 0 ? " on" : "") + '"></span>';
+    }).join("") + "</div>" : "") + "</div>" +
+    '<div class="detailbody"><h1 class="dtitle">' + esc(l.title) + "</h1>" +
+    '<div class="dprice">' + money(l.price) + " <small>جنيه</small></div>" +
+    '<div class="addr">' + esc(l.district) + " — " + esc(l.type) + " · كود " + l.ref + "</div>" +
+    '<div class="specs">' + specs.map(function (s) {
+      return '<div class="spec"><span>' + s[0] + "</span><b>" + esc(s[1]) + "</b></div>";
+    }).join("") + "</div>" +
+    '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc) + "</p>" +
+    '<h3 class="sec">المميزات</h3><ul class="feats">' + l.feats.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
+    '<p class="note">عقار تجريبي للعرض — الصور توضيحية والسعر غير نهائي. للاستفسار عن العقارات الحقيقية كلّم المكتب.</p>' +
+    "</div></div>" +
+    '<div class="cta"><a class="btn-wa" href="https://wa.me/' + OFFICE.wa + "?text=" + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' +
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a11 11 0 0 1-5.6-4.9c-.4-.7-.6-1.4-.5-2 0-.5.5-1.4 1.1-1.6.2-.1.5-.1.7 0 .2 0 .3.1.5.5l.6 1.4c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6a8 8 0 0 0 3.3 2.8c.3.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.2.4.4 0 .1 0 .5-.1.9Z"/></svg>' +
+    "كلّم المكتب على واتساب</a>" +
+    '<a class="btn-call" href="tel:' + OFFICE.tel + '" aria-label="اتصال"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.5a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2Z"/></svg></a></div>';
+}
+
+function onSearch(v) { state.q = v; renderKeepFocus(); }
+function setType(t, inSheet) { state.type = t; if (inSheet || location.hash === "#/") { listView(); } else { location.hash = "#/"; } }
+function resetFilters() { state.type = "الكل"; state.district = "الكل"; state.pmin = ""; state.pmax = ""; state.amin = ""; state.amax = ""; state.sort = "new"; if (location.hash === "#/filter") { location.hash = "#/"; } else { listView(); } }
+function closeSheet() { location.hash = "#/"; }
+
+function renderKeepFocus() {
+  var pos = null;
+  var q = document.getElementById("q");
+  if (q) pos = q.selectionStart;
+  listView();
+  var q2 = document.getElementById("q");
+  if (q2 && document.activeElement !== q2) { q2.focus(); if (pos !== null) q2.setSelectionRange(pos, pos); }
+}
+
+function render() {
+  var h = location.hash || "#/";
+  var m = h.match(/^#\/aqar\/(\d+)/);
+  if (m) { document.getElementById("app").innerHTML = detailView(parseInt(m[1], 10)); window.scrollTo(0, 0); bindGal(); }
+  else listView();
+}
+
+function bindGal() {
+  var g = document.getElementById("gal"), d = document.getElementById("dots");
+  if (!g || !d) return;
+  g.addEventListener("scroll", function () {
+    var i = Math.round(g.scrollLeft / g.clientWidth);
+    var kids = d.children;
+    for (var k = 0; k < kids.length; k++) kids[k].className = "dot" + (k === i ? " on" : "");
+  }, { passive: true });
+}
+
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
