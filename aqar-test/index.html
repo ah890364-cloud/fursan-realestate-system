@@ -1573,6 +1573,15 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     });
   }
 
+  /* سقف النشر الشهري حسب نوع الحساب (نفس أرقام القواعد) */
+  function maxMonthly(type) {
+    return type === "individual" ? 5 : (type === "company" ? 100 : 30);
+  }
+  /* مفتاح الشهر: year*100 + month (نفس حساب القواعد) */
+  function monthKeyNow() {
+    var d = new Date();
+    return d.getFullYear() * 100 + (d.getMonth() + 1);
+  }
   /* نفس أرقام الباقات اللي في القواعد */
   function maxProps(plan) {
     return plan === "pro" ? 100000 : (plan === "plus" || plan === "gift") ? 50 : (plan === "basic" ? 20 : 1);
@@ -1595,8 +1604,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         if (featured && fc + 1 > maxFeatured(o.plan)) throw new Error("FEATURED_LIMIT");
         /* counter = عدّاد العمر (بيزيد ١ كل عقار ولو اتحذف) — propCount = العدّاد الحالي للباقة */
         var lifetime = (Number(o.counter) || 0) + 1;
+        var mk = monthKeyNow();
+        var monthlyPosts = (Number(o.monthKey) === mk) ? (Number(o.monthlyPosts) || 0) + 1 : 1;
+        if (monthlyPosts > maxMonthly(o.type)) throw new Error("MONTHLY_LIMIT");
         var refCode = (o.prefix || "FR") + "-" + (100 + lifetime);
-        var counterPatch = { counter: lifetime, propCount: n, lastPropId: newRef.id };
+        var counterPatch = { counter: lifetime, propCount: n, lastPropId: newRef.id, monthlyPosts: monthlyPosts, monthKey: mk };
         if (featured) counterPatch.featuredCount = fc + 1;
         tx.update(officeRef, counterPatch);
         tx.set(newRef, Object.assign({}, data, {
@@ -1804,6 +1816,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     deleteProperty: deleteProperty,
     restoreProperty: restoreProperty,
     maxProps: maxProps,
+    maxMonthly: maxMonthly,
+    monthKeyNow: monthKeyNow,
     bumpView: bumpView
   };
 })();
@@ -2741,6 +2755,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
 
 
+
+
+
+
 <!-- sw-update-banner -->
 <div id="swUpd" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#141414;color:#e8c25a;border-top:1px solid #e8c25a;padding:12px 14px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:14px;direction:rtl">
   <span>في نسخة جديدة من التطبيق.</span>
@@ -2751,7 +2769,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0110";
+  window.__BUILD = "20261231-0145";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

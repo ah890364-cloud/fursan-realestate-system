@@ -1,5 +1,5 @@
 /* Service Worker — فورسان العقارات (بيتبني بـBUILD_ID جديد كل مرة) */
-var BUILD = "20261231-0120";
+var BUILD = "20261231-0145";
 var CACHE = "fursan-aqar-" + BUILD;
 var CORE = ["./index.html", "./login.html", "./office.html", "./admin.html"];
 
@@ -30,7 +30,7 @@ self.addEventListener("fetch", function (e) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
-  var isDoc = req.mode === "navigate" || /\\.(html|js|json|webmanifest)$/.test(url.pathname);
+  var isDoc = req.mode === "navigate" || /\.(html|js|json|webmanifest)$/.test(url.pathname);
   if (isDoc) {
     /* صفحات وسكربتات: الشبكة الأول، والكاش بديل وقت الأوفلاين */
     e.respondWith(
