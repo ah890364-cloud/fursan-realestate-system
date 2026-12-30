@@ -886,11 +886,16 @@ window.APP_CONFIG = {
         if (featured && fc + 1 > maxFeatured(o.plan)) throw new Error("FEATURED_LIMIT");
         /* counter = عدّاد العمر (بيزيد ١ كل عقار ولو اتحذف) — propCount = العدّاد الحالي للباقة */
         var lifetime = (Number(o.counter) || 0) + 1;
+        var publishing = (data.status !== "draft");
         var mk = monthKeyNow();
-        var monthlyPosts = (Number(o.monthKey) === mk) ? (Number(o.monthlyPosts) || 0) + 1 : 1;
-        if (monthlyPosts > maxMonthly(o.type)) throw new Error("MONTHLY_LIMIT");
+        var monthlyPosts = null;
+        if (publishing) {
+          monthlyPosts = (Number(o.monthKey) === mk) ? (Number(o.monthlyPosts) || 0) + 1 : 1;
+          if (monthlyPosts > maxMonthly(o.type)) throw new Error("MONTHLY_LIMIT");
+        }
         var refCode = (o.prefix || "FR") + "-" + (100 + lifetime);
-        var counterPatch = { counter: lifetime, propCount: n, lastPropId: newRef.id, monthlyPosts: monthlyPosts, monthKey: mk };
+        var counterPatch = { counter: lifetime, propCount: n, lastPropId: newRef.id };
+        if (publishing) { counterPatch.monthlyPosts = monthlyPosts; counterPatch.monthKey = mk; }
         if (featured) counterPatch.featuredCount = fc + 1;
         tx.update(officeRef, counterPatch);
         tx.set(newRef, Object.assign({}, data, {
@@ -946,6 +951,29 @@ window.APP_CONFIG = {
           if (p.featured) patch.featuredCount = Math.max(0, (Number(od.featuredCount) || 0) - 1);
           tx.update(propRef, { status: "deleted", deletedAt: window.FB.ts(), updatedAt: window.FB.ts() });
           tx.update(offRef, patch);
+          return true;
+        });
+      });
+    });
+  }
+  /* نشر مسودة: عدّاد الشهر +1 بس، وpropCount ما بيتغيّرش */
+  function publishProperty(id) {
+    var propRef = db().collection(COL_PROPS).doc(id);
+    return propRef.get().then(function (snap) {
+      if (!snap.exists) throw new Error("NOT_FOUND");
+      var p = snap.data() || {};
+      if (p.status !== "draft") throw new Error("NOT_DRAFT");
+      var offRef = db().collection(COL_OFFICES).doc(p.officeId);
+      return db().runTransaction(function (tx) {
+        return tx.get(offRef).then(function (o) {
+          if (!o.exists) throw new Error("NOT_FOUND");
+          var od = o.data() || {};
+          if (od.status !== "active") throw new Error("NOT_ACTIVE");
+          var mk = monthKeyNow();
+          var mp = (Number(od.monthKey) === mk) ? (Number(od.monthlyPosts) || 0) + 1 : 1;
+          if (mp > maxMonthly(od.type)) throw new Error("MONTHLY_LIMIT");
+          tx.update(offRef, { monthlyPosts: mp, monthKey: mk, updatedAt: window.FB.ts() });
+          tx.update(propRef, { status: "published", updatedAt: window.FB.ts() });
           return true;
         });
       });
@@ -1096,6 +1124,7 @@ window.APP_CONFIG = {
     createProperty: createProperty,
     updateProperty: updateProperty,
     deleteProperty: deleteProperty,
+    publishProperty: publishProperty,
     restoreProperty: restoreProperty,
     maxProps: maxProps,
     maxMonthly: maxMonthly,
@@ -1822,6 +1851,8 @@ window.APP_CONFIG = {
 
 
 
+
+
 <!-- sw-update-banner -->
 <div id="swUpd" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#141414;color:#e8c25a;border-top:1px solid #e8c25a;padding:12px 14px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:14px;direction:rtl">
   <span>في نسخة جديدة من التطبيق.</span>
@@ -1832,7 +1863,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0200";
+  window.__BUILD = "20261231-0215";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
