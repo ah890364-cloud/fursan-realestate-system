@@ -9,6 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="الفرسان عقارات" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <style>
 :root{
   --bg:#07070b; --card:#0f0f16; --line:#1e1c17; --line2:#2b2721;
@@ -43,7 +49,7 @@ input.search::placeholder{color:#6f6a61}
 input.search:focus{border-color:#4a3f28;background:#15151e}
 
 /* ===== chips ===== */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:8px 15px;border-radius:999px;border:1px solid var(--line2);background:#12121a;color:#d6cfc2;font-size:14px;font-weight:600;white-space:nowrap}
 .chip.on{background:linear-gradient(180deg,#e6c47e,#c39a45);border-color:transparent;color:#171207;font-weight:800}
@@ -52,7 +58,7 @@ input.search:focus{border-color:#4a3f28;background:#15151e}
 .toolbar{display:flex;align-items:center;gap:10px;padding:8px 0 12px}
 .filterbtn{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:#12121a;color:#e4dccb;font-size:14px;font-weight:700}
 .filterbtn.has{border-color:#5a4a29;color:var(--gold2);background:#171308}
-.count{font-size:13px;color:var(--muted);margin-inline-start:auto}
+.count{font-size:14.5px;font-weight:600;color:#bdb6a8;margin-inline-start:auto}
 .badge{min-width:19px;height:19px;border-radius:999px;background:var(--gold);color:#171207;font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 
 /* ===== cards ===== */
@@ -119,13 +125,14 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 .btn-gold{flex:1;height:50px;border-radius:14px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-size:15.5px;font-weight:800}
 
 /* ===== bottom nav + add button ===== */
-.hasnav .wrap{padding-bottom:112px}
-.bnav{position:fixed;inset-inline:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;background:rgba(9,9,14,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;align-items:center;padding:7px 10px calc(7px + env(safe-area-inset-bottom));min-height:62px}
+.hasnav .wrap{padding-bottom:126px}
+.bnav{position:fixed;inset-inline:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;background:rgba(9,9,14,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;align-items:center;padding:14px 10px calc(8px + env(safe-area-inset-bottom));min-height:72px}
+.bnav::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:22px;background:linear-gradient(to top,rgba(7,7,11,.96),rgba(7,7,11,0));pointer-events:none}
 .bnav .tab{flex:1;background:none;border:0;color:#8d8679;font-family:inherit;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border-radius:12px}
 .bnav .tab.on{color:var(--gold2)}
 .bnav .gap{flex:0 0 76px}
-.fab{position:absolute;left:50%;top:0;transform:translate(-50%,-52%);width:60px;height:60px;border-radius:999px;border:0;background:linear-gradient(180deg,#f0d59b,#c79d47);color:#171207;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 5px #07070b;padding:0}
-.fab:active{transform:translate(-50%,-52%) scale(.94)}
+.fab{position:absolute;left:50%;top:0;transform:translate(-50%,-32%);width:58px;height:58px;border-radius:999px;border:0;background:linear-gradient(180deg,#f0d59b,#c79d47);color:#171207;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 5px #07070b;padding:0}
+.fab:active{transform:translate(-50%,-32%) scale(.94)}
 /* ===== create post ===== */
 .pform{padding:14px 14px 30px}
 .pform .flabel{margin:16px 0 8px;font-size:13.5px}
@@ -349,7 +356,6 @@ function header(title, sub, back) {
       ? '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="' + backAttr + '" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
       : '<div class="logo">' + LOGO + "</div>") +
     '<div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div>" +
-    '<a class="iconbtn" href="https://wa.me/' + OFFICE.wa + '" aria-label="واتساب المكتب"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a11 11 0 0 1-5.6-4.9c-.4-.7-.6-1.4-.5-2 0-.5.5-1.4 1.1-1.6.2-.1.5-.1.7 0 .2 0 .3.1.5.5l.6 1.4c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6a8 8 0 0 0 3.3 2.8c.3.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.2.4.4 0 .1 0 .5-.1.9Z"/></svg></a>' +
     "</div></div>";
 }
 
@@ -779,6 +785,9 @@ function bindGal() {
 
 loadPosts();
 rebuildDistricts();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+}
 window.addEventListener("hashchange", render);
 render();
 </script>
