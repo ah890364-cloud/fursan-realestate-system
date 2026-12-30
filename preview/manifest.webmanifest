@@ -1,0 +1,19 @@
+{
+  "name": "الفرسان عقارات",
+  "short_name": "الفرسان عقارات",
+  "description": "نسخة تجريبية لتطبيق العقارات — عرض وإضافة عقارات. البيانات على المتصفح فقط.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "browser"],
+  "orientation": "portrait",
+  "background_color": "#07070b",
+  "theme_color": "#07070b",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "../icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
