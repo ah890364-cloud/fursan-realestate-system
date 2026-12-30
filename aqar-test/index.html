@@ -1593,8 +1593,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         var featured = data.featured === true;
         var fc = Number(o.featuredCount) || 0;
         if (featured && fc + 1 > maxFeatured(o.plan)) throw new Error("FEATURED_LIMIT");
-        var refCode = (o.prefix || "FR") + "-" + (100 + n);
-        var counterPatch = { counter: n, propCount: n, lastPropId: newRef.id };
+        /* counter = عدّاد العمر (بيزيد ١ كل عقار ولو اتحذف) — propCount = العدّاد الحالي للباقة */
+        var lifetime = (Number(o.counter) || 0) + 1;
+        var refCode = (o.prefix || "FR") + "-" + (100 + lifetime);
+        var counterPatch = { counter: lifetime, propCount: n, lastPropId: newRef.id };
         if (featured) counterPatch.featuredCount = fc + 1;
         tx.update(officeRef, counterPatch);
         tx.set(newRef, Object.assign({}, data, {
@@ -1631,17 +1633,54 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
   /* حذف ناعم: المستند بيفضل مكانه (التراجع بيرجّعه، والعداد ماينقصش) */
   /* حذف ناعم: الحالة بتبقى 'deleted' والمستند بيفضل مكانه — والتراجع تحديث عادي */
+  /* الحذف الناعم: العقار يفضل في الحساب، والعداد ينقص ١ في نفس العملية */
   function deleteProperty(id) {
-    return db().collection(COL_PROPS).doc(id).update({
-      status: "deleted",
-      deletedAt: window.FB.ts(),
-      updatedAt: window.FB.ts()
+    var propRef = db().collection(COL_PROPS).doc(id);
+    return propRef.get().then(function (snap) {
+      if (!snap.exists) throw new Error("NOT_FOUND");
+      var p = snap.data() || {};
+      var offRef = db().collection(COL_OFFICES).doc(p.officeId);
+      return db().runTransaction(function (tx) {
+        return tx.get(offRef).then(function (o) {
+          if (!o.exists) throw new Error("NOT_FOUND");
+          var od = o.data() || {};
+          var patch = {
+            propCount: (Number(od.propCount) || 0) - 1,
+            lastDeletedId: id,
+            updatedAt: window.FB.ts()
+          };
+          if (p.featured) patch.featuredCount = Math.max(0, (Number(od.featuredCount) || 0) - 1);
+          tx.update(propRef, { status: "deleted", deletedAt: window.FB.ts(), updatedAt: window.FB.ts() });
+          tx.update(offRef, patch);
+          return true;
+        });
+      });
     });
   }
+  /* الاسترجاع: يتأكد من حد الباقة الأول، والعداد يزيد ١ */
   function restoreProperty(id, status) {
-    return db().collection(COL_PROPS).doc(id).update({
-      status: (status === "draft" ? "draft" : "published"),
-      updatedAt: window.FB.ts()
+    var propRef = db().collection(COL_PROPS).doc(id);
+    return propRef.get().then(function (snap) {
+      if (!snap.exists) throw new Error("NOT_FOUND");
+      var p = snap.data() || {};
+      var offRef = db().collection(COL_OFFICES).doc(p.officeId);
+      return db().runTransaction(function (tx) {
+        return tx.get(offRef).then(function (o) {
+          if (!o.exists) throw new Error("NOT_FOUND");
+          var od = o.data() || {};
+          var next = (Number(od.propCount) || 0) + 1;
+          if (next > maxProps(od.plan)) throw new Error("LIMIT_REACHED");
+          var patch = { propCount: next, lastDeletedId: id, updatedAt: window.FB.ts() };
+          if (p.featured) {
+            var fc = (Number(od.featuredCount) || 0) + 1;
+            if (fc > maxFeatured(od.plan)) throw new Error("FEATURED_LIMIT");
+            patch.featuredCount = fc;
+          }
+          tx.update(propRef, { status: (status === "draft" ? "draft" : "published"), updatedAt: window.FB.ts() });
+          tx.update(offRef, patch);
+          return true;
+        });
+      });
     });
   }
   function bumpView(id) {

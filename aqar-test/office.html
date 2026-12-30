@@ -1590,8 +1590,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         var featured = data.featured === true;
         var fc = Number(o.featuredCount) || 0;
         if (featured && fc + 1 > maxFeatured(o.plan)) throw new Error("FEATURED_LIMIT");
-        var refCode = (o.prefix || "FR") + "-" + (100 + n);
-        var counterPatch = { counter: n, propCount: n, lastPropId: newRef.id };
+        /* counter = عدّاد العمر (بيزيد ١ كل عقار ولو اتحذف) — propCount = العدّاد الحالي للباقة */
+        var lifetime = (Number(o.counter) || 0) + 1;
+        var refCode = (o.prefix || "FR") + "-" + (100 + lifetime);
+        var counterPatch = { counter: lifetime, propCount: n, lastPropId: newRef.id };
         if (featured) counterPatch.featuredCount = fc + 1;
         tx.update(officeRef, counterPatch);
         tx.set(newRef, Object.assign({}, data, {
