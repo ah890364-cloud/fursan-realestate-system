@@ -2738,5 +2738,42 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 })();
 
 </script>
+
+<!-- sw-update-banner -->
+<div id="swUpd" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#141414;color:#e8c25a;border-top:1px solid #e8c25a;padding:12px 14px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:14px;direction:rtl">
+  <span>في نسخة جديدة من التطبيق.</span>
+  <button id="swUpdBtn" type="button" style="margin-right:10px;background:#e8c25a;color:#141414;border:0;border-radius:8px;padding:8px 16px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer">اضغط للتحديث</button>
+</div>
+<!-- /sw-update-banner -->
+
+<script>
+/* تسجيل الـService Worker + شريط التحديث */
+(function () {
+  window.__BUILD = "20261231-0100";
+  if (!("serviceWorker" in navigator)) return;
+  var hadController = !!navigator.serviceWorker.controller;
+  var shown = false;
+  function show() {
+    if (shown) return;
+    shown = true;
+    var el = document.getElementById("swUpd");
+    if (el) el.style.display = "block";
+  }
+  function bindBtn() {
+    var b = document.getElementById("swUpdBtn");
+    if (b) b.onclick = function () { location.reload(); };
+  }
+  bindBtn();
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (hadController) show();
+  });
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      if (reg.waiting && hadController) show();
+      setInterval(function () { reg.update().catch(function () {}); }, 1800000);
+    }).catch(function () {});
+  });
+})();
+</script>
 </body>
 </html>
