@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -191,12 +192,52 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 .opt:active{background:#15151e}
 .opt.on{color:var(--gold2);font-weight:800}
 .locempty{padding:26px 10px;color:var(--muted);font-size:15px;text-align:center}
+/* ===== map ===== */
+.mapwrap{position:fixed;left:0;right:0;top:58px;bottom:72px;z-index:1}
+#map{position:absolute;inset:0;background:#0b0b11}
+#map .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+#pickmap .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+#map .leaflet-control-attribution{background:rgba(7,7,11,.75);color:#8b8478;font-size:10px;font-family:inherit;direction:ltr}
+#map .leaflet-control-attribution a{color:#a8a195}
+.pin{background:none;border:0}
+.pinbody{width:52px;height:52px;border-radius:14px;overflow:hidden;border:2px solid var(--gold);background:#0f0f16;box-shadow:0 6px 16px rgba(0,0,0,.65);display:grid;place-items:center}
+.pinbody img{width:100%;height:100%;object-fit:cover}
+.pinbody .ph2{color:var(--gold);font-size:22px;line-height:1}
+.pintip{width:0;height:0;margin:-1px auto 0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--gold)}
+.leaflet-control-zoom{border:0!important;box-shadow:0 6px 16px rgba(0,0,0,.55)!important}
+.leaflet-control-zoom a{background:rgba(9,9,14,.95)!important;color:#e6dfd2!important;border:1px solid #4a3f28!important;width:40px!important;height:40px!important;line-height:38px!important;font-size:20px!important}
+.leaflet-control-zoom a:first-child{border-radius:12px 12px 0 0!important}
+.leaflet-control-zoom a:last-child{border-radius:0 0 12px 12px!important;border-top:0!important}
+.locatebtn{position:absolute;top:12px;left:12px;z-index:900;width:46px;height:46px;border-radius:13px;background:rgba(9,9,14,.95);border:1px solid #4a3f28;color:var(--gold2);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.55);padding:0}
+.locatebtn:active{transform:scale(.96)}
+.locatebtn.busy{color:var(--dim)}
+.mapnote{position:absolute;inset-inline:14px;top:68px;z-index:900;display:none;background:rgba(20,17,11,.96);border:1px solid #4a3f28;color:#e8cf95;font-size:13.5px;font-weight:700;padding:10px 14px;border-radius:12px;text-align:center}
+.mapnote.show{display:block}
+.mapcard{position:fixed;inset-inline:12px;bottom:84px;z-index:45;max-width:496px;margin:0 auto;background:#0f0f16;border:1px solid #4a3f28;border-radius:18px;padding:10px;display:none;gap:10px;align-items:center;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.mapcard.show{display:flex}
+.mapcard img{width:74px;height:74px;border-radius:12px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line2)}
+.mapcard .noimg{width:74px;height:74px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;color:#4a4132;flex:0 0 auto}
+.mapcard .mc{min-width:0;flex:1}
+.mapcard .mcprice{color:#eccd8b;font-weight:900;font-size:17px;line-height:1.4}
+.mapcard .mctitle{font-size:13.5px;color:#ded7c9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapcard .mcgo{flex:0 0 auto;height:44px;padding:0 14px;border-radius:12px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-family:inherit;font-size:14px;font-weight:800}
+.mappick{position:fixed;inset:0;z-index:70;background:#07070b;display:flex;flex-direction:column}
+.mappick .mphead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mappick .mphead b{font-size:16px;color:var(--gold2)}
+.mappick .mphead button{margin-inline-start:auto;background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700}
+.mappick .mpmap{flex:1;position:relative}
+.mappick .mpcross{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:900;pointer-events:none;color:var(--gold);font-size:34px;line-height:1;text-shadow:0 3px 8px rgba(0,0,0,.8)}
+.mappick .mpfoot{padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:9px}
+.mappick .mpfoot .btn-gold{flex:1}
+.mappick .mphint{font-size:12.5px;color:var(--muted);text-align:center;padding:8px 14px 0}
 footer.pf{padding:18px 14px 34px;text-align:center;color:#6a655c;font-size:12px;line-height:1.9}
 footer.pf b{color:#a9a294;font-weight:700}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="./vendor/leaflet/leaflet.js"></script>
+<script>var LF = window.L;</script>
 <script>
 "use strict";
 var OFFICE = { wa: "201021332453", tel: "+201021332453", show: "01021332453" };
@@ -316,6 +357,14 @@ var L = [
   }
 ];
 
+var COORDS = { 1: [30.1295, 31.3330], 2: [30.1540, 31.3600], 3: [30.1900, 31.4300], 4: [30.2200, 31.4600], 5: [30.1100, 31.3400], 6: [30.1250, 31.3550], 7: [30.1300, 31.3340], 8: [30.1350, 31.3450], 9: [30.1400, 31.7200], 10: [30.1950, 31.4250], 11: [30.1120, 31.3380], 12: [30.2250, 31.4650] };
+(function () {
+  for (var i = 0; i < L.length; i++) {
+    var c = COORDS[L[i].id];
+    if (c) { L[i].lat = c[0]; L[i].lng = c[1]; }
+  }
+})();
+
 var TYPES = ["الكل", "شقة", "محل", "أرض", "فيلا"];
 var DISTRICTS = [];
 (function () {
@@ -401,10 +450,12 @@ function bottomNav(active) {
   var home = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>';
   var filt = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
   var plus = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  var pin = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
   return '<nav class="bnav">' +
     '<button class="tab' + (active === "home" ? " on" : "") + '" onclick="go(\'#/\')">' + home + 'الرئيسية</button>' +
-    '<span class="gap"></span>' +
     '<button class="tab" onclick="openFilter()">' + filt + 'فلترة</button>' +
+    '<span class="gap"></span>' +
+    '<button class="tab' + (active === "map" ? " on" : "") + '" onclick="go(\'#/map\')">' + pin + 'الموقع</button>' +
     '<button class="fab" onclick="startPost()" aria-label="إضافة منشور">' + plus + '</button>' +
     '</nav>';
 }
@@ -445,7 +496,7 @@ var POST_TYPES = ["فيلا", "شقة", "دوبلكس", "تاون هاوس", "ت
 var draft = null;
 
 function newDraft() {
-  return { type: "", purpose: "", price: "", unit: "جنيه", area: "", rooms: "", baths: "", country: "مصر", gov: "", district: "", imgs: [] };
+  return { type: "", purpose: "", price: "", unit: "جنيه", area: "", rooms: "", baths: "", country: "مصر", gov: "", district: "", imgs: [], lat: null, lng: null };
 }
 function pickType(t) { draft.type = t; newView(); }
 function pickPurpose(p) { draft.purpose = p; newView(); }
@@ -495,6 +546,135 @@ function pickLoc(v) {
   newView();
 }
 
+var mapState = { map: null, pick: null, dot: null, acc: null, noteTimer: null };
+var HOUSE_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>';
+
+function pinIcon(l) {
+  var src = l.imgs && l.imgs.length ? '<img src="' + esc(imgSrc(l.imgs[0], 160)) + '" alt="">' : '<span class="ph2">' + HOUSE_SVG + "</span>";
+  return LF.divIcon({ className: "pin", html: '<div class="pinbody">' + src + '</div><div class="pintip"></div>', iconSize: [52, 61], iconAnchor: [26, 59] });
+}
+
+function showMapCard(l) {
+  var el = document.getElementById("mapcard");
+  if (!el) return;
+  var img = l.imgs && l.imgs.length ? '<img src="' + esc(imgSrc(l.imgs[0], 300)) + '" alt="">' : '<div class="noimg">' + HOUSE_SVG + "</div>";
+  el.innerHTML = img + '<div class="mc"><div class="mcprice">' + money(l.price) + ' <small>جنيه</small></div>' +
+    '<div class="mctitle">' + esc(l.title) + "</div></div>" +
+    '<button class="mcgo" onclick="go(\'#/aqar/' + l.id + '\')">التفاصيل</button>';
+  el.className = "mapcard show";
+}
+
+function hideMapCard() { var el = document.getElementById("mapcard"); if (el) { el.className = "mapcard"; el.innerHTML = ""; } }
+
+function baseLayer() {
+  return LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" });
+}
+
+function mapNote(msg) {
+  var n = document.getElementById("mapnote");
+  if (!n) return;
+  if (msg) n.innerText = msg;
+  n.className = "mapnote show";
+}
+
+function destroyMap() {
+  hideMapCard();
+  if (mapState.map) { try { mapState.map.remove(); } catch (e) {} mapState.map = null; }
+  mapState.dot = null;
+}
+
+function hideMapNote() { var n = document.getElementById("mapnote"); if (n) n.className = "mapnote"; }
+
+function flashNote(msg) {
+  mapNote(msg);
+  clearTimeout(mapState.noteTimer);
+  mapState.noteTimer = setTimeout(hideMapNote, 7000);
+}
+
+function locateMe() {
+  var btn = document.getElementById("locatebtn");
+  if (!navigator.geolocation) { flashNote("المتصفح ده مش بيدعم تحديد الموقع"); return; }
+  if (btn) btn.className = "locatebtn busy";
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    if (btn) btn.className = "locatebtn";
+    var m = mapState.map;
+    if (!m) return;
+    var ll = [pos.coords.latitude, pos.coords.longitude];
+    if (mapState.dot) { try { m.removeLayer(mapState.dot); } catch (e) {} }
+    if (mapState.acc) { try { m.removeLayer(mapState.acc); } catch (e) {} }
+    mapState.acc = LF.circle(ll, { radius: Math.min(pos.coords.accuracy || 60, 400), color: "#2f7cf6", weight: 1, fillColor: "#2f7cf6", fillOpacity: 0.12 }).addTo(m);
+    mapState.dot = LF.circleMarker(ll, { radius: 8, color: "#ffffff", weight: 3, fillColor: "#2f7cf6", fillOpacity: 1 }).addTo(m);
+    mapState.dot.bindTooltip("موقعك الحالي", { permanent: false, direction: "top" });
+    m.setView(ll, 15);
+    flashNote("دي نقطة موقعك الحالي — دقة ±" + Math.round(Math.min(pos.coords.accuracy || 50, 400)) + " متر");
+  }, function (err) {
+    if (btn) btn.className = "locatebtn";
+    if (err && err.code === 1) flashNote("الموقع مقفول — اسمح للموقع من إعدادات المتصفح (علامة القفل جنب اللينك) وبعدين دوس تاني");
+    else if (err && err.code === 3) flashNote("خد وقت أطول من المتوقع — جرّب تاني");
+    else flashNote("مش قادر أجيب موقعك دلوقتي — جرّب تاني");
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+}
+
+function mapView() {
+  document.getElementById("app").innerHTML = header("الخريطة", "عقارات المكتب على الخريطة") +
+    '<div class="mapwrap"><div id="map"></div>' +
+    '<button class="locatebtn" id="locatebtn" onclick="locateMe()" aria-label="حدد موقعي"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button>' +
+    '<div class="mapnote" id="mapnote">الخريطة محتاجة نت عشان تبان — القايمة شغالة عادي</div></div>' +
+    '<div class="mapcard" id="mapcard"></div>' + bottomNav("map");
+  if (!window.L) { mapNote("الخريطة مش متاحة على النسخة دي"); return; }
+  var pts = L.filter(function (x) { return typeof x.lat === "number" && typeof x.lng === "number"; });
+  var m = LF.map("map", { zoomControl: false }).setView([30.13, 31.38], 11);
+  var errs = 0;
+  LF.control.zoom({ position: "topright" }).addTo(m);
+  var tiles = baseLayer();
+  tiles.on("tileerror", function () { errs++; if (errs >= 4) mapNote(); });
+  tiles.addTo(m);
+  pts.forEach(function (x) {
+    LF.marker([x.lat, x.lng], { icon: pinIcon(x), title: x.title })
+      .on("click", function () { showMapCard(x); })
+      .addTo(m);
+  });
+  if (pts.length) { try { m.fitBounds(pts.map(function (x) { return [x.lat, x.lng]; }), { padding: [46, 46], maxZoom: 13 }); } catch (e) {} }
+  else { mapNote("مفيش عقارات عليها موقع لحد دلوقتي — ضيف موقع لأي عقار من شاشة الإنشاء"); }
+  mapState.map = m;
+  setTimeout(function () { try { m.invalidateSize(); } catch (e) {} }, 220);
+}
+
+function openMapPick() {
+  var wrap = document.getElementById("pickwrap");
+  if (!wrap) { wrap = document.createElement("div"); wrap.id = "pickwrap"; document.body.appendChild(wrap); }
+  var has = typeof draft.lat === "number" && typeof draft.lng === "number";
+  wrap.innerHTML = '<div class="mappick"><div class="mphead"><b>حدد موقع العقار</b><button onclick="closeMapPick()">إلغاء</button></div>' +
+    '<div class="mpmap" id="pickmap"><div class="mpcross"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="3.4"/></svg></div></div>' +
+    '<div class="mphint">حرّك الخريطة وخلّي الدبوس على مكان العقار</div>' +
+    '<div class="mpfoot"><button class="btn-gold" onclick="useMapPick()">استخدم الموقع ده</button></div></div>';
+  if (!window.L) { wrap.innerHTML = '<div class="mappick"><div class="mphead"><b>الخريطة محتاجة نت</b><button onclick="closeMapPick()">إغلاق</button></div></div>'; return; }
+  var start = has ? [draft.lat, draft.lng] : [30.13, 31.38];
+  var m = LF.map("pickmap", { zoomControl: false }).setView(start, has ? 15 : 11);
+  LF.control.zoom({ position: "topright" }).addTo(m);
+  baseLayer().addTo(m);
+  mapState.pick = m;
+  setTimeout(function () { try { m.invalidateSize(); } catch (e) {} }, 220);
+}
+
+function closeMapPick() {
+  var w = document.getElementById("pickwrap");
+  if (w) w.innerHTML = "";
+  if (mapState.pick) { try { mapState.pick.remove(); } catch (e) {} mapState.pick = null; }
+}
+
+function useMapPick() {
+  var m = mapState.pick;
+  if (m) {
+    var c = m.getCenter();
+    draft.lat = Math.round(c.lat * 1e6) / 1e6;
+    draft.lng = Math.round(c.lng * 1e6) / 1e6;
+  }
+  closeMapPick();
+  newView();
+  toast("تم تحديد الموقع");
+}
+
 function newView() {
   if (!draft) draft = newDraft();
   var d = draft;
@@ -518,6 +698,7 @@ function newView() {
     '<div class="pick static"><span class="k">الدولة</span><span class="v">مصر</span></div>' +
     '<button class="pick" onclick="openLoc(\'gov\')"><span class="k">المحافظة</span><span class="v' + (d.gov ? "" : " empty") + '">' + (d.gov ? esc(d.gov) : "اختر المحافظة") + "</span></button>" +
     '<button class="pick" onclick="openLoc(\'area\')"><span class="k">الحي / المنطقة</span><span class="v' + (d.district ? "" : " empty") + '">' + (d.district ? esc(d.district) : "اختر المنطقة") + "</span></button>" +
+    '<button class="pick" onclick="openMapPick()"><span class="k">الموقع على الخريطة</span><span class="v' + (typeof d.lat === "number" ? "" : " empty") + '">' + (typeof d.lat === "number" ? "تم تحديد الموقع ✔" : "حدد الموقع (اختياري)") + "</span></button>" +
     '<div class="err" id="perr"></div>' +
     '<div class="nextwrap"><button class="btn-gold" onclick="postNext()">التالي</button></div>' +
     "</div>";
@@ -591,6 +772,8 @@ function loadPosts() {
       x.rooms = parseInt(x.rooms, 10) || 0;
       x.baths = parseInt(x.baths, 10) || 0;
       x.price = parseInt(x.price, 10) || 0;
+      x.lat = (typeof x.lat === "number" && isFinite(x.lat) && Math.abs(x.lat) <= 90) ? x.lat : null;
+      x.lng = (typeof x.lng === "number" && isFinite(x.lng) && Math.abs(x.lng) <= 180) ? x.lng : null;
       x.floor = "";
       x.feats = [];
       x.imgs = (x.imgs && x.imgs.length ? x.imgs : []).filter(function (u) {
@@ -715,6 +898,7 @@ function publish() {
   var p = {
     id: nextId(), ref: "FR-" + (200 + customPosts().length + 1), custom: true,
     type: d.type, purpose: d.purpose, district: d.district, city: d.gov, country: d.country,
+    lat: (typeof d.lat === "number" ? d.lat : null), lng: (typeof d.lng === "number" ? d.lng : null),
     title: d.type + " " + area + "م" + (rooms ? " — " + rooms + " غرف" : "") + " — " + d.district,
     area: area, rooms: rooms, baths: baths, floor: "", price: price,
     imgs: d.imgs.slice(0, 6),
@@ -834,6 +1018,8 @@ function renderKeepFocus() {
 
 function render() {
   var h = location.hash || "#/";
+  if (h.indexOf("#/map") !== 0) destroyMap();
+  if (h.indexOf("#/map") === 0) { document.body.className = ""; mapView(); window.scrollTo(0, 0); return; }
   var n = h.match(/^#\/new(\/2)?/);
   if (n) { document.body.className = ""; if (n[1]) { postStep2View(); } else { newView(); } window.scrollTo(0, 0); return; }
   var m = h.match(/^#\/aqar\/(\d+)/);
