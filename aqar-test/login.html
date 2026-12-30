@@ -744,6 +744,8 @@ window.APP_CONFIG = {
       plan: type === "individual" ? "personal" : "basic",
       propCount: 0,
       featuredCount: 0,
+      monthlyPosts: 0,
+      monthKey: 0,
       createdAt: window.FB.ts(),
       updatedAt: window.FB.ts()
     };
@@ -1818,6 +1820,8 @@ window.APP_CONFIG = {
 
 
 
+
+
 <!-- sw-update-banner -->
 <div id="swUpd" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#141414;color:#e8c25a;border-top:1px solid #e8c25a;padding:12px 14px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:14px;direction:rtl">
   <span>في نسخة جديدة من التطبيق.</span>
@@ -1828,7 +1832,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0145";
+  window.__BUILD = "20261231-0200";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
