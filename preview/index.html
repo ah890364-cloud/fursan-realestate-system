@@ -174,6 +174,23 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 .chead{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:14px;font-weight:700}
 .cnum{display:block;font-size:23px;font-weight:900;color:#eccd8b;margin:6px 0 11px;letter-spacing:.5px;text-align:start}
 .cwa{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;border-radius:14px;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-size:15.5px;font-weight:800}
+/* ===== location picker ===== */
+.pick{width:100%;display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:13px;border:1px solid var(--line2);background:#12121a;color:var(--text);font-family:inherit;font-size:15.5px;font-weight:700;text-align:start}
+.pick .k{font-size:13px;font-weight:700;color:var(--dim);flex:0 0 auto}
+.pick .v{margin-inline-start:auto;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.pick .v.empty{color:#6f6a61;font-weight:600}
+.pick:active{transform:scale(.995)}
+.pick.static{cursor:default}
+.pick+.pick{margin-top:8px}
+.locsheet{height:84vh;display:flex;flex-direction:column}
+.locsearch{padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+.locsearch input{width:100%;height:48px;background:#12121a;border:1px solid var(--line2);border-radius:12px;color:var(--text);font-family:inherit;font-size:15.5px;padding:0 14px;outline:none}
+.locsearch input::placeholder{color:#6f6a61}
+.loclist{flex:1;min-height:0;padding:6px 12px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.opt{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid #171519;color:#e6dfd2;font-family:inherit;font-size:16px;font-weight:600;padding:14px 8px}
+.opt:active{background:#15151e}
+.opt.on{color:var(--gold2);font-weight:800}
+.locempty{padding:26px 10px;color:var(--muted);font-size:15px;text-align:center}
 footer.pf{padding:18px 14px 34px;text-align:center;color:#6a655c;font-size:12px;line-height:1.9}
 footer.pf b{color:#a9a294;font-weight:700}
 </style>
@@ -392,44 +409,95 @@ function bottomNav(active) {
     '</nav>';
 }
 
-var GEO = {
-  "مصر": {
-    "القاهرة": ["النهضة", "السلام", "الشروق", "العبور", "النزهة", "قباء", "مدينة نصر", "المعادي", "التجمع الخامس", "مصر الجديدة", "حلوان", "المرج", "شبرا", "عين شمس"],
-    "الجيزة": ["الدقي", "المهندسين", "الهرم", "فيصل", "الشيخ زايد", "6 أكتوبر", "حدائق الأهرام"],
-    "القليوبية": ["بنها", "شبرا الخيمة", "القناطر الخيرية", "الخصوص"],
-    "الشرقية": ["الزقازيق", "العاشر من رمضان", "بلبيس"],
-    "الإسكندرية": ["سموحة", "سيدي جابر", "العجمي", "المنتزه", "محرم بك"],
-    "الإسماعيلية": ["حي السلام", "عرايشية مصر", "الشيخ زايد"],
-    "السويس": ["الأربعين", "فيصل", "عتاقة"],
-    "الدقهلية": ["المنصورة", "طلخا", "ميت غمر"]
-  },
-  "السعودية": { "الرياض": ["العليا", "الملز", "النسيم"], "جدة": ["الروضة", "الحمراء"], "الدمام": ["الشاطئ", "الفيصلية"] },
-  "الإمارات": { "دبي": ["المرقبات", "ديرة", "جميرا"], "أبوظبي": ["الخالدية", "الكورنيش"] }
+var EG = {
+  "القاهرة": ["مدينتي", "الرحاب", "الشروق", "جسر السويس", "النهضة", "العبور", "التجمع الخامس", "التجمع الأول", "التجمع الثالث", "القاهرة الجديدة", "العاصمة الإدارية", "بدر", "المعادي", "حدائق المعادي", "مصر الجديدة", "الزمالك", "مدينة نصر", "وسط البلد", "جاردن سيتي", "المنيل", "الروضة", "دار السلام", "المقطم", "القطامية", "النزهة", "مصر الجديدة - الميرغني", "شبرا", "شبرا مصر", "الساحل", "روض الفرج", "الشرابية", "الزاوية الحمراء", "حدائق القبة", "الوايلي", "الظاهر", "الأزبكية", "الموسكي", "الجمالية", "الدرب الأحمر", "السيدة زينب", "مصر القديمة", "الخليفة", "بولاق", "بولاق أبو العلا", "منشية ناصر", "التبين", "طرة", "المعصرة", "حلوان", "عين شمس", "المرج", "المرج الجديدة", "الزيتون", "حلمية الزيتون", "الأميرية", "السلام", "الخصوص", "قباء", "مدينة الشروق - الحي الأول", "مدينة بدر - الحي الأول", "أرض اللواء", "كرداسة - القاهرة", "15 مايو"],
+  "الجيزة": ["الشيخ زايد", "6 أكتوبر", "حدائق أكتوبر", "المهندسين", "الدقي", "العجوزة", "الهرم", "فيصل", "الطالبية", "العمرانية", "الوراق", "إمبابة", "بولاق الدكرور", "المنيب", "الجيزة", "سفنكس", "كرداسة", "أوسيم", "منشأة القناطر", "أبو النمرس", "البدرشين", "العياط", "الصف", "أطفيح", "الواحات البحرية", "الحوامدية", "بشتيل", "ناهيا", "كوم الأخضر", "ترسا", "الرماية", "زنين", "ميت رهينة", "سقارة", "دهشور"],
+  "القليوبية": ["العبور", "النهضة", "السلام", "بنها", "شبرا الخيمة", "القناطر الخيرية", "الخانكة", "قليوب", "كفر شكر", "طوخ", "شبين القناطر", "الخصوص", "القلج", "بهتيم", "الشرقاوية", "منشية ناصر - القليوبية", "أبو زعبل", "الخانكة - الجبل الأصفر", "قها", "القلزم", "سنديون", "ميت حلفا", "كفر شبين", "بطا", "دملو", "نامول", "الجديدة", "الخصوص - الحرفيين"],
+  "الإسكندرية": ["سموحة", "سيدي جابر", "كليوباترا", "سبورتنج", "لوران", "جليم", "الرمل الأول", "الرمل الثاني", "الرمل الثالث", "سابا باشا", "سان ستيفانو", "العجمي", "البيطاش", "الهانوفيل", "المنتزه", "المعمورة", "أبو قير", "السيوف", "المندرة", "العصافرة", "المظلات", "الظاهرية", "محرم بك", "كرموز", "غبور", "باب شرقي", "العطارين", "المنشية", "اللبان", "العامرية", "برج العرب", "الدخيلة", "المكس", "الورديان", "القبارى", "الابراهيمية", "الشاطبي", "الأزاريطة", "محطة مصر"],
+  "الدقهلية": ["المنصورة", "طلخا", "ميت غمر", "دكرنس", "بلقاس", "شربين", "المنزلة", "ميت سلسيل", "الجمالية", "الكردي", "بني عبيد", "تمي الأمديد", "أجا", "نبروه", "السنبلاوين", "منية النصر", "جمصة", "محلة دمنة", "المطرية", "الستاموني"],
+  "الشرقية": ["الزقازيق", "العاشر من رمضان", "بلبيس", "أبو حماد", "فاقوس", "الأحساء", "كفر صقر", "أولاد صقر", "منيا القمح", "مشتول السوق", "ديرب نجم", "ههيا", "أبو كبير", "الإبراهيمية", "صان الحجر", "الحسينية", "القرين", "أبو حماد - القطاوية", "الزقازيق - القومية", "العاشر - الحي الأول"],
+  "المنوفية": ["شبين الكوم", "منوف", "السادات", "قويسنا", "الباجور", "أشمون", "تلا", "الشهداء", "بركة السبع", "الباجور - سبك الأحد", "سرس الليان", "الشيخ رفعت", "زاوية الناعورة"],
+  "الغربية": ["طنطا", "المحلة الكبرى", "كفر الزيات", "زفتى", "السنطة", "قطور", "بسيون", "سمنود", "الغربية - سمنود", "الفرستق", "شبرا بابل", "صفط تراب", "نواج", "كفر الزيات - الدلجمون"],
+  "البحيرة": ["دمنهور", "كفر الدوار", "رشيد", "إيتاي البارود", "أبو حمص", "الدلنجات", "شبراخيت", "حوش عيسى", "الرحمانية", "محمودية", "المحمودية", "إدكو", "الوقف", "أبو المطامير", "الطود", "بدر", "النوبارية", "وادي النطرون", "كوم حمادة", "العلوية"],
+  "كفر الشيخ": ["كفر الشيخ", "دسوق", "فوه", "مطوبس", "بلطيم", "الحامول", "بيلا", "قلين", "سيدي سالم", "الرياض", "برج البرلس", "مصيف بلطيم", "سيدي غازي"],
+  "دمياط": ["دمياط", "رأس البر", "كفر سعد", "فارسكور", "الزرقا", "كفر البطيخ", "عزبة البرج", "دمياط الجديدة", "الروضة - دمياط", "ميت أبو غالب", "السرو"],
+  "بورسعيد": ["الشرق", "المناخ", "العرب", "الزهور", "الجنوب", "الضواحي", "بورفؤاد", "حي الشرق - الشاطئ", "الغربية", "حي المناخ - الجولف", "المنطقة الحرة", "السلام"],
+  "الإسماعيلية": ["الإسماعيلية", "فايد", "أبو صوير", "القنطرة غرب", "القنطرة شرق", "التل الكبير", "القصاصين", "الشيخ زايد - الإسماعيلية", "حي السلام", "عرايشية مصر", "نفيشة", "سرابيوم"],
+  "السويس": ["الأربعين", "فيصل", "عتاقة", "الجناين", "السويس - السلام", "الأربعين - الشهداء", "حي المستقبل", "فيصل - الغريب", "عتاقة - الصفا", "أدبية", "السبع"],
+  "شمال سيناء": ["العريش", "بئر العبد", "الشيخ زويد", "رفح", "نخل", "الحسنة", "وسط سيناء", "القويسيمة", "المساعيد"],
+  "جنوب سيناء": ["شرم الشيخ", "دهب", "نويبع", "سانت كاترين", "طور سيناء", "أبو زنيمة", "أبو رديس", "رأس سدر", "الطور", "نبق"],
+  "بني سويف": ["بني سويف", "الواسطى", "ناصر", "إهناسيا", "ببا", "الفشن", "سمسطا", "بني سويف الجديدة", "أهناسيا المدينة", "شنرا", "دلاص"],
+  "الفيوم": ["الفيوم", "الفيوم الجديدة", "سنورس", "إطسا", "طامية", "يوسف الصديق", "أبشواي", "شكشوك", "قارون", "تونس", "سيلا", "الفيوم - الحادقة"],
+  "المنيا": ["المنيا", "المنيا الجديدة", "ملوي", "سمالوط", "أبو قرقاص", "بني مزار", "مغاغة", "مطاي", "العدوة", "دير مواس", "المنيا - شلبي", "تلة", "جريس"],
+  "أسيوط": ["أسيوط", "أسيوط الجديدة", "ديروط", "منفلوط", "القوصية", "أبنوب", "الغنايم", "ساحل سليم", "صدفا", "أبوتيج", "البداري", "منقباد", "دير ريفا"],
+  "سوهاج": ["سوهاج", "سوهاج الجديدة", "أخميم", "جرجا", "طهطا", "المراغة", "المنشاة", "العسيرات", "جهينة", "شطب", "ساقلته", "دار السلام - سوهاج", "بلصفورة"],
+  "قنا": ["قنا", "قنا الجديدة", "نجع حمادي", "دشنا", "أبو تشت", "فرشوط", "قوص", "قفط", "نقادة", "الوقف - قنا", "دندرة", "الترامسة"],
+  "الأقصر": ["الأقصر", "الأقصر الجديدة", "إسنا", "أرمنت", "البياضية", "القرنة", "طيبة", "الزينية", "الطود - الأقصر", "العديسات", "الحبيل"],
+  "أسوان": ["أسوان", "أسوان الجديدة", "كوم أمبو", "إدفو", "دراو", "نصر النوبة", "السباعية", "الرديسية", "البصيلية", "أبو سمبل", "كلابشة", "الشلال"],
+  "البحر الأحمر": ["الغردقة", "سفاجا", "القصير", "مرسى علم", "رأس غارب", "شلاتين", "حلايب", "الجونة", "سهل حشيش", "مكادي باي", "سوما باي"],
+  "الوادي الجديد": ["الخارجة", "الداخلة", "الفرافرة", "باريس", "بلاط", "موط", "الخارجة الجديدة", "غرب الموهوب", "النهضة - الوادي الجديد"],
+  "مطروح": ["مرسى مطروح", "العلمين", "سيدي عبد الرحمن", "الضبعة", "الحمام", "سيوة", "السلوم", "النجيلة", "براني", "العميد", "فوكا", "رأس الحكمة", "عجيبة", "مرسى مطروح - الغرام", "الكيلو 21"]
 };
+var EG_GOVS = Object.keys(EG);
+var loc = { level: "", q: "" };
+
 var POST_TYPES = ["فيلا", "شقة", "دوبلكس", "تاون هاوس", "توين هاوس", "شالية", "شقة مفروشة", "مكتب", "محل تجاري", "مخزن", "مبنى اداري", "عيادة", "صيدلية", "غرفة", "كابينة"];
 var draft = null;
 
 function newDraft() {
-  return { type: "", purpose: "", price: "", unit: "جنيه", area: "", rooms: "", baths: "", country: "مصر", city: "", district: "", imgs: [] };
+  return { type: "", purpose: "", price: "", unit: "جنيه", area: "", rooms: "", baths: "", country: "مصر", gov: "", district: "", imgs: [] };
 }
 function pickType(t) { draft.type = t; newView(); }
 function pickPurpose(p) { draft.purpose = p; newView(); }
-function pickCountry(c) { draft.country = c; draft.city = ""; draft.district = ""; newView(); }
-function pickCity(c) { draft.city = c; draft.district = ""; newView(); }
-function pickArea(a) { draft.district = a; newView(); }
+function openLoc(level) {
+  if (level === "area" && !draft.gov) { toast("اختار المحافظة الأول"); return; }
+  loc.level = level; loc.q = "";
+  var wrap = document.getElementById("locwrap");
+  if (!wrap) { wrap = document.createElement("div"); wrap.id = "locwrap"; document.body.appendChild(wrap); }
+  wrap.innerHTML = '<div class="backdrop" onclick="closeLoc()"></div>' +
+    '<div class="sheet locsheet"><div class="sheethead"><b>' + (level === "gov" ? "اختر المحافظة" : "اختر الحي / المنطقة") + '</b>' +
+    '<button onclick="closeLoc()">إغلاق</button></div>' +
+    '<div class="locsearch"><input id="locq" type="search" autocomplete="off" placeholder="' +
+    (level === "gov" ? "اكتب اسم المحافظة…" : "اكتب اسم المنطقة…") + '" oninput="filterLoc(this.value)"></div>' +
+    '<div class="loclist" id="loclist"></div></div>';
+  renderLocList();
+  var i = document.getElementById("locq");
+  if (i) setTimeout(function () { try { i.focus(); } catch (e) {} }, 60);
+}
 
-function opts(list, sel, ph) {
-  return '<option value="">' + ph + "</option>" + list.map(function (o) {
-    return '<option value="' + esc(o) + '"' + (sel === o ? " selected" : "") + ">" + esc(o) + "</option>";
-  }).join("");
+function closeLoc() {
+  var w = document.getElementById("locwrap");
+  if (w) w.innerHTML = "";
+  loc.level = "";
+}
+
+function locItems() { return loc.level === "gov" ? EG_GOVS : (EG[draft.gov] || []); }
+
+function renderLocList() {
+  var q = loc.q.trim().toLowerCase();
+  var cur = loc.level === "gov" ? draft.gov : draft.district;
+  var items = locItems().filter(function (x) { return !q || x.toLowerCase().indexOf(q) >= 0; });
+  var el = document.getElementById("loclist");
+  if (!el) return;
+  el.innerHTML = items.length
+    ? items.map(function (x) {
+        return '<button class="opt' + (x === cur ? " on" : "") + '" data-v="' + esc(x) + '" onclick="pickLoc(this.getAttribute(\'data-v\'))">' + esc(x) + "</button>";
+      }).join("")
+    : '<div class="locempty">مفيش نتيجة للبحث ده</div>';
+}
+
+function filterLoc(v) { loc.q = v; renderLocList(); }
+
+function pickLoc(v) {
+  if (loc.level === "gov") { if (draft.gov !== v) { draft.gov = v; draft.district = ""; } }
+  else { draft.district = v; }
+  closeLoc();
+  newView();
 }
 
 function newView() {
   if (!draft) draft = newDraft();
   var d = draft;
-  var countries = Object.keys(GEO);
-  var cities = d.country && GEO[d.country] ? Object.keys(GEO[d.country]) : [];
-  var areas = d.country && d.city && GEO[d.country][d.city] ? GEO[d.country][d.city] : [];
   var html = header("إنشاء منشور", "خطوة 1 من 2 — بيانات العقار", "#/") +
     '<div class="pform">' +
     '<span class="flabel">نوع العقار</span><div class="types">' +
@@ -446,9 +514,10 @@ function newView() {
     '<span class="flabel">عدد الغرف والحمامات</span><div class="pair">' +
     '<div class="mini"><span>غرف النوم</span><input inputmode="numeric" placeholder="0" value="' + esc(d.rooms) + '" oninput="draft.rooms=this.value"></div>' +
     '<div class="mini"><span>الحمامات</span><input inputmode="numeric" placeholder="0" value="' + esc(d.baths) + '" oninput="draft.baths=this.value"></div></div>' +
-    '<span class="flabel">الدولة</span><select class="sel" onchange="pickCountry(this.value)">' + opts(countries, d.country, "اختر الدولة") + "</select>" +
-    '<span class="flabel">المدينة</span><select class="sel" onchange="pickCity(this.value)">' + opts(cities, d.city, "اختر المدينة") + "</select>" +
-    '<span class="flabel">الحي / المنطقة</span><select class="sel" onchange="pickArea(this.value)">' + opts(areas, d.district, "اختر المنطقة") + "</select>" +
+    '<span class="flabel">الموقع</span>' +
+    '<div class="pick static"><span class="k">الدولة</span><span class="v">مصر</span></div>' +
+    '<button class="pick" onclick="openLoc(\'gov\')"><span class="k">المحافظة</span><span class="v' + (d.gov ? "" : " empty") + '">' + (d.gov ? esc(d.gov) : "اختر المحافظة") + "</span></button>" +
+    '<button class="pick" onclick="openLoc(\'area\')"><span class="k">الحي / المنطقة</span><span class="v' + (d.district ? "" : " empty") + '">' + (d.district ? esc(d.district) : "اختر المنطقة") + "</span></button>" +
     '<div class="err" id="perr"></div>' +
     '<div class="nextwrap"><button class="btn-gold" onclick="postNext()">التالي</button></div>' +
     "</div>";
@@ -462,8 +531,8 @@ function postNext() {
   if (!d.purpose) problems.push("الغرض");
   if (!(parseFloat(String(d.price).replace(/[^0-9.]/g, "")) > 0)) problems.push("السعر");
   if (!(parseFloat(String(d.area).replace(/[^0-9.]/g, "")) > 0)) problems.push("المساحة");
-  if (!d.city) problems.push("المدينة");
-  if (!d.district) problems.push("المنطقة");
+  if (!d.gov) problems.push("المحافظة");
+  if (!d.district) problems.push("الحي / المنطقة");
   var box = document.getElementById("perr");
   if (problems.length) {
     box.innerHTML = "ناقص: " + problems.join(" · ");
@@ -573,7 +642,7 @@ function postStep2View() {
   var html = header("إنشاء منشور", "خطوة 2 من 2 — الصور والنشر", "#/new") +
     '<div class="pform">' +
     '<div class="summary">' + esc(d.type) + " · " + esc(d.purpose) + " · " + money(cleanNum(d.price)) + " " + esc(d.unit) + " · " + esc(d.area) + " م²<br>" +
-    esc(d.district) + (d.city ? " — " + esc(d.city) : "") + (d.country ? " — " + esc(d.country) : "") + "</div>" +
+    esc(d.district) + (d.gov ? " — " + esc(d.gov) : "") + " — " + esc(d.country) + "</div>" +
     '<span class="flabel">صور العقار (اختياري)</span>' +
     '<label class="upload"><input type="file" accept="image/*" multiple onchange="addImages(this)">' +
     '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d9b25f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>' +
@@ -645,11 +714,11 @@ function publish() {
   var baths = Math.round(cleanNum(d.baths));
   var p = {
     id: nextId(), ref: "FR-" + (200 + customPosts().length + 1), custom: true,
-    type: d.type, purpose: d.purpose, district: d.district, city: d.city, country: d.country,
+    type: d.type, purpose: d.purpose, district: d.district, city: d.gov, country: d.country,
     title: d.type + " " + area + "م" + (rooms ? " — " + rooms + " غرف" : "") + " — " + d.district,
     area: area, rooms: rooms, baths: baths, floor: "", price: price,
     imgs: d.imgs.slice(0, 6),
-    desc: d.type + " " + d.purpose + " في " + d.district + (d.city ? " — " + d.city : "") + ". المساحة " + area + " متر" + (rooms ? "، " + rooms + " غرف نوم" : "") + (baths ? " و" + baths + " حمام" : "") + ". منشور من داخل التطبيق.",
+    desc: d.type + " " + d.purpose + " في " + d.district + (d.gov ? " — " + d.gov : "") + ". المساحة " + area + " متر" + (rooms ? "، " + rooms + " غرف نوم" : "") + (baths ? " و" + baths + " حمام" : "") + ". منشور من داخل التطبيق.",
     feats: []
   };
   L.unshift(p);
