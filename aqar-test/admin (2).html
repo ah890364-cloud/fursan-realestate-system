@@ -1,0 +1,1573 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>لوحة المالك — أكواد التفعيل</title>
+<meta name="theme-color" content="#07070b" />
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#07070b; --card:#0f0f16; --line:#1e1c17; --line2:#2b2721;
+  --gold:#d9b25f; --gold2:#f2d9a4; --text:#f4efe6; --muted:#a8a195; --dim:#837c70;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+
+/* ===== header ===== */
+.top{position:sticky;top:0;z-index:40;background:rgba(7,7,11,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(217,178,95,.07)}
+.topin{display:flex;align-items:center;gap:10px;padding:9px 14px;max-width:520px;margin:0 auto;min-height:58px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#1c1710,#0a0a0f);border:1px solid #3a3122;display:grid;place-items:center;flex:0 0 auto}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-size:16px;font-weight:800;color:var(--gold2);line-height:1.25}
+.brand span{font-size:11.5px;color:var(--dim);line-height:1.3}
+.iconbtn{margin-inline-start:auto;width:40px;height:40px;border-radius:12px;background:#12121a;border:1px solid var(--line2);display:grid;place-items:center;color:var(--gold2)}
+.iconbtn:active{transform:scale(.96)}
+
+/* ===== sample banner ===== */
+.demo{background:linear-gradient(90deg,#241d10,#191510);border-bottom:1px solid #3a2f1c;color:#e8cf95;font-size:12.5px;text-align:center;padding:6px 12px;letter-spacing:.1px}
+
+/* ===== search ===== */
+.searchwrap{padding:12px 0 2px;position:relative}
+.searchwrap svg{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-40%);color:var(--dim);pointer-events:none}
+input.search{width:100%;height:48px;background:#12121a;border:1px solid var(--line2);border-radius:14px;color:var(--text);font-size:15.5px;font-family:inherit;padding:0 42px 0 14px;outline:none}
+input.search::placeholder{color:#6f6a61}
+input.search:focus{border-color:#4a3f28;background:#15151e}
+
+/* ===== chips ===== */
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 15px;border-radius:999px;border:1px solid var(--line2);background:#12121a;color:#d6cfc2;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.on{background:linear-gradient(180deg,#e6c47e,#c39a45);border-color:transparent;color:#171207;font-weight:800}
+
+/* ===== toolbar ===== */
+.toolbar{display:flex;align-items:center;gap:10px;padding:8px 0 12px}
+.filterbtn{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:#12121a;color:#e4dccb;font-size:14px;font-weight:700}
+.filterbtn.has{border-color:#5a4a29;color:var(--gold2);background:#171308}
+.count{font-size:14.5px;font-weight:600;color:#bdb6a8;margin-inline-start:auto}
+.badge{min-width:19px;height:19px;border-radius:999px;background:var(--gold);color:#171207;font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+
+/* ===== cards ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px;display:block;width:100%;text-align:start;padding:0;color:inherit}
+.card:active{transform:scale(.994)}
+.ph{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#1b1b24,#0c0c12);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,7,11,.82);border:1px solid #3d3423;color:#e9d29e;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999;backdrop-filter:blur(4px)}
+.pcount{position:absolute;bottom:9px;inset-inline-end:9px;background:rgba(7,7,11,.78);color:#d9d2c4;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999;display:flex;align-items:center;gap:5px}
+.bd{padding:11px 14px 13px}
+.price{color:#eccd8b;font-weight:900;font-size:20px;line-height:1.3;display:flex;align-items:baseline;gap:6px}
+.price small{font-size:12.5px;font-weight:600;color:#a89771}
+.title{font-size:15.5px;font-weight:600;color:#f0ebe1;margin:1px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--muted)}
+.meta span+span::before{content:"·";color:#5b564d;margin-inline-end:9px;font-weight:700}
+.metarow{display:flex;align-items:center;gap:6px}
+.meta span{white-space:nowrap}
+
+/* ===== empty ===== */
+.empty{text-align:center;padding:46px 20px;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+
+/* ===== detail ===== */
+.gal{position:relative;background:#0a0a10}
+.galscroll{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3;max-height:320px}
+.galscroll::-webkit-scrollbar{display:none}
+.galscroll img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.dots{position:absolute;bottom:10px;inset-inline:0;display:flex;justify-content:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.35)}
+.dot.on{background:var(--gold);width:16px}
+.detailbody{padding:14px 14px 0}
+.dtitle{font-size:19px;font-weight:800;line-height:1.4;margin:0 0 4px}
+.dprice{color:#eccd8b;font-weight:900;font-size:25px;line-height:1.3}
+.dprice small{font-size:13px;color:#a89771;font-weight:600}
+.addr{color:var(--muted);font-size:14px;margin-bottom:12px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.spec{background:#0d0d14;border:1px solid var(--line);border-radius:13px;padding:9px 12px}
+.spec span{display:block;font-size:11.5px;color:var(--dim);line-height:1.4}
+.spec b{font-size:15px;font-weight:700;color:#eee7db}
+h3.sec{font-size:14px;color:var(--gold);margin:18px 0 6px;font-weight:700}
+.desc{font-size:14.5px;color:#cfc8bb;margin:0}
+.feats{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
+.feats li{font-size:14px;color:#d5cec1;display:flex;gap:8px;align-items:flex-start}
+.feats li::before{content:"";flex:0 0 auto;width:6px;height:6px;border-radius:999px;background:var(--gold);margin-top:9px}
+.note{font-size:12px;color:var(--dim);border:1px dashed #332c1e;border-radius:12px;padding:9px 11px;margin:16px 0 0;background:#0c0c11}
+.cta{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(7,7,11,0),rgba(7,7,11,.96) 34%);padding:14px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:9px;max-width:520px;margin:0 auto}
+.btn-wa{flex:1;height:52px;border-radius:15px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px}
+.btn-call{width:52px;height:52px;border-radius:15px;border:1px solid var(--line2);background:#12121a;color:var(--gold2);display:grid;place-items:center}
+
+/* ===== sheet ===== */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:61;background:#0b0b11;border-top:1px solid #2c2620;border-radius:20px 20px 0 0;max-width:520px;margin:0 auto;max-height:88vh;display:flex;flex-direction:column}
+.sheethead{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sheethead b{font-size:16px;font-weight:800}
+.sheethead button{margin-inline-start:auto;background:none;border:0;color:var(--muted);font-size:13.5px;font-weight:700;padding:6px}
+.sheetbody{padding:6px 16px 4px;overflow-y:auto}
+.flabel{display:block;font-size:12.5px;color:var(--gold);font-weight:700;margin:14px 0 7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input.num,select.sel{width:100%;height:46px;background:#12121a;border:1px solid var(--line2);border-radius:12px;color:var(--text);font-family:inherit;font-size:15px;padding:0 12px;outline:none}
+input.num::placeholder{color:#6f6a61}
+select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23948d80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:40px}
+.sheetfoot{display:flex;gap:9px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.btn-ghost{flex:0 0 40%;height:50px;border-radius:14px;border:1px solid var(--line2);background:#12121a;color:#ddd6c9;font-size:15px;font-weight:700}
+.btn-gold{flex:1;height:50px;border-radius:14px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-size:15.5px;font-weight:800}
+
+/* ===== bottom nav + add button ===== */
+.hasnav .wrap{padding-bottom:126px}
+.bnav{position:fixed;inset-inline:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;background:rgba(9,9,14,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;padding:5px 2px calc(5px + env(safe-area-inset-bottom));min-height:78px}
+.bnav::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:22px;background:linear-gradient(to top,rgba(7,7,11,.96),rgba(7,7,11,0));pointer-events:none}
+.bnav .tab{background:none;border:0;color:#8d8679;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 1px;min-height:58px;min-width:0;border-radius:12px}
+.bnav .tab.on{color:var(--gold2)}
+.bnav .tab svg{width:23px;height:23px;flex:0 0 auto}
+.bnav .fslot{display:grid;place-items:center;min-height:58px}
+.fab{width:56px;height:56px;transform:translateY(-6px);border-radius:999px;border:0;background:linear-gradient(180deg,#f0d59b,#c79d47);color:#171207;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 5px #07070b;padding:0}
+.fab:active{transform:translateY(-6px) scale(.94)}
+/* ===== create post ===== */
+.pform{padding:14px 14px 30px}
+.pform .flabel{margin:16px 0 8px;font-size:13.5px}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.type{height:46px;border-radius:12px;border:1px solid var(--line2);background:#12121a;color:#d6cfc2;font-family:inherit;font-size:14.5px;font-weight:700;padding:0 4px;white-space:nowrap}
+@media (max-width:370px){.type{font-size:13px}}
+.type.on{background:linear-gradient(180deg,#e6c47e,#c39a45);border-color:transparent;color:#171207;font-weight:800}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{height:48px;border-radius:12px;border:1px solid var(--line2);background:#12121a;color:#d6cfc2;font-family:inherit;font-size:15px;font-weight:700}
+.seg button.on{background:linear-gradient(180deg,#e6c47e,#c39a45);border-color:transparent;color:#171207;font-weight:800}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{background:#12121a;border:1px solid var(--line2);border-radius:12px;padding:6px 12px 4px}
+.mini span{display:block;font-size:11.5px;color:var(--dim);font-weight:700;line-height:1.5}
+.mini input{width:100%;height:32px;background:none;border:0;color:var(--text);font-family:inherit;font-size:17px;font-weight:700;padding:0;outline:none}
+.pricewrap{display:grid;grid-template-columns:1fr 112px;gap:8px}
+.suffix{position:relative}
+.suffix input{padding-inline-end:46px}
+.suffix span{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:14px;font-weight:700;pointer-events:none}
+.err{display:none;margin-top:16px;border:1px solid #5a2b2b;background:#1b1010;color:#f0b6b6;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.err.show{display:block}
+.nextwrap{margin:22px 0 8px}
+.nextwrap .btn-gold{width:100%}
+.noimg{width:100%;height:100%;display:grid;place-items:center;color:#3b3428}
+/* ===== step 2 + contact ===== */
+.summary{background:#0d0d14;border:1px solid var(--line);border-radius:14px;padding:12px;color:#d8d1c4;font-size:14.5px;line-height:1.9}
+.upload{display:flex;flex-direction:column;align-items:center;gap:5px;border:1px dashed #3a3122;background:#0c0c11;border-radius:16px;padding:20px 12px;color:var(--muted);cursor:pointer;text-align:center}
+.upload input{display:none}
+.upload b{color:var(--gold2);font-size:15px}
+.upload span{font-size:12.5px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.thumb{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line2);aspect-ratio:1/1;background:#0c0c12}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:999px;border:0;background:rgba(7,7,11,.85);color:#f4efe6;font-size:15px;line-height:1;display:grid;place-items:center}
+.backlink{display:block;width:100%;margin-top:12px;background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:10px}
+.toast{position:fixed;inset-inline:0;bottom:92px;z-index:80;display:flex;justify-content:center;pointer-events:none}
+.toast b{background:rgba(20,17,11,.97);border:1px solid #4a3f28;color:var(--gold2);font-size:14px;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.contact{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:16px 0 6px}
+.contact.ind{margin:16px 0 0}
+.chead{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:14px;font-weight:700}
+.cnum{display:block;font-size:23px;font-weight:900;color:#eccd8b;margin:6px 0 11px;letter-spacing:.5px;text-align:start}
+.cwa{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;border-radius:14px;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-size:15.5px;font-weight:800}
+/* ===== location picker ===== */
+.pick{width:100%;display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:13px;border:1px solid var(--line2);background:#12121a;color:var(--text);font-family:inherit;font-size:15.5px;font-weight:700;text-align:start}
+.pick .k{font-size:13px;font-weight:700;color:var(--dim);flex:0 0 auto}
+.pick .v{margin-inline-start:auto;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.pick .v.empty{color:#6f6a61;font-weight:600}
+.pick:active{transform:scale(.995)}
+.pick.static{cursor:default}
+.pick+.pick{margin-top:8px}
+.locsheet{height:84vh;display:flex;flex-direction:column}
+.locsearch{padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+.locsearch input{width:100%;height:48px;background:#12121a;border:1px solid var(--line2);border-radius:12px;color:var(--text);font-family:inherit;font-size:15.5px;padding:0 14px;outline:none}
+.locsearch input::placeholder{color:#6f6a61}
+.loclist{flex:1;min-height:0;padding:6px 12px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.opt{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid #171519;color:#e6dfd2;font-family:inherit;font-size:16px;font-weight:600;padding:14px 8px}
+.opt:active{background:#15151e}
+.opt.on{color:var(--gold2);font-weight:800}
+.locempty{padding:26px 10px;color:var(--muted);font-size:15px;text-align:center}
+/* ===== map ===== */
+.mapwrap{position:fixed;left:0;right:0;top:58px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:1}
+#map{position:absolute;inset:0;background:#0b0b11}
+#map .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+#pickmap .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+#map .leaflet-control-attribution{background:rgba(7,7,11,.75);color:#8b8478;font-size:10px;font-family:inherit;direction:ltr}
+#map .leaflet-control-attribution a{color:#a8a195}
+.pin{background:none;border:0}
+.pinbody{width:52px;height:52px;border-radius:14px;overflow:hidden;border:2px solid var(--gold);background:#0f0f16;box-shadow:0 6px 16px rgba(0,0,0,.65);display:grid;place-items:center}
+.pinbody img{width:100%;height:100%;object-fit:cover}
+.pinbody .ph2{color:var(--gold);font-size:22px;line-height:1}
+.pintip{width:0;height:0;margin:-1px auto 0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--gold)}
+.leaflet-control-zoom{border:0!important;box-shadow:0 6px 16px rgba(0,0,0,.55)!important}
+.leaflet-control-zoom a{background:rgba(9,9,14,.95)!important;color:#e6dfd2!important;border:1px solid #4a3f28!important;width:40px!important;height:40px!important;line-height:38px!important;font-size:20px!important}
+.leaflet-control-zoom a:first-child{border-radius:12px 12px 0 0!important}
+.leaflet-control-zoom a:last-child{border-radius:0 0 12px 12px!important;border-top:0!important}
+.locatebtn{position:absolute;top:12px;left:12px;z-index:900;width:46px;height:46px;border-radius:13px;background:rgba(9,9,14,.95);border:1px solid #4a3f28;color:var(--gold2);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.55);padding:0}
+.locatebtn:active{transform:scale(.96)}
+.locatebtn.busy{color:var(--dim)}
+.mapnote{position:absolute;inset-inline:14px;top:68px;z-index:900;display:none;background:rgba(20,17,11,.96);border:1px solid #4a3f28;color:#e8cf95;font-size:13.5px;font-weight:700;padding:10px 14px;border-radius:12px;text-align:center}
+.mapnote.show{display:block}
+.mapcard{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;max-width:496px;margin:0 auto;background:#0f0f16;border:1px solid #4a3f28;border-radius:18px;padding:10px;display:none;gap:10px;align-items:center;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.mapcard.show{display:flex}
+.mapcard img{width:74px;height:74px;border-radius:12px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line2)}
+.mapcard .noimg{width:74px;height:74px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;color:#4a4132;flex:0 0 auto}
+.mapcard .mc{min-width:0;flex:1}
+.mapcard .mcprice{color:#eccd8b;font-weight:900;font-size:17px;line-height:1.4}
+.mapcard .mctitle{font-size:13.5px;color:#ded7c9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapcard .mcgo{flex:0 0 auto;height:44px;padding:0 14px;border-radius:12px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-family:inherit;font-size:14px;font-weight:800}
+.mappick{position:fixed;inset:0;z-index:70;background:#07070b;display:flex;flex-direction:column}
+.mappick .mphead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mappick .mphead b{font-size:16px;color:var(--gold2)}
+.mappick .mphead button{margin-inline-start:auto;background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700}
+.mappick .mpmap{flex:1;position:relative}
+.mappick .mpcross{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:900;pointer-events:none;color:var(--gold);font-size:34px;line-height:1;text-shadow:0 3px 8px rgba(0,0,0,.8)}
+.mappick .mpfoot{padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:9px}
+.mappick .mpfoot .btn-gold{flex:1}
+.mappick .mphint{font-size:12.5px;color:var(--muted);text-align:center;padding:8px 14px 0}
+footer.pf{padding:18px 14px 34px;text-align:center;color:#6a655c;font-size:12px;line-height:1.9}
+footer.pf b{color:#a9a294;font-weight:700}
+/* edit / delete / undo */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.btn-edit{height:52px;border-radius:14px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-family:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-del{height:52px;border-radius:14px;border:1px solid #7a2f2f;background:#2a1111;color:#ff9c9c;font-family:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.confirm{position:fixed;inset:0;z-index:95;display:none;place-items:center;background:rgba(0,0,0,.74);padding:18px}
+.confirm.show{display:grid}
+.cfbox{width:100%;max-width:340px;background:#12121a;border:1px solid #4a3f28;border-radius:18px;padding:20px 16px 14px;text-align:center}
+.cfbox b{display:block;font-size:17px;line-height:1.6;color:var(--text)}
+.cfbox .cfsub{display:block;margin-top:6px;font-size:13.5px;color:var(--dim);font-weight:700}
+.cfbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cfbtns .btn-del{height:48px}
+.cfbtns .btn-ghost{height:48px;border-radius:14px;border:1px solid var(--line2);background:#1a1a22;color:#d6cfc2;font-family:inherit;font-size:16px;font-weight:800}
+.undo{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:94;display:none;align-items:center;justify-content:space-between;gap:10px;background:#16140f;border:1px solid #4a3f28;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 26px rgba(0,0,0,.6);max-width:496px;margin:0 auto}
+.undo.show{display:flex}
+.undo span{font-size:14.5px;font-weight:800;color:#e8cf95}
+.undo button{height:42px;padding:0 20px;border-radius:11px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-family:inherit;font-size:15px;font-weight:800}
+.tin{width:100%;height:50px;border-radius:12px;border:1px solid var(--line2);background:#12121a;color:var(--text);font-family:inherit;font-size:16px;font-weight:700;padding:0 14px;outline:none}
+textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
+
+/* ================= إضافات نسخة السيرفر ================= */
+/* توست */
+#toast{position:fixed;inset-inline:0;bottom:96px;z-index:120;display:flex;justify-content:center;pointer-events:none;opacity:0;transition:opacity .18s}
+#toast.show{opacity:1}
+#toast b{background:rgba(20,17,11,.97);border:1px solid #4a3f28;color:var(--gold2);font-size:14px;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.5);max-width:88vw;text-align:center}
+
+/* تأكيد */
+.cfwrap{position:fixed;inset:0;display:grid;place-items:center;padding:18px}
+.cftext{font-size:16.5px;font-weight:800;color:var(--text);line-height:1.7;white-space:pre-line}
+.cfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cfrow button{height:48px;border-radius:14px;font-family:inherit;font-size:16px;font-weight:800;border:0}
+.cfno{border:1px solid var(--line2)!important;background:#1a1a22;color:#d6cfc2}
+.cfyes{background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207}
+.cfyes.danger{background:#8f3030;color:#ffe3e3}
+
+/* تراجع */
+.undoin{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.undobtn{height:42px;padding:0 20px;border-radius:11px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-family:inherit;font-size:15px;font-weight:800}
+
+/* شارات */
+.vchip{color:#c8a765!important;font-weight:800}
+
+/* دخول / تسجيل */
+.authwrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:26px 16px 40px}
+.authcard{width:100%;max-width:430px;margin:0 auto}
+.authlogo{width:64px;height:64px;border-radius:20px;background:linear-gradient(160deg,#1c1710,#0a0a0f);border:1px solid #3a3122;display:grid;place-items:center;margin:0 auto 14px}
+.authh1{text-align:center;font-size:22px;font-weight:900;color:var(--gold2);margin:0 0 4px}
+.authsub{text-align:center;font-size:13.5px;color:var(--dim);margin:0 0 22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#101016;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:18px}
+.tabs button{height:44px;border-radius:10px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:15px;font-weight:800}
+.tabs button.on{background:#1d1a14;color:var(--gold2);box-shadow:inset 0 0 0 1px #4a3f28}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;height:52px;border-radius:13px;border:1px solid var(--line2);background:#12121a;color:var(--text);font-family:inherit;font-size:16px;font-weight:700;padding:0 14px;outline:none}
+.field input:focus{border-color:#6b5a37}
+.field .hint{font-size:11.5px;color:#6f6a60;margin-top:5px;line-height:1.6}
+.authbtn{width:100%;height:54px;border-radius:14px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-family:inherit;font-size:17px;font-weight:900;margin-top:6px}
+.authbtn[disabled]{opacity:.6}
+.authlink{display:block;text-align:center;margin-top:14px;color:var(--muted);font-size:13.5px;font-weight:700;background:none;border:0;font-family:inherit;width:100%}
+
+/* إحصائيات */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:900;color:var(--gold2);line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+.vlist{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:6px 0 14px}
+.vrow{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:0}
+.vrow .vt{flex:1;font-size:14px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .vn{font-size:14px;font-weight:900;color:var(--gold2)}
+.metarow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.metarow:last-child{border-bottom:0}
+.metarow span{font-size:13px;color:var(--muted);font-weight:700}
+.metarow b{font-size:14px;color:var(--text);font-weight:800;text-align:left;direction:ltr}
+
+/* السوق */
+.officebadge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#171207;background:linear-gradient(180deg,#e9c987,#c79d47);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.favbtn{position:absolute;top:8px;inset-inline-end:8px;z-index:3;width:36px;height:36px;border-radius:999px;border:0;background:rgba(9,9,13,.72);color:#e7d7ae;display:grid;place-items:center;font-size:17px}
+.favbtn.on{background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207}
+.cardwrap{position:relative}
+
+/* شريط حالة الحساب */
+.statusbar{border-radius:14px;padding:10px 14px;font-size:13px;font-weight:800;line-height:1.6;margin:10px 0 4px}
+.statusbar.wait{background:#241d0c;border:1px solid #6b5622;color:#e8cf95}
+.statusbar.stop{background:#2a1111;border:1px solid #7a2f2f;color:#ff9c9c}
+
+/* ===== لوحة المالك ===== */
+.card-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.chipstatus{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.chipstatus.ok{background:#173a1c;color:#8fe0a1;border:1px solid #2b5c33}
+.chipstatus.used{background:#241d0c;color:#e8cf95;border:1px solid #6b5622}
+.chipstatus.stop{background:#2a1111;color:#ff9c9c;border:1px solid #7a2f2f}
+.batch{margin-top:14px}
+.codebtn{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:11px;border:1px dashed #5a4a24;background:#14120c;color:#f2d9a4;font-family:monospace;font-size:14px;letter-spacing:1.2px;direction:ltr;text-align:center}
+.vnote{font-size:11.5px;color:var(--dim);margin-inline-end:auto;padding-inline-start:8px}
+.minibtn{height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);background:#1a1a22;color:#d6cfc2;font-family:inherit;font-size:12px;font-weight:800}
+.minibtn.ok{background:#173a1c;border-color:#2b5c33;color:#8fe0a1}
+.minibtn.stop{background:#2a1111;border-color:#7a2f2f;color:#ff9c9c}
+.olist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.ocard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.ohead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ohead b{font-size:15px;color:var(--text)}
+.ometa{font-size:12px;color:var(--dim);margin:5px 0 10px;direction:ltr;text-align:right}
+.orow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.orow .sel{flex:1;min-width:130px;height:38px;font-size:13px}
+
+/* ===== الباقات ===== */
+.plans{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.plan.on{border-color:#6b5a37;box-shadow:0 0 0 1px #6b5a37 inset}
+.plan .phead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plan .pname{font-size:17px;font-weight:900;color:var(--gold2)}
+.plan .pprice{font-size:20px;font-weight:900;color:var(--text)}
+.plan .pprice small{font-size:12px;color:var(--dim);font-weight:700}
+.plan ul{margin:12px 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.plan li{font-size:13.5px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
+.plan li::before{content:"✓";color:var(--gold);font-weight:900}
+.plan .pbtn{width:100%;height:46px;border-radius:12px;border:1px solid #6b5a37;background:#1d1a14;color:var(--gold2);font-family:inherit;font-size:15px;font-weight:800}
+.plan .pbtn.cur{background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;border:0}
+
+/* حساب فرد */
+.officebadge.indiv{background:#241f33;color:#c9b6ff;border:1px solid #4a3f6b}
+.upsell{background:var(--card);border:1px solid #4a3f28;border-radius:16px;padding:14px;margin:14px 0}
+.upsell b{display:block;font-size:15px;color:var(--gold2);margin-bottom:4px}
+.upsell span{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:10px}
+.upsell .btn-gold{width:100%}
+
+/* الباقات — الدفع السنوي */
+.psave{font-size:12px;color:#8fe0a1;font-weight:800;margin-top:4px}
+
+/* لوحة المالك — الباقة المجانية */
+.ochips{display:flex;gap:6px;align-items:center}
+.chipstatus.gift{background:#132a33;color:#8fd8e0;border:1px solid #2b5c6b}
+.oexpiry{font-size:12px;color:#c8a765;font-weight:800;margin:-4px 0 10px}
+
+/* اختيارات نوع الحساب + زرار واتساب */
+.waout{display:block;text-align:center;text-decoration:none;margin:0 0 16px;border:1px solid #2b5c33;background:#12250f;color:#9fe0a8;border-radius:12px;padding:11px 12px;font-size:13.5px;font-weight:800}
+.wabtn{margin-top:12px;border:1px solid #2b5c33;background:#12250f;color:#9fe0a8;border-radius:12px;padding:11px 12px;font-size:13.5px;font-weight:800}
+.errwa{display:block;margin-top:9px;color:#9fe0a8;text-decoration:none;font-size:13.5px;font-weight:800;border-top:1px solid #5a2b2b;padding-top:9px}
+.pcontact{display:block;text-align:center;text-decoration:none;margin:16px 0 6px;border:1px solid #2b5c33;background:#12250f;color:#9fe0a8;border-radius:14px;padding:14px;font-size:15px;font-weight:900}
+
+/* ===== هوية اللوجو ===== */
+.logo.hlogo{width:46px;height:46px;border-radius:12px;background:#0a0a0f;border:1px solid #3a3122;padding:3px;overflow:hidden}
+.logo.hlogo img{width:100%;height:100%;object-fit:contain}
+.authlogo{background:none;border:none;width:64px;height:64px;padding:0}
+.authlogo img{width:100%;height:100%;object-fit:contain}
+.authwrap{position:relative;overflow:hidden;min-height:100vh}
+.authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
+.authwm img{width:125%;max-width:none;opacity:.13;filter:blur(1.5px)}
+.authcard{position:relative;z-index:1}
+
+/* ===== شريط فارس ===== */
+.fursanbar{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:linear-gradient(160deg,#1a1409,#0e0e14);border:1px solid #3a3122;border-radius:16px;padding:10px 12px;margin:12px 0 0;cursor:pointer;color:inherit}
+.fursanbar:active{transform:scale(.995)}
+.fursanbar .av{width:42px;height:42px;border-radius:50%;background:#0a0a0f;border:1px solid #3a3122;display:grid;place-items:center;flex:0 0 auto}
+.fursanbar .av img{width:30px;height:30px;object-fit:contain}
+.fursanbar .txt{display:flex;flex-direction:column;min-width:0}
+.fursanbar .txt b{color:var(--gold2);font-size:15px;line-height:1.3}
+.fursanbar .txt span{color:var(--muted);font-size:12px;line-height:1.4}
+.fursanbar .chev{margin-inline-start:auto;color:var(--dim);display:grid;place-items:center}
+
+/* ===== شات فارس ===== */
+.chatbody{display:flex;flex-direction:column;gap:10px;padding:14px;max-width:520px;margin:0 auto;width:100%;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.msgrow{display:flex;gap:8px;align-items:flex-start}
+.msgrow.me{flex-direction:row-reverse}
+.avatar{width:30px;height:30px;border-radius:50%;background:#0a0a0f;border:1px solid #3a3122;display:grid;place-items:center;flex:0 0 auto}
+.avatar img{width:22px;height:22px;object-fit:contain}
+.msg{max-width:86%;border-radius:16px;padding:10px 13px;font-size:14.5px;line-height:1.65}
+.msg.bot{background:#12121a;border:1px solid var(--line2);color:var(--text)}
+.msg.me{background:linear-gradient(160deg,#2a2110,#1b1609);border:1px solid #4a3c1f;color:var(--gold2)}
+.chipsrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip2{background:#1a1710;border:1px solid #4a3c1f;color:var(--gold2);border-radius:999px;padding:4px 11px;font-size:12.5px}
+.mini{display:flex;gap:9px;background:#0f0f16;border:1px solid var(--line2);border-radius:13px;padding:7px;margin-top:8px;text-decoration:none;color:inherit}
+.mini img,.mini .ph{width:74px;height:58px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:#1a1a22}
+.mini .t{font-size:12.8px;line-height:1.45;color:var(--text)}
+.mini .p{color:var(--gold2);font-weight:800;font-size:13px;margin-top:2px}
+.chatbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chatbtns button{background:#14141c;border:1px solid #4a3c1f;color:var(--gold2);border-radius:999px;padding:7px 13px;font-size:13px}
+.chatinput{position:fixed;bottom:0;inset-inline:0;z-index:30;background:rgba(7,7,11,.97);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;max-width:520px;margin:0 auto}
+.chatinput input{flex:1;height:46px;background:#12121a;border:1px solid var(--line2);border-radius:14px;color:var(--text);padding:0 14px;font-family:inherit;font-size:15px}
+.chatinput button{width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,var(--gold2),var(--gold));border:none;color:#0a0a0f;display:grid;place-items:center}
+
+/* ===== العقارات المخفية ===== */
+.minicard{display:flex;gap:10px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:9px;margin-bottom:10px}
+.minicard img,.minicard .ph{width:92px;height:72px;border-radius:10px;object-fit:cover;background:#1a1a22;flex:0 0 auto}
+.minicard .mc-b{min-width:0;flex:1}
+.minicard .t{font-size:14px;font-weight:700}
+.minicard .m{font-size:12px;color:var(--muted);margin:2px 0 6px}
+.btn-gold.sm{width:auto;padding:7px 16px;font-size:13px;height:auto}
+
+/* أزرار تحت شاشة التفعيل */
+.vactions{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.vactions .authlink{margin:0;flex:1}
+.topin{padding-top:max(9px,env(safe-area-inset-top,0px))}
+
+</style>
+
+</head>
+<body>
+<div id="app"><div class="wrap" style="padding-top:60px"><div class="empty"><b>لحظة…</b>بيحمّل</div></div></div>
+<div id="confirm" class="confirm"></div>
+<div id="undo" class="undo"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* إعدادات التطبيق — أي مفتاح هنا مفتاح عام (public) زي أي تطبيق ويب على Firebase.
+   المفتاح السري الوحيد (Cloudinary API secret) لا يوضع هنا أبدًا. */
+/* ===== مشروعان منفصلان تمامًا =====
+   المفتاح الوحيد اللي بتغيّره: ENV تحت. "test" = المشروع التجريبي، "prod" = الأساسي.
+   القواعد: نفس الملف firestore.rules، ورقم الأدمن بيتغيّر وقت النشر (scripts/deploy-test.sh). */
+var ENV = "test";
+
+var PROJECTS = {
+  test: {
+    apiKey: "AIzaSyC-4e_CIndUE8tZjSF-Es3fGkEvV0glaQg",
+    authDomain: "farsan-aqar-test.firebaseapp.com",
+    projectId: "farsan-aqar-test",
+    storageBucket: "farsan-aqar-test.firebasestorage.app",
+    messagingSenderId: "194288915743",
+    appId: "1:194288915743:web:123f3cda035c9c85a54c2a"
+  },
+  prod: {
+    apiKey: "AIzaSyBJ_4ezbFR8RpQl58m-EzSKwe-0z4Rud6w",
+    authDomain: "farsan-aqar.firebaseapp.com",
+    projectId: "farsan-aqar",
+    storageBucket: "farsan-aqar.firebasestorage.app",
+    messagingSenderId: "742350394478",
+    appId: "1:742350394478:web:c813eb671849f4fd59427f"
+  }
+};
+
+window.APP_CONFIG = {
+  env: ENV,
+  firebase: PROJECTS[ENV],
+
+  /* App Check (reCAPTCHA v3) — حط الـsite key هنا. فاضي = App Check مقفول.
+     لسه Monitoring مش Enforce: لو المفتاح غلط الطلبات بتفضل شغالة. */
+  appCheckSiteKey: "",
+
+  /* للاختبار المحلي فقط: true يشغّل المحاكي (emulator) بدل السيرفر الحقيقي */
+  useEmulator: false,
+
+  /* الصور: رفع مباشر من المتصفح بحساب Cloudinary (بدون كارت).
+     ⚠️ الـupload preset لازم يكون **unsigned مقيّد**: فولدر fursan-aqar + الفورمات المسموحة
+     (jpg/png/webp) + أقصى حجم، وممنوع «Allow unsigned uploads» من غير قيود.
+     الرفع الموقّع (signed) محتاج سيرفر، ومفيش سيرفر على خطة Spark. */
+  cloudinary: {
+    cloudName: "",
+    uploadPreset: "",
+    folder: "fursan-aqar"
+  },
+
+  /* uid حساب المالك — بيتحط بعد ما أول حساب يتعمل (نفس القيمة اللي في firestore.rules) */
+  adminUid: "Vy5ACTeCrUeuzxiTwJb8Wt87KQo2",
+
+  /* شكل أكواد التفعيل */
+  codePrefix: "FRS-2027",
+  codeAlphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+
+  images: {
+    maxEdge: 1600,      // أقصى طول للصورة بعد الضغط
+    quality: 0.72,      // جودة WebP
+    thumbEdge: 640,
+    maxCount: 10
+  }
+};
+
+</script>
+<script>
+/* تهيئة Firebase (compat SDK) + أدوات مشتركة */
+(function () {
+  var C = window.APP_CONFIG || {};
+  if (!C.firebase || !C.firebase.projectId || C.firebase.projectId.indexOf("__") === 0) {
+    window.FB_READY = false;
+    window.FB_ERROR = "لم يتم ضبط إعدادات Firebase بعد (assets/js/config.js).";
+    return;
+  }
+  try {
+    firebase.initializeApp(C.firebase);
+    window.FB = {
+      auth: firebase.auth(),
+      db: firebase.firestore(),
+      ts: firebase.firestore.FieldValue.serverTimestamp,
+      inc: firebase.firestore.FieldValue.increment,
+      del: firebase.firestore.FieldValue.delete
+    };
+    if (C.useEmulator) {
+      FB.auth.useEmulator("http://localhost:9099", { disableWarnings: true });
+      FB.db.useEmulator("localhost", 8080);
+    }
+    /* App Check — بيشتغل بس لما المفتاح يكون متحطوط في config.js.
+       سايبه Monitoring مش Enforce لحد ما نتأكد إن كل الطلبات بتعدي. */
+    if (C.appCheckSiteKey && firebase.appCheck) {
+      try {
+        firebase.appCheck().activate(C.appCheckSiteKey, true);
+        window.APP_CHECK_ON = true;
+      } catch (e) { window.APP_CHECK_ON = false; }
+    }
+    window.FB_READY = true;
+  } catch (e) {
+    window.FB_READY = false;
+    window.FB_ERROR = "تعذر تشغيل Firebase: " + (e && e.message ? e.message : e);
+  }
+})();
+
+</script>
+<script>
+/* أدوات واجهة مشتركة */
+(function () {
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  /* أرقام عربية-هندية في كل حاجة بتظهر للمستخدم: ٣٬١٥٠٬٠٠٠ */
+  function arDigits(v) {
+    return String(v == null ? "" : v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; });
+  }
+  function num(n) {
+    var v = Number(n) || 0;
+    return arDigits(v.toLocaleString("en-US")).replace(/,/g, "\u066C");
+  }
+  function money(n) { return num(n); }
+  function el(id) { return document.getElementById(id); }
+  function qs(sel, root) { return (root || document).querySelector(sel); }
+  function param(k) { return new URLSearchParams(location.search).get(k); }
+  function cleanNum(v) { var n = parseFloat(String(v).replace(/[^0-9.]/g, "")); return isNaN(n) ? 0 : n; }
+
+  function toast(msg, ms) {
+    var t = el("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.className = "toast show";
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.className = "toast"; }, ms || 2600);
+  }
+
+  function confirmBox(text, yesLabel, danger) {
+    return new Promise(function (resolve) {
+      var box = el("confirm");
+      box.innerHTML =
+        '<div class="cfwrap"><div class="cfbox">' +
+        '<div class="cftext">' + esc(text) + "</div>" +
+        '<div class="cfrow">' +
+        '<button class="cfno">إلغاء</button>' +
+        '<button class="cfyes' + (danger ? " danger" : "") + '">' + esc(yesLabel || "تأكيد") + "</button>" +
+        "</div></div></div>";
+      box.className = "confirm show";
+      function done(v) { box.className = "confirm"; box.innerHTML = ""; resolve(v); }
+      qs(".cfno", box).onclick = function () { done(false); };
+      qs(".cfyes", box).onclick = function () { done(true); };
+      box.onclick = function (e) { if (e.target === box) done(false); };
+    });
+  }
+
+  function undoBar(text, onUndo, ms) {
+    var bar = el("undo");
+    bar.innerHTML = '<div class="undoin"><span>' + esc(text) + '</span><button class="undobtn">تراجع؟</button></div>';
+    bar.className = "undo show";
+    var timer = setTimeout(function () { hide(); }, ms || 5000);
+    function hide() { clearTimeout(timer); bar.className = "undo"; bar.innerHTML = ""; }
+    qs(".undobtn", bar).onclick = function () { hide(); onUndo && onUndo(); };
+    return { hide: hide };
+  }
+
+  function fmtDate(ts) {
+    try {
+      var d = ts && ts.toDate ? ts.toDate() : (ts instanceof Date ? ts : null);
+      if (!d) return "";
+      return d.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) { return ""; }
+  }
+
+  function slugify(s) {
+    var out = String(s || "").toLowerCase().trim()
+      .replace(/[^\u0621-\u064Aa-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+    return out;
+  }
+
+  /* عرض الغرض ككلمة لوحدها في الشارات والخانات: «بيع» / «إيجار».
+     القيمة المخزّنة تفضل «للبيع» / «للإيجار» عشان الجمل الكاملة تبقى طبيعية. */
+  var PURPOSE_LABEL = { "للبيع": "بيع", "للإيجار": "إيجار" };
+  function purpose(p) {
+    var v = String(p == null ? "" : p);
+    return PURPOSE_LABEL[v] || v;
+  }
+
+  function shareLink(url, title) {
+    if (navigator.share) {
+      navigator.share({ title: title || document.title, url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () { toast("اتنسخ اللينك"); });
+    } else {
+      prompt("انسخ اللينك:", url);
+    }
+  }
+
+  window.UI = {
+    arDigits: arDigits, num: num,
+    esc: esc, money: money, el: el, qs: qs, param: param, cleanNum: cleanNum,
+    toast: toast, confirmBox: confirmBox, undoBar: undoBar, fmtDate: fmtDate,
+    slugify: slugify, shareLink: shareLink, purpose: purpose
+  };
+})();
+
+</script>
+<script>
+/* الحساب: تسجيل ودخول واستعادة كلمة السر */
+(function () {
+  function auth() {
+    if (!window.FB_READY) throw new Error(window.FB_ERROR || "Firebase غير مهيأ");
+    return window.FB.auth;
+  }
+
+  function arError(e) {
+    var c = (e && e.code) || "";
+    var map = {
+      "auth/invalid-email": "الإيميل غير صحيح.",
+      "auth/user-not-found": "مفيش حساب بالإيميل ده.",
+      "auth/wrong-password": "كلمة السر غلط.",
+      "auth/invalid-credential": "الإيميل أو كلمة السر غلط.",
+      "auth/invalid-login-credentials": "الإيميل أو كلمة السر غلط.",
+      "auth/email-already-in-use": "الإيميل ده متسجل قبل كده.",
+      "auth/weak-password": "كلمة السر ضعيفة — ٨ حروف على الأقل.",
+      "auth/too-many-requests": "محاولات كتير — استنى شوية وجرب تاني.",
+      "auth/network-request-failed": "مشكلة في النت.",
+      "auth/operation-not-allowed": "الدخول بالإيميل مش مفعّل في المشروع.",
+      "permission-denied": "مفيش صلاحية — راجع إعدادات القواعد.",
+      "unavailable": "السيرفر مش متاح دلوقتي — جرب تاني."
+    };
+    return map[c] || (e && e.message) || "حصل خطأ غير متوقع.";
+  }
+
+  function signIn(email, pass) { return auth().signInWithEmailAndPassword(email, pass); }
+  function signUp(email, pass) { return auth().createUserWithEmailAndPassword(email, pass); }
+  function signOut() { return auth().signOut(); }
+  function reset(email) { return auth().sendPasswordResetEmail(email); }
+  function sendVerify(user) { var u = user || auth().currentUser; return u ? u.sendEmailVerification() : Promise.reject(new Error("NO_USER")); }
+  function current() { return auth().currentUser; }
+
+  /* يحمي صفحة: لو مفيش مستخدم يروح للدخول */
+  function requireUser() {
+    return new Promise(function (resolve) {
+      var un = auth().onAuthStateChanged(function (u) {
+        un();
+        if (!u) { location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search)); }
+        else resolve(u);
+      });
+    });
+  }
+
+  window.AUTH = {
+    signIn: signIn, signUp: signUp, signOut: signOut, reset: reset, sendVerify: sendVerify,
+    current: current, requireUser: requireUser, arError: arError
+  };
+})();
+
+</script>
+<script>
+/* طبقة البيانات — كل التعامل مع Firestore هنا */
+(function () {
+  function db() {
+    if (!window.FB_READY) throw new Error(window.FB_ERROR || "Firebase غير مهيأ");
+    return window.FB.db;
+  }
+  var COL_OFFICES = "offices";
+  var COL_PROPS = "properties";
+  var COL_SLUGS = "slugs";
+
+  /* ---------- المكاتب ---------- */
+  function getOffice(uid) {
+    return db().collection(COL_OFFICES).doc(uid).get().then(function (s) {
+      return s.exists ? Object.assign({ id: s.id }, s.data()) : null;
+    });
+  }
+  function getOfficeBySlug(slug) {
+    return db().collection(COL_OFFICES).where("slug", "==", slug).limit(1).get().then(function (q) {
+      if (q.empty) return null;
+      var d = q.docs[0];
+      return Object.assign({ id: d.id }, d.data());
+    });
+  }
+  function slugAvailable(slug) {
+    return db().collection(COL_SLUGS).doc(slug).get().then(function (s) { return !s.exists; });
+  }
+  function claimCode(code, uid) {
+    var ref = db().collection("codes").doc(code);
+    return db().runTransaction(function (tx) {
+      return tx.get(ref).then(function (s) {
+        if (!s.exists) throw new Error("CODE_INVALID");
+        var d = s.data() || {};
+        if (d.status === "used" || d.usedBy) throw new Error("CODE_USED");
+        if (d.status !== "active") throw new Error("CODE_INVALID");
+        tx.update(ref, { status: "used", usedBy: uid, usedAt: window.FB.ts() });
+        return true;
+      });
+    });
+  }
+
+  function createOffice(uid, data) {
+    var slug = data.slug;
+    var type = data.type === "individual" ? "individual" : (data.type === "company" ? "company" : "office");
+    var batch = db().batch();
+    var slugRef = db().collection(COL_SLUGS).doc(slug);
+    var officeRef = db().collection(COL_OFFICES).doc(uid);
+    var doc = {
+      name: data.name,
+      slug: slug,
+      phone: data.phone || "",
+      whatsapp: data.whatsapp || "",
+      prefix: data.prefix || (type === "individual" ? "PR" : "FR"),
+      counter: 0,
+      type: type,
+      status: type === "individual" ? "active" : "pending",
+      plan: type === "individual" ? "personal" : "basic",
+      propCount: 0,
+      featuredCount: 0,
+      createdAt: window.FB.ts(),
+      updatedAt: window.FB.ts()
+    };
+
+    batch.set(slugRef, { uid: uid, slug: slug, createdAt: window.FB.ts() });
+    if (type !== "individual") {
+      doc.code = (data.code || "").toUpperCase();
+      /* حرق الكود في نفس العملية — القواعد بتتأكد إنه كان شغال وبقى باسم المستخدم */
+      batch.update(db().collection("codes").doc(doc.code), {
+        status: "used", usedBy: uid, usedAt: window.FB.ts()
+      });
+    }
+    batch.set(officeRef, doc);
+    return batch.commit()
+      .then(function () { return getOffice(uid); })
+      .catch(function (e) {
+        if (e && (e.code === "permission-denied" || e.code === "not-found")) throw new Error("CODE_INVALID");
+        throw e;
+      });
+  }
+
+  /* فرد → مكتب: بكود تفعيل بس */
+  function upgradeToOffice(uid, data) {
+    var code = (data.code || "").toUpperCase();
+    var batch = db().batch();
+    batch.set(db().collection(COL_SLUGS).doc(data.slug), { uid: uid, slug: data.slug, createdAt: window.FB.ts() });
+    batch.update(db().collection("codes").doc(code), { status: "used", usedBy: uid, usedAt: window.FB.ts() });
+    batch.update(db().collection(COL_OFFICES).doc(uid), {
+      type: (data.type === "company" ? "company" : "office"),
+      status: "pending",
+      plan: "basic",
+      code: code,
+      name: data.name,
+      slug: data.slug,
+      whatsapp: data.whatsapp || "",
+      prefix: (data.slug.replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "FR"),
+      updatedAt: window.FB.ts()
+    });
+    return batch.commit()
+      .then(function () { return getOffice(uid); })
+      .catch(function (e) {
+        if (e && (e.code === "permission-denied" || e.code === "not-found")) throw new Error("CODE_INVALID");
+        throw e;
+      });
+  }
+
+  function updateOffice(uid, patch) {
+    return db().collection(COL_OFFICES).doc(uid).update(patch).then(function () {
+      /* لو الاسم أو الواتساب اتغيّر، بنزامنه على عقارات المكتب (القواعد بترفض أي قيمة مش مطابقة) */
+      var keys = Object.keys(patch || {});
+      if (keys.indexOf("name") === -1 && keys.indexOf("whatsapp") === -1 && keys.indexOf("phone") === -1) return true;
+      return getOffice(uid).then(function (o) {
+        if (!o) return true;
+        return syncAllProps(uid, { officeName: o.name, officeWhatsapp: o.whatsapp || "", officePhone: o.phone || "" });
+      });
+    });
+  }
+
+  /* ---------- العقارات ---------- */
+  function normalize(id, d) {
+    d = d || {};
+    d.id = id;
+    d.images = Array.isArray(d.images) ? d.images : [];
+    d.feats = Array.isArray(d.feats) ? d.feats : [];
+    d.views = Number(d.views) || 0;
+    d.price = Number(d.price) || 0;
+    d.area = Number(d.area) || 0;
+    return d;
+  }
+
+  function listMine(uid) {
+    return db().collection(COL_PROPS)
+      .where("officeId", "==", uid)
+      .orderBy("createdAt", "desc")
+      .limit(500)
+      .get()
+      .then(function (q) {
+        return q.docs.map(function (d) { return normalize(d.id, d.data()); })
+          .filter(function (p) { return p.status !== "deleted"; });
+      });
+  }
+
+  function listHidden(uid) {
+    return db().collection(COL_PROPS)
+      .where("officeId", "==", uid)
+      .orderBy("createdAt", "desc")
+      .limit(500)
+      .get()
+      .then(function (q) {
+        return q.docs.map(function (d) { return normalize(d.id, d.data()); })
+          .filter(function (p) { return p.status === "deleted"; });
+      });
+  }
+
+  function listMarket(slug, max) {
+    var q = db().collection(COL_PROPS)
+      .where("status", "==", "published")
+      .where("officeStatus", "==", "active");
+    if (slug) q = q.where("officeSlug", "==", slug);
+    return q.orderBy("createdAt", "desc").limit(max || 300).get()
+      .then(function (r) { return r.docs.map(function (d) { return normalize(d.id, d.data()); }); });
+  }
+
+  function getProperty(id) {
+    return db().collection(COL_PROPS).doc(id).get().then(function (s) {
+      return s.exists ? normalize(s.id, s.data()) : null;
+    });
+  }
+
+  /* نفس أرقام الباقات اللي في القواعد */
+  function maxProps(plan) {
+    return plan === "pro" ? 100000 : (plan === "plus" || plan === "gift") ? 50 : (plan === "basic" ? 20 : 1);
+  }
+  function maxFeatured(plan) {
+    return plan === "pro" ? 10 : (plan === "plus" || plan === "gift") ? 3 : 0;
+  }
+
+  function createProperty(uid, office, data) {
+    var propsCol = db().collection(COL_PROPS);
+    var officeRef = db().collection(COL_OFFICES).doc(uid);
+    var newRef = propsCol.doc();
+    return db().runTransaction(function (tx) {
+      return tx.get(officeRef).then(function (snap) {
+        var o = snap.data() || {};
+        var n = (Number(o.propCount) || 0) + 1;
+        if (n > maxProps(o.plan)) throw new Error("LIMIT_REACHED");
+        var featured = data.featured === true;
+        var fc = Number(o.featuredCount) || 0;
+        if (featured && fc + 1 > maxFeatured(o.plan)) throw new Error("FEATURED_LIMIT");
+        /* counter = عدّاد العمر (بيزيد ١ كل عقار ولو اتحذف) — propCount = العدّاد الحالي للباقة */
+        var lifetime = (Number(o.counter) || 0) + 1;
+        var refCode = (o.prefix || "FR") + "-" + (100 + lifetime);
+        var counterPatch = { counter: lifetime, propCount: n, lastPropId: newRef.id };
+        if (featured) counterPatch.featuredCount = fc + 1;
+        tx.update(officeRef, counterPatch);
+        tx.set(newRef, Object.assign({}, data, {
+          officeId: uid,
+          officeName: o.name || office.name,
+          officeSlug: o.slug || office.slug,
+          officeWhatsapp: o.whatsapp || "",
+          officePhone: o.phone || "",
+          officeStatus: o.status || "pending",
+          ownerType: o.type || "office",
+          ref: refCode,
+          featured: featured,
+          visibleUntil: o.planExpiresAt || null,
+          status: (data.status === "draft" ? "draft" : "published"),
+          views: 0,
+          createdAt: window.FB.ts(),
+          updatedAt: window.FB.ts()
+        }));
+        return refCode;
+      });
+    }).then(function (refCode) { return { id: newRef.id, ref: refCode }; });
+  }
+
+  var PROP_LOCKED = ["officeId", "officeName", "officeSlug", "officeWhatsapp", "officePhone",
+    "officeStatus", "ownerType", "views", "ref", "visibleUntil", "createdAt", "id"];
+
+  function updateProperty(id, patch) {
+    var clean = {};
+    Object.keys(patch || {}).forEach(function (k) {
+      if (PROP_LOCKED.indexOf(k) === -1) clean[k] = patch[k];
+    });
+    clean.updatedAt = window.FB.ts();
+    return db().collection(COL_PROPS).doc(id).update(clean);
+  }
+  /* حذف ناعم: المستند بيفضل مكانه (التراجع بيرجّعه، والعداد ماينقصش) */
+  /* حذف ناعم: الحالة بتبقى 'deleted' والمستند بيفضل مكانه — والتراجع تحديث عادي */
+  /* الحذف الناعم: العقار يفضل في الحساب، والعداد ينقص ١ في نفس العملية */
+  function deleteProperty(id) {
+    var propRef = db().collection(COL_PROPS).doc(id);
+    return propRef.get().then(function (snap) {
+      if (!snap.exists) throw new Error("NOT_FOUND");
+      var p = snap.data() || {};
+      var offRef = db().collection(COL_OFFICES).doc(p.officeId);
+      return db().runTransaction(function (tx) {
+        return tx.get(offRef).then(function (o) {
+          if (!o.exists) throw new Error("NOT_FOUND");
+          var od = o.data() || {};
+          var patch = {
+            propCount: (Number(od.propCount) || 0) - 1,
+            lastDeletedId: id,
+            updatedAt: window.FB.ts()
+          };
+          if (p.featured) patch.featuredCount = Math.max(0, (Number(od.featuredCount) || 0) - 1);
+          tx.update(propRef, { status: "deleted", deletedAt: window.FB.ts(), updatedAt: window.FB.ts() });
+          tx.update(offRef, patch);
+          return true;
+        });
+      });
+    });
+  }
+  /* الاسترجاع: يتأكد من حد الباقة الأول، والعداد يزيد ١ */
+  function restoreProperty(id, status) {
+    var propRef = db().collection(COL_PROPS).doc(id);
+    return propRef.get().then(function (snap) {
+      if (!snap.exists) throw new Error("NOT_FOUND");
+      var p = snap.data() || {};
+      var offRef = db().collection(COL_OFFICES).doc(p.officeId);
+      return db().runTransaction(function (tx) {
+        return tx.get(offRef).then(function (o) {
+          if (!o.exists) throw new Error("NOT_FOUND");
+          var od = o.data() || {};
+          var next = (Number(od.propCount) || 0) + 1;
+          if (next > maxProps(od.plan)) throw new Error("LIMIT_REACHED");
+          var patch = { propCount: next, lastDeletedId: id, updatedAt: window.FB.ts() };
+          if (p.featured) {
+            var fc = (Number(od.featuredCount) || 0) + 1;
+            if (fc > maxFeatured(od.plan)) throw new Error("FEATURED_LIMIT");
+            patch.featuredCount = fc;
+          }
+          tx.update(propRef, { status: (status === "draft" ? "draft" : "published"), updatedAt: window.FB.ts() });
+          tx.update(offRef, patch);
+          return true;
+        });
+      });
+    });
+  }
+  function bumpView(id) {
+    return db().collection(COL_PROPS).doc(id)
+      .update({ views: window.FB.inc(1) })
+      .catch(function () { /* الزائر قد لا يملك صلاحية — نتجاهل بهدوء */ });
+  }
+
+  /* =========== لوحة المالك =========== */
+  var ALPHA = (window.APP_CONFIG && window.APP_CONFIG.codeAlphabet) || "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var PREFIX = (window.APP_CONFIG && window.APP_CONFIG.codePrefix) || "FRS-2027";
+
+  function randomSuffix(n) {
+    var out = "";
+    var arr = new Uint32Array(n || 4);
+    (window.crypto || window.msCrypto).getRandomValues(arr);
+    for (var i = 0; i < arr.length; i++) out += ALPHA[arr[i] % ALPHA.length];
+    return out;
+  }
+
+  function makeCode() {
+    /* كود عشوائي بالكامل (مفيش رقم تسلسلي): 12 حرف عشوائي في مجموعتين */
+    return PREFIX + "-" + randomSuffix(4) + "-" + randomSuffix(8);
+  }
+
+  function adminCreateCodes(count, note) {
+    var metaRef = db().collection("meta").doc("codesSeq");
+    var codesCol = db().collection("codes");
+    return db().runTransaction(function (tx) {
+      return tx.get(metaRef).then(function (s) {
+        var start = (s.exists ? Number(s.data().seq) || 0 : 0);
+        var made = [];
+        for (var i = 1; i <= count; i++) made.push(makeCode(start + i));
+        tx.set(metaRef, { seq: start + count }, { merge: true });
+        made.forEach(function (c) {
+          tx.set(codesCol.doc(c), { status: "active", createdAt: window.FB.ts() });
+          if (note) tx.set(db().collection("codeNotes").doc(c), { note: note });
+        });
+        return made;
+      });
+    });
+  }
+
+  function adminListCodes(max) {
+    return Promise.all([
+      db().collection("codes").orderBy("createdAt", "desc").limit(max || 200).get(),
+      db().collection("codeNotes").limit(500).get()
+    ]).then(function (res) {
+      var notes = {};
+      res[1].docs.forEach(function (d) { notes[d.id] = (d.data() || {}).note || ""; });
+      return res[0].docs.map(function (d) {
+        var v = d.data();
+        return { code: d.id, status: v.status || "active", note: notes[d.id] || "", usedBy: v.usedBy || "", createdAt: v.createdAt };
+      });
+    });
+  }
+
+  function adminRevokeCode(code) {
+    return db().collection("codes").doc(code).update({ status: "revoked" });
+  }
+  function adminDeleteCode(code) {
+    return db().collection("codes").doc(code).delete()
+      .then(function () { return db().collection("codeNotes").doc(code).delete().catch(function () {}); });
+  }
+
+  function adminListOffices() {
+    return db().collection(COL_OFFICES).orderBy("createdAt", "desc").limit(200).get()
+      .then(function (q) {
+        return q.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      });
+  }
+
+  /* مزامنة كل عقارات المكتب — مش أول ٥٠٠ بس (دفعات لحد ما يخلصوا) */
+  function syncAllProps(officeId, patch) {
+    return db().collection(COL_PROPS).where("officeId", "==", officeId).limit(500).get()
+      .then(function (q) {
+        if (q.empty) return true;
+        var b = db().batch();
+        q.docs.forEach(function (d) { b.update(d.ref, patch); });
+        return b.commit().then(function () {
+          if (q.docs.length < 500) return true;
+          return syncAllProps(officeId, patch);
+        });
+      });
+  }
+
+  /* تغيير حالة المكتب أو باقته + مزامنة ظهور عقاراته */
+  function adminSetOffice(officeId, patch) {
+    var officeRef = db().collection(COL_OFFICES).doc(officeId);
+    return officeRef.update(patch).then(function () {
+      var sync = {};
+      if (patch.status !== undefined) sync.officeStatus = patch.status;
+      if (patch.planExpiresAt !== undefined) sync.visibleUntil = patch.planExpiresAt;
+      if (patch.plan === "basic" || patch.plan === "plus" || patch.plan === "pro") sync.visibleUntil = null;
+      if (!Object.keys(sync).length) return true;
+      return syncAllProps(officeId, sync);
+    });
+  }
+
+  window.DB = {
+    adminCreateCodes: adminCreateCodes,
+    adminListCodes: adminListCodes,
+    adminRevokeCode: adminRevokeCode,
+    adminDeleteCode: adminDeleteCode,
+    adminListOffices: adminListOffices,
+    adminSetOffice: adminSetOffice,
+    makeCode: makeCode,
+    claimCode: claimCode,
+    getOffice: getOffice,
+    getOfficeBySlug: getOfficeBySlug,
+    slugAvailable: slugAvailable,
+    createOffice: createOffice,
+    upgradeToOffice: upgradeToOffice,
+    updateOffice: updateOffice,
+    listMine: listMine,
+    listHidden: listHidden,
+    listMarket: listMarket,
+    getProperty: getProperty,
+    createProperty: createProperty,
+    updateProperty: updateProperty,
+    deleteProperty: deleteProperty,
+    restoreProperty: restoreProperty,
+    maxProps: maxProps,
+    bumpView: bumpView
+  };
+})();
+
+</script>
+<script>
+/* وضع المعاينة — بيانات تجريبية بتشتغل بس لما Firebase مش متوصل.
+   مفيش أي كتابة في قاعدة بيانات حقيقية من هنا: الملف ده بيستبدل طبقة البيانات كلها
+   في الذاكرة، وبيتعطّل تلقائيًا أول ما الإعدادات الحقيقية تتضبط في config.js. */
+(function () {
+  if (window.FB_READY) return; // Firebase متوصل → الوضع الحقيقي، مفيش بيانات تجريبية
+  if (window.APP_CONFIG && window.APP_CONFIG.firebase && window.APP_CONFIG.firebase.projectId &&
+      window.APP_CONFIG.firebase.projectId.indexOf("__") !== 0) return;
+
+  window.DEMO_MODE = true;
+
+  var OFFICES = [
+    { id: "demo-1", name: "مكتب الفرسان العقاري", slug: "fursan", whatsapp: "201021332453", phone: "01021332453", prefix: "FR", status: "active", plan: "plus" },
+    { id: "demo-2", name: "مكتب النهضة للعقارات", slug: "nahda", whatsapp: "201000000002", phone: "01000000002", prefix: "NH", status: "active", plan: "gift", planExpiresAt: new Date(Date.now() + 45 * 86400000) },
+    { id: "demo-3", name: "عقارات الشروق", slug: "shorouk", whatsapp: "201000000003", phone: "01000000003", prefix: "SH", status: "active", plan: "pro" },
+    { id: "demo-4", name: "أحمد سيد", slug: "u-demo4", whatsapp: "201000000004", phone: "01000000004", prefix: "PR", type: "individual", status: "active", plan: "free" },
+    { id: "demo-5", name: "شركة العاصمة للتطوير العقاري", slug: "asema", whatsapp: "201000000005", phone: "01000000005", prefix: "AS", type: "company", status: "active", plan: "basic" }
+  ];
+
+  function img(id) { return [{ url: "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=1000&q=65", w: 1000, h: 700 }]; }
+
+  var PROPS = [
+    { id: "d1", officeId: "demo-1", ref: "FR-101", type: "شقة", purpose: "للبيع", price: 3150000, area: 120, rooms: 3, baths: 2,
+      gov: "القاهرة", district: "النهضة", lat: 30.1295, lng: 31.333, views: 14,
+      title: "شقة 120م — 3 غرف — شارع 40", desc: "شقة 120 متر في قلب النهضة، قريبة من شارع 40 والخدمات. تشطيب سوبر لوكس وثلاث غرف واسعة وصالة كبيرة.",
+      images: img("1600566753086-00f18fb6b3ea") },
+    { id: "d2", officeId: "demo-1", ref: "FR-102", type: "فيلا", purpose: "للبيع", price: 8900000, area: 300, rooms: 5, baths: 4,
+      gov: "القاهرة", district: "الشروق", lat: 30.19, lng: 31.43, views: 6,
+      title: "فيلا 300م — كمبوند الشروق", desc: "فيلا مستقلة بحديقة خاصة ومسبح، داخل كمبوند بأمن على مدار اليوم.",
+      images: img("1560448204-e02f11c3d0e2") },
+    { id: "d3", officeId: "demo-1", ref: "FR-103", type: "محل تجاري", purpose: "للإيجار", price: 18000, area: 45, rooms: 0, baths: 1,
+      gov: "القاهرة", district: "مدينتي", lat: 30.11, lng: 31.36, views: 3,
+      title: "محل 45م — مدينتي", desc: "محل بواجهة بحري على شارع رئيسي، مناسب لأي نشاط تجاري.",
+      images: img("1502672260266-1c1ef2d93688") },
+    { id: "d4", officeId: "demo-2", ref: "NH-101", type: "شقة", purpose: "للبيع", price: 2450000, area: 95, rooms: 2, baths: 1,
+      gov: "القاهرة", district: "السلام", lat: 30.154, lng: 31.36, views: 9,
+      title: "شقة 95م — 2 غرف — مدينة السلام", desc: "شقة بحري جاهزة للسكن، شارع هادي وقريبة من المدارس والمواصلات.",
+      images: img("1493809842364-78817add7ffb") },
+    { id: "d5", officeId: "demo-2", ref: "NH-102", type: "مكتب", purpose: "للإيجار", price: 12000, area: 70, rooms: 2, baths: 1,
+      gov: "القاهرة", district: "مدينة نصر", lat: 30.06, lng: 31.34, views: 4,
+      title: "مكتب 70م — مدينة نصر", desc: "مكتب إداري مفروش بالكامل، عمارة إدارية بأسانسير وأمن.",
+      images: img("1497366216548-37526070297c") },
+    { id: "d6", officeId: "demo-3", ref: "SH-101", type: "شقة مفروشة", purpose: "للإيجار", price: 22000, area: 130, rooms: 3, baths: 2,
+      gov: "القاهرة", district: "التجمع الخامس", lat: 30.03, lng: 31.49, views: 21,
+      title: "شقة مفروشة 130م — التجمع الخامس", desc: "شقة مفروشة بالكامل تكييفات وأجهزة، سكن عائلي أو شركات.",
+      images: img("1522708323590-d24dbb6b0267") },
+    { id: "d7", officeId: "demo-3", ref: "SH-102", type: "أرض", purpose: "للبيع", price: 12000000, area: 600, rooms: 0, baths: 0,
+      gov: "القاهرة", district: "العاصمة الإدارية", lat: 30.01, lng: 31.74, views: 11,
+      title: "أرض 600م — العاصمة الإدارية", desc: "قطعة أرض بموقع مميز في الحي السكني، ترخيص جاهز.",
+      images: img("1500382017468-9049fed747ef") },
+    { id: "d9", officeId: "demo-4", ref: "PR-101", type: "شقة", purpose: "للبيع", price: 2100000, area: 85, rooms: 2, baths: 1,
+      gov: "الجيزة", district: "فيصل", lat: 30.01, lng: 31.2, views: 5,
+      title: "شقة 85م — فيصل", desc: "شقة بحري، غرفتين وصالة، قريبة من مترو فيصل. إعلان فردي مباشر من المالك.",
+      images: img("1493809842364-78817add7ffb") },
+    { id: "d10", officeId: "demo-5", ref: "AS-101", type: "شقة", purpose: "للبيع", price: 4300000, area: 150, rooms: 3, baths: 2,
+      gov: "القاهرة", district: "العاصمة الإدارية", lat: 30.02, lng: 31.73, views: 8,
+      title: "شقة 150م — الحي السكني", desc: "وحدة من مشروع الشركة في الحي السكني، تشطيب كامل واستلام فوري.",
+      images: img("1560448204-e02f11c3d0e2") },
+    { id: "d8", officeId: "demo-3", ref: "SH-103", type: "دوبلكس", purpose: "للبيع", price: 5600000, area: 210, rooms: 4, baths: 3,
+      gov: "القاهرة", district: "الرحاب", lat: 30.06, lng: 31.49, views: 7,
+      title: "دوبلكس 210م — الرحاب", desc: "دوبلكس بحري بحديقة صغيرة، مدخل مستقل، تشطيب جيد.",
+      images: img("1600596542815-ffad4c1539a9") }
+  ];
+
+  PROPS.forEach(function (p) {
+    var o = OFFICES.filter(function (x) { return x.id === p.officeId; })[0];
+    p.officeName = o.name; p.officeSlug = o.slug; p.officeWhatsapp = o.whatsapp; p.officePhone = o.phone;
+    p.status = "published";
+    p.officeStatus = "active";
+    p.ownerType = o.type || "office";
+    p.createdAt = new Date(Date.now() - PROPS.indexOf(p) * 86400000);
+  });
+
+  var MEM = PROPS.slice();
+  var seq = 0;
+  var CURRENT = OFFICES[0];
+  var wantState = (new URLSearchParams(location.search).get("state") || "").trim();
+  if (wantState === "suspended" || wantState === "pending") CURRENT = Object.assign({}, CURRENT, { status: wantState });
+  var asParam = (new URLSearchParams(location.search).get("as") || "").trim();
+  if (asParam === "individual" || asParam === "company") {
+    CURRENT = OFFICES.filter(function (o) { return o.type === asParam; })[0];
+  }
+
+  window.DEMO = { offices: OFFICES, props: MEM };
+
+  var ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var CODES = [
+    { code: "FRS-2027-001-K7XQ", status: "used", note: "مكتب الفرسان العقاري", usedBy: "demo-1", createdAt: new Date(Date.now() - 86400000 * 3) },
+    { code: "FRS-2027-002-M3RT", status: "active", note: "مكتب النهضة", createdAt: new Date(Date.now() - 86400000 * 2) },
+    { code: "FRS-2027-003-Q9WZ", status: "active", note: "", createdAt: new Date(Date.now() - 86400000) },
+    { code: "FRS-2027-004-B4HN", status: "revoked", note: "عميل لغى", createdAt: new Date(Date.now() - 3600000) }
+  ];
+  var CODESEQ = 4;
+  function rnd(n) {
+    var out = "";
+    for (var i = 0; i < n; i++) out += ALPHA[Math.floor(Math.random() * ALPHA.length)];
+    return out;
+  }
+  function mkCode(n) { var s = String(n); while (s.length < 3) s = "0" + s; return "FRS-2027-" + s + "-" + rnd(4); }
+
+  window.AUTH = {
+    requireUser: function () { return Promise.resolve({ uid: CURRENT.id }); },
+    signIn: function () { return Promise.resolve({ user: { uid: CURRENT.id } }); },
+    signUp: function () { return Promise.resolve({ user: { uid: CURRENT.id, delete: function () { return Promise.resolve(); } } }); },
+    signOut: function () { return Promise.resolve(); },
+    reset: function () { return Promise.resolve(); },
+    current: function () { return { uid: CURRENT.id }; },
+    arError: function (e) { return String((e && e.message) || e); }
+  };
+
+  window.DB = {
+    getOffice: function (uid) {
+      if (uid === CURRENT.id) return Promise.resolve(CURRENT);
+      return Promise.resolve(OFFICES.filter(function (o) { return o.id === uid; })[0] || CURRENT);
+    },
+    getOfficeBySlug: function (slug) {
+      return Promise.resolve(OFFICES.filter(function (o) { return o.slug === slug; })[0] || null);
+    },
+    slugAvailable: function () { return Promise.resolve(true); },
+    createOffice: function (uid, data) {
+      if (data && data.type && data.type !== "individual") {
+        var c = CODES.filter(function (x) { return x.code === (data.code || ""); })[0];
+        if (!c) return Promise.reject(new Error("CODE_INVALID"));
+        if (c.usedBy || c.status === "used") return Promise.reject(new Error("CODE_USED"));
+        if (c.status !== "active") return Promise.reject(new Error("CODE_INVALID"));
+        c.status = "used"; c.usedBy = uid;
+      }
+      return Promise.resolve(CURRENT);
+    },
+    upgradeToOffice: function () { return Promise.resolve(CURRENT); },
+    claimCode: function (code) {
+      var c = CODES.filter(function (x) { return x.code === code; })[0];
+      if (!c) return Promise.reject(new Error("CODE_INVALID"));
+      if (c.usedBy || c.status === "used") return Promise.reject(new Error("CODE_USED"));
+      if (c.status !== "active") return Promise.reject(new Error("CODE_INVALID"));
+      c.status = "used"; c.usedBy = CURRENT.id;
+      return Promise.resolve(true);
+    },
+    updateOffice: function () { return Promise.resolve(); },
+    listMine: function (uid) {
+      return Promise.resolve(MEM.filter(function (p) { return p.officeId === uid && p.status !== "deleted"; }));
+    },
+    listHidden: function (uid) {
+      return Promise.resolve(MEM.filter(function (p) { return p.officeId === uid && p.status === "deleted"; }));
+    },
+    listMarket: function (slug) {
+      var live = MEM.filter(function (p) { return p.status !== "deleted"; });
+      return Promise.resolve(slug ? live.filter(function (p) { return p.officeSlug === slug; }) : live);
+    },
+    getProperty: function (id) {
+      return Promise.resolve(MEM.filter(function (p) { return p.id === id; })[0] || null);
+    },
+    maxProps: function (plan) {
+      return plan === "pro" ? 100000 : (plan === "plus" || plan === "gift") ? 50 : (plan === "basic" ? 20 : 1);
+    },
+    createProperty: function (uid, office, data) {
+      var mine = MEM.filter(function (p) { return p.officeId === uid && p.status !== "deleted"; });
+      if (mine.length >= (window.DB.maxProps(CURRENT.plan) || 20)) return Promise.reject(new Error("LIMIT_REACHED"));
+      seq++;
+      var n = mine.length + 1;
+      var id = "demo-new-" + seq;
+      var ref = (office && office.prefix ? office.prefix : "FR") + "-" + (110 + seq);
+      var doc = Object.assign({}, data, {
+        id: id, ref: ref, views: 0,
+        status: (data && data.status) || "published", officeStatus: "active",
+        ownerType: CURRENT.type || "office",
+        officeId: uid, officeName: CURRENT.name, officeSlug: CURRENT.slug,
+        officeWhatsapp: CURRENT.whatsapp, officePhone: CURRENT.phone, createdAt: new Date()
+      });
+      MEM.unshift(doc);
+      return Promise.resolve({ id: id, ref: ref });
+    },
+    updateProperty: function (id, patch) {
+      MEM = MEM.map(function (p) { return p.id === id ? Object.assign({}, p, patch) : p; });
+      window.DEMO.props = MEM;
+      return Promise.resolve();
+    },
+    deleteProperty: function (id) {
+      MEM = MEM.map(function (p) { return p.id === id ? Object.assign({}, p, { status: "deleted" }) : p; });
+      window.DEMO.props = MEM;
+      return Promise.resolve();
+    },
+    restoreProperty: function (id, status) {
+      MEM = MEM.map(function (p) { return p.id === id ? Object.assign({}, p, { status: status || "published" }) : p; });
+      window.DEMO.props = MEM;
+      return Promise.resolve();
+    },
+    makeCode: mkCode,
+    adminCreateCodes: function (count, note) {
+      var made = [];
+      for (var i = 0; i < count; i++) {
+        CODESEQ++;
+        var c = mkCode(CODESEQ);
+        made.push(c);
+        CODES.unshift({ code: c, status: "active", note: note || "", createdAt: new Date() });
+      }
+      return Promise.resolve(made);
+    },
+    adminListCodes: function () { return Promise.resolve(CODES.slice()); },
+    adminRevokeCode: function (code) {
+      CODES.forEach(function (c) { if (c.code === code) c.status = "revoked"; });
+      return Promise.resolve();
+    },
+    adminDeleteCode: function (code) {
+      CODES = CODES.filter(function (c) { return c.code !== code; });
+      return Promise.resolve();
+    },
+    adminListOffices: function () {
+      return Promise.resolve(OFFICES.map(function (o) {
+        var cnt = MEM.filter(function (p) { return p.officeId === o.id; }).length;
+        return Object.assign({}, o, { propCount: cnt, status: o.id === CURRENT.id ? CURRENT.status : (o.status || "active") });
+      }));
+    },
+    adminSetOffice: function (id, patch) {
+      OFFICES.forEach(function (o) { if (o.id === id) Object.assign(o, patch); });
+      return Promise.resolve();
+    },
+    bumpView: function (id) {
+      MEM = MEM.map(function (p) { return p.id === id ? Object.assign({}, p, { views: (p.views || 0) + 1 }) : p; });
+      window.DEMO.props = MEM;
+      return Promise.resolve();
+    }
+  };
+
+  /* شريط واضح إن دي معاينة */
+  function banner() {
+    if (document.getElementById("demobar")) return;
+    var b = document.createElement("div");
+    b.id = "demobar";
+    b.textContent = "وضع معاينة — بيانات تجريبية، مفيش قاعدة بيانات متوصلة";
+    b.style.cssText = "position:fixed;inset-inline:0;bottom:0;z-index:130;background:#3a2f14;color:#f2d9a4;" +
+      "font-family:Cairo,system-ui,sans-serif;font-size:11.5px;font-weight:700;text-align:center;padding:4px 8px;" +
+      "border-top:1px solid #5a4a24;pointer-events:none";
+    document.body.appendChild(b);
+    var st = document.createElement("style");
+    st.textContent = ".bnav{bottom:22px!important}#toast{bottom:118px!important}.cta{bottom:78px!important}";
+    document.head.appendChild(st);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner);
+  else banner();
+})();
+
+</script>
+<script>
+/* لوحة المالك — توليد أكواد التفعيل وإدارة المكاتب */
+(function () {
+  var esc = UI.esc, el = UI.el, money = UI.money;
+  var S = { tab: "codes", codes: [], offices: [], lastBatch: [], me: null };
+
+  function isAdmin() {
+    var cfgUid = (window.APP_CONFIG && window.APP_CONFIG.adminUid) || "";
+    if (window.DEMO_MODE && !cfgUid) return true;
+    return !!cfgUid && S.me && S.me.uid === cfgUid;
+  }
+
+  function header(title, sub) {
+    return '<div class="top"><div class="topin"><div class="logo">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d9b25f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>' +
+      '</div><div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div></div></div>";
+  }
+
+  function tabs() {
+    return '<div class="tabs" style="margin:14px 0 4px">' +
+      '<button class="' + (S.tab === "codes" ? "on" : "") + '" onclick="A.tab(\'codes\')">أكواد التفعيل</button>' +
+      '<button class="' + (S.tab === "offices" ? "on" : "") + '" onclick="A.tab(\'offices\')">المكاتب</button></div>';
+  }
+
+  function statusChip(st) {
+    var map = { active: ["مفعّل", "ok"], used: ["مستعمل", "used"], revoked: ["موقوف", "stop"] };
+    var m = map[st] || [st, "used"];
+    return '<span class="chipstatus ' + m[1] + '">' + m[0] + "</span>";
+  }
+
+  function codesView() {
+    var active = S.codes.filter(function (c) { return c.status === "active"; }).length;
+    var used = S.codes.filter(function (c) { return c.status === "used"; }).length;
+    var revoked = S.codes.filter(function (c) { return c.status === "revoked"; }).length;
+    var html = header("لوحة المالك", "أكواد التفعيل") +
+      '<div class="wrap">' + tabs() +
+      '<div class="stats"><div class="stat"><b>' + active + "</b><span>كود شغال</span></div>" +
+      '<div class="stat"><b>' + used + "</b><span>اتستعمل</span></div></div>" +
+      '<div class="card-panel">' +
+      '<span class="flabel">توليد أكواد جديدة</span>' +
+      '<div class="two"><input class="num" id="genCount" inputmode="numeric" value="5" placeholder="العدد">' +
+      '<input class="tin" id="genNote" placeholder="ملاحظة (اسم العميل)" style="height:50px"></div>' +
+      '<button class="btn-gold" id="genBtn" style="width:100%;margin-top:12px" onclick="A.generate()">ولّد الأكواد</button>' +
+      (S.lastBatch.length
+        ? '<div class="batch"><span class="flabel">الأكواد الجديدة — دوس على أي كود ينسخ</span>' +
+          S.lastBatch.map(function (c) { return '<button class="codebtn" onclick="A.copy(\'' + c + '\')">' + esc(c) + "</button>"; }).join("") + "</div>"
+        : "") +
+      "</div>" +
+      '<h3 class="sec">كل الأكواد (' + S.codes.length + ")</h3>" +
+      (S.codes.length
+        ? '<div class="vlist">' + S.codes.map(function (c) {
+            return '<div class="vrow"><span class="vt" style="direction:ltr;font-family:monospace;font-size:13px">' + esc(c.code) + "</span>" +
+              (c.note ? '<span class="vnote">' + esc(c.note) + "</span>" : "") +
+              statusChip(c.status) +
+              (c.status === "active" ? '<button class="minibtn" onclick="A.revoke(\'' + c.code + '\')">إيقاف</button>' : "") +
+              "</div>";
+          }).join("") + "</div>"
+        : '<div class="empty"><b>مفيش أكواد لسه</b>ولّد أول دفعة من فوق.</div>') +
+      "</div>";
+    el("app").innerHTML = html;
+  }
+
+  var PLAN_LABEL = { gift: "مجانية", basic: "الأساسية ٩٠٠", plus: "المميزة ١,٨٠٠", pro: "الاحترافية ٣,٥٠٠", personal: "فرد" };
+
+  function isGiftExpired(o) {
+    if ((o.plan || "") !== "gift") return false;
+    var d = o.planExpiresAt;
+    var t = d && d.toDate ? d.toDate().getTime() : (d ? new Date(d).getTime() : 0);
+    return !t || t < Date.now();
+  }
+
+  function officesView() {
+    var html = header("لوحة المالك", "المكاتب والاشتراكات") +
+      '<div class="wrap">' + tabs() +
+      (S.offices.length
+        ? '<div class="olist">' + S.offices.map(function (o) {
+            var st = o.status || "pending";
+            var stTxt = st === "active" ? "مفعّل" : (st === "suspended" ? "موقوف" : "قيد التفعيل");
+            var gift = (o.plan || "") === "gift";
+            var expired = isGiftExpired(o);
+            return '<div class="ocard">' +
+              '<div class="ohead"><b>' + esc(o.name || "—") + '</b><span class="ochips">' +
+              (o.type === "company" ? '<span class="chipstatus used">شركة</span>' : "") +
+              (gift ? '<span class="chipstatus ' + (expired ? "stop" : "gift") + '">' + (expired ? "منتهي" : "مجاني") + "</span>" : "") +
+              '<span class="chipstatus ' + (st === "active" ? "ok" : (st === "suspended" ? "stop" : "used")) + '">' + stTxt + "</span></span></div>" +
+              '<div class="ometa">' + esc(o.slug || "") + " · " + esc(o.whatsapp || "") + " · " + (o.propCount || 0) + " عقار</div>" +
+              (gift ? '<div class="oexpiry">باقة مجانية — ' + (expired ? "انتهت في " : "تنتهي في ") + esc(UI.fmtDate(o.planExpiresAt) || "—") + "</div>" : "") +
+              '<div class="orow">' +
+              (o.type === "individual"
+                ? '<span class="chipstatus used" style="padding:7px 12px">حساب فرد — عقار واحد</span>'
+                : '<select class="sel" onchange="A.setPlan(\'' + o.id + '\',this.value)">' +
+                  [["gift", "مجانية"], ["basic", "الأساسية ٩٠٠"], ["plus", "المميزة ١,٨٠٠"], ["pro", "الاحترافية ٣,٥٠٠"]].map(function (p) {
+                    return '<option value="' + p[0] + '"' + ((o.plan || "basic") === p[0] ? " selected" : "") + ">" + p[1] + "</option>";
+                  }).join("") + "</select>") +
+              (gift ? '<button class="minibtn ok" onclick="A.extend(\'' + o.id + '\')">مدّ ٣ شهور</button>' : "") +
+              '<button class="minibtn ok" onclick="A.setStatus(\'' + o.id + "','active')\">تفعيل</button>" +
+              '<button class="minibtn stop" onclick="A.setStatus(\'' + o.id + "','suspended')\">إيقاف</button>" +
+              "</div></div>";
+          }).join("") + "</div>"
+        : '<div class="empty"><b>مفيش مكاتب لسه</b>أول مكتب يسجل هيتعمل «قيد التفعيل» وهيظهر هنا.</div>') +
+      "</div>";
+    el("app").innerHTML = html;
+  }
+
+  function render() { S.tab === "codes" ? codesView() : officesView(); }
+  var tabParam = UI.param("tab");
+  if (tabParam === "offices" || tabParam === "codes") S.tab = tabParam;
+
+  function loadAll() {
+    return Promise.all([DB.adminListCodes(200), DB.adminListOffices()]).then(function (r) {
+      S.codes = r[0]; S.offices = r[1]; render();
+    }).catch(function (e) {
+      el("app").innerHTML = header("لوحة المالك", "مش مسموح") +
+        '<div class="wrap"><div class="empty"><b>مش مسموح</b>' + esc(AUTH.arError(e)) + "</div></div>";
+    });
+  }
+
+  var A = {
+    tab: function (t) { S.tab = t; render(); },
+    generate: function () {
+      var n = Math.max(1, Math.min(50, parseInt((el("genCount").value || "5"), 10) || 5));
+      var note = (el("genNote").value || "").trim();
+      var b = el("genBtn");
+      if (b) { b.disabled = true; b.textContent = "بيولّد…"; }
+      DB.adminCreateCodes(n, note).then(function (made) {
+        S.lastBatch = made;
+        return loadAll();
+      }).then(function () {
+        UI.toast("اتولّد " + n + " كود");
+      }).catch(function (e) { UI.toast(AUTH.arError(e)); })
+        .then(function () { var x = el("genBtn"); if (x) { x.disabled = false; x.textContent = "ولّد الأكواد"; } });
+    },
+    copy: function (code) {
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { UI.toast("اتنسخ: " + code); });
+      else prompt("الكود:", code);
+    },
+    revoke: function (code) {
+      UI.confirmBox("إيقاف الكود " + code + "؟\nمش هيشتغل تاني.", "إيقاف", true).then(function (ok) {
+        if (!ok) return;
+        DB.adminRevokeCode(code).then(loadAll).then(function () { UI.toast("اتوقف"); })
+          .catch(function (e) { UI.toast(AUTH.arError(e)); });
+      });
+    },
+    setStatus: function (id, status) {
+      var label = status === "active" ? "تفعيل المكتب" : "إيقاف المكتب";
+      UI.confirmBox(label + "؟", status === "active" ? "تفعيل" : "إيقاف", status !== "active").then(function (ok) {
+        if (!ok) return;
+        DB.adminSetOffice(id, { status: status }).then(loadAll)
+          .then(function () { UI.toast(status === "active" ? "اتفعّل" : "اتوقف"); })
+          .catch(function (e) { UI.toast(AUTH.arError(e)); });
+      });
+    },
+    extend: function (id) {
+      var o = null;
+      S.offices.forEach(function (x) { if (x.id === id) o = x; });
+      var base = Date.now();
+      if (o && o.planExpiresAt) {
+        var t = o.planExpiresAt.toDate ? o.planExpiresAt.toDate().getTime() : new Date(o.planExpiresAt).getTime();
+        if (t > base) base = t;
+      }
+      var next = new Date(base + 90 * 86400000);
+      DB.adminSetOffice(id, { plan: "gift", planExpiresAt: next }).then(loadAll)
+        .then(function () { UI.toast("اتمدّت ٣ شهور"); })
+        .catch(function (e) { UI.toast(AUTH.arError(e)); });
+    },
+    setPlan: function (id, plan) {
+      var patch = { plan: plan };
+      if (plan === "gift") patch.planExpiresAt = new Date(Date.now() + 90 * 86400000);
+      else patch.planExpiresAt = window.FB && window.FB.del ? window.FB.del() : null;
+      DB.adminSetOffice(id, patch).then(loadAll)
+        .then(function () { UI.toast("الباقة اتغيرت"); })
+        .catch(function (e) { UI.toast(AUTH.arError(e)); });
+    }
+  };
+  window.A = A;
+
+  function boot() {
+    if (!window.FB_READY && !window.DEMO_MODE) {
+      el("app").innerHTML = '<div class="wrap"><div class="empty"><b>الإعدادات ناقصة</b>' + esc(window.FB_ERROR || "") + "</div></div>";
+      return;
+    }
+    AUTH.requireUser().then(function (u) {
+      S.me = u;
+      if (!isAdmin()) {
+        el("app").innerHTML = header("لوحة المالك", "مش مسموح") +
+          '<div class="wrap"><div class="empty"><b>الصفحة دي للمالك بس</b>سجّل بحساب المالك عشان تشوف الأكواد والمكاتب.</div></div>';
+        return;
+      }
+      loadAll();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+</script>
+
+
+
+<!-- sw-update-banner -->
+<div id="swUpd" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#141414;color:#e8c25a;border-top:1px solid #e8c25a;padding:12px 14px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:14px;direction:rtl">
+  <span>في نسخة جديدة من التطبيق.</span>
+  <button id="swUpdBtn" type="button" style="margin-right:10px;background:#e8c25a;color:#141414;border:0;border-radius:8px;padding:8px 16px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer">اضغط للتحديث</button>
+</div>
+<!-- /sw-update-banner -->
+
+<script>
+/* تسجيل الـService Worker + شريط التحديث */
+(function () {
+  window.__BUILD = "20261231-0110";
+  if (!("serviceWorker" in navigator)) return;
+  var hadController = !!navigator.serviceWorker.controller;
+  var shown = false;
+  function show() {
+    if (shown) return;
+    shown = true;
+    var el = document.getElementById("swUpd");
+    if (el) el.style.display = "block";
+  }
+  function bindBtn() {
+    var b = document.getElementById("swUpdBtn");
+    if (b) b.onclick = function () { location.reload(); };
+  }
+  bindBtn();
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (hadController) show();
+  });
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      if (reg.waiting && hadController) show();
+      setInterval(function () { reg.update().catch(function () {}); }, 1800000);
+    }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>
