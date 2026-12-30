@@ -1,12 +1,15 @@
 /* Service Worker — فورسان العقارات (بيتبني بـBUILD_ID جديد كل مرة) */
-var BUILD = "20261231-0110";
+var BUILD = "20261231-0120";
 var CACHE = "fursan-aqar-" + BUILD;
-var CORE = ["./", "./index.html", "./login.html", "./office.html", "./admin.html", "./manifest.webmanifest"];
+var CORE = ["./index.html", "./login.html", "./office.html", "./admin.html"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(CORE).catch(function () {});
+      /* كل صفحة لوحدها: لو واحدة ناقصة متوقفش الباقي */
+      return Promise.all(CORE.map(function (u) {
+        return c.add(u).catch(function () {});
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -27,7 +30,7 @@ self.addEventListener("fetch", function (e) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
-  var isDoc = req.mode === "navigate" || /\.(html|js|json|webmanifest)$/.test(url.pathname);
+  var isDoc = req.mode === "navigate" || /\\.(html|js|json|webmanifest)$/.test(url.pathname);
   if (isDoc) {
     /* صفحات وسكربتات: الشبكة الأول، والكاش بديل وقت الأوفلاين */
     e.respondWith(
