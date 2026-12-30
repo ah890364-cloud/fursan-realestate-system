@@ -1433,10 +1433,10 @@ window.APP_CONFIG = {
     else if (regType === "company") { body = officeRegForm("company"); sub = "حساب شركة / مطوّر بكود تفعيل"; }
     else { body = officeRegForm("office"); sub = "حساب مكتب بكود تفعيل"; }
 
-    if (!setupOnly && !upgradeMode) {
+    if (!setupOnly && !upgradeMode && !completing) {
       tabsHtml = '<div class="tabs"><button id="tlogin" class="' + (mode === "login" ? "on" : "") + '">دخول</button><button id="treg" class="' + (mode === "reg" ? "on" : "") + '">حساب جديد</button></div>';
     }
-    var typeSel = (mode === "reg" && !setupOnly && !upgradeMode)
+    var typeSel = (mode === "reg" && !setupOnly && !upgradeMode && !completing)
       ? '<div class="seg" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:10px">' +
         '<button class="' + (regType === "individual" ? "on" : "") + '" id="tIndiv">فرد</button>' +
         '<button class="' + (regType === "office" ? "on" : "") + '" id="tOffice">مكتب</button>' +
@@ -1452,12 +1452,27 @@ window.APP_CONFIG = {
       (upgradeMode ? '<button class="authlink" onclick="location.href=\'office.html\'">رجوع للتطبيق</button>' : "") +
       "</div></div>";
 
-    if (!setupOnly && !upgradeMode) {
+    if (!setupOnly && !upgradeMode && !completing) {
       el("tlogin").onclick = function () { mode = "login"; view(); };
       el("treg").onclick = function () { mode = "reg"; view(); };
       if (el("tIndiv")) el("tIndiv").onclick = function () { regType = "individual"; view(); };
       if (el("tOffice")) el("tOffice").onclick = function () { regType = "office"; view(); };
       if (el("tCompany")) el("tCompany").onclick = function () { regType = "company"; view(); };
+    }
+
+    if (completing) {
+      ["remail", "rpass"].forEach(function (id) {
+        var f = el(id);
+        if (f) { var w = f.closest(".field"); if (w) w.style.display = "none"; }
+      });
+      var cu = AUTH.current();
+      var note = document.createElement("div");
+      note.className = "note";
+      note.style.fontSize = "12.5px";
+      note.style.margin = "4px 0 8px";
+      note.textContent = "هتكمّل بالإيميل " + ((cu && cu.email) || "") + " — مش محتاج تكتبه تاني.";
+      var card = el("app").querySelector(".authcard");
+      if (card && el("err")) card.insertBefore(note, el("err"));
     }
 
     if (upgradeMode) bindUpgrade();
@@ -1489,16 +1504,20 @@ window.APP_CONFIG = {
 
   var PENDING_KEY = "fursan_pending_signup";
   function savePending(uid, email, payload) {
-    try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ uid: uid, email: email, payload: payload, at: Date.now() })); } catch (e) {}
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify({ uid: uid, email: email, payload: payload, at: Date.now() })); } catch (e) {}
   }
   function readPending(uid) {
     try {
-      var p = JSON.parse(sessionStorage.getItem(PENDING_KEY) || "null");
+      var raw = localStorage.getItem(PENDING_KEY) || sessionStorage.getItem(PENDING_KEY) || "null";
+      var p = JSON.parse(raw);
       if (p && (!uid || p.uid === uid)) return p;
     } catch (e) {}
     return null;
   }
-  function clearPending() { try { sessionStorage.removeItem(PENDING_KEY); } catch (e) {} }
+  function clearPending() {
+    try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(PENDING_KEY); } catch (e) {}
+  }
   function showErr2(msg) {
     var b = el("verr");
     if (b) { b.textContent = msg; b.style.display = "block"; } else UI.toast(msg);
@@ -1552,6 +1571,26 @@ window.APP_CONFIG = {
     };
   }
 
+  /* مستخدم مسجّل ومتأكد من الإيميل لكن مالوش مستند مكتب — يكمّل من غير حساب جديد */
+  var completing = false;
+  function completeView(user) {
+    completing = true;
+    mode = "reg";
+    var email = (user && user.email) || "";
+    el("app").innerHTML = '<div class="authwrap"><div class="authwm"><img src="assets/img/logo-full.png" alt=""></div><div class="authcard">' +
+      '<div class="authlogo">' + LOGO + "</div>" +
+      '<h1 class="authh1">كمّل تسجيلك</h1>' +
+      '<p class="authsub">إيميلك <b dir="ltr">' + esc(email) + '</b> متأكد. اختار نوع الحساب وكمّل بياناتك، من غير ما تعمل حساب جديد.</p>' +
+      '<div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:10px">' +
+      '<button id="cIndiv">فرد</button>' +
+      '<button id="cOffice">مكتب / شركة</button>' +
+      "</div>" +
+      '<div class="err" id="err"></div>' +
+      "</div></div>";
+    el("cIndiv").onclick = function () { regType = "individual"; completing = true; view(); };
+    el("cOffice").onclick = function () { regType = "office"; completing = true; view(); };
+  }
+
   function afterAuth(user) {
     return DB.getOffice(user.uid).then(function (office) {
       if (office) { clearPending(); location.replace(nextUrl()); return; }
@@ -1562,7 +1601,7 @@ window.APP_CONFIG = {
           return finishSignup(pending);
         }).catch(function () { location.replace("login.html?setup=1"); });
       }
-      location.replace("login.html?setup=1");
+      completeView(user);
     });
   }
 
@@ -1585,8 +1624,8 @@ window.APP_CONFIG = {
   }
 
   function bindRegister() {
-    var individual = (regType === "individual" && mode === "reg" && !setupOnly);
-    var company = (regType === "company" && mode === "reg" && !setupOnly);
+    var individual = (regType === "individual" && mode === "reg" && (!setupOnly || completing));
+    var company = (regType === "company" && mode === "reg" && (!setupOnly || completing));
     var officeLabel = company ? "إنشاء حساب الشركة" : "إنشاء حساب المكتب";
     busy(false, individual ? "إنشاء حساب فردي" : officeLabel);
 
@@ -1599,6 +1638,45 @@ window.APP_CONFIG = {
     }
 
     el("go").onclick = function () {
+      if (completing) {
+        var cname = nameEl.value.trim();
+        if (!cname) return showErr(individual ? "اكتب اسمك." : (company ? "اكتب اسم الشركة." : "اكتب اسم المكتب."));
+        var u = AUTH.current();
+        if (!u) return showErr("محتاج تدخل تاني.");
+        var payload;
+        if (individual) {
+          var cphone = el("iphone").value.replace(/[^0-9+]/g, "");
+          if (cphone.length < 8) return showErr("اكتب رقم موبايل صحيح.");
+          payload = { type: "individual", name: cname, slug: "u-" + Math.random().toString(36).slice(2, 8), phone: cphone, whatsapp: cphone.replace(/^\+/, ""), code: "" };
+          busy(true);
+          savePending(u.uid, u.email, payload);
+          return u.getIdToken(true).then(function () {
+            return finishSignup({ uid: u.uid, email: u.email, payload: payload });
+          }).catch(function (e) { busy(false, "إنشاء حساب فردي"); showErr(signupFailMsg(e)); });
+        }
+        var ccode = (el("ocode").value || "").trim().toUpperCase();
+        var cslug = UI.slugify((el("oslug").value || "") || cname);
+        var cwa = el("owa").value.replace(/[^0-9]/g, "");
+        var ctel = el("otel").value.trim();
+        if (!ccode) return showCodeErr("missing");
+        if (!cslug || cslug.length < 3) return showErr((company ? "لينك الشركة" : "لينك المكتب") + " لازم ٣ حروف على الأقل.");
+        if (!cwa || cwa.length < 10) return showErr("اكتب رقم واتساب " + (company ? "الشركة" : "المكتب") + " بصيغة دولية (مثال 201012345678).");
+        payload = { type: company ? "company" : "office", name: cname, slug: cslug, whatsapp: cwa, phone: ctel, code: ccode,
+          prefix: (cslug.replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "FR") };
+        busy(true);
+        DB.slugAvailable(cslug).then(function (ok) {
+          if (!ok) throw new Error("SLUG_TAKEN");
+          savePending(u.uid, u.email, payload);
+          return u.getIdToken(true).then(function () {
+            return finishSignup({ uid: u.uid, email: u.email, payload: payload });
+          });
+        }).catch(function (e) {
+          busy(false, "إنشاء حساب المكتب");
+          if (e && e.message === "SLUG_TAKEN") showErr("لينك المكتب ده محجوز — جرّب اسم تاني.");
+          else showErr(signupFailMsg(e));
+        });
+        return;
+      }
       var name = nameEl.value.trim();
       var email = el("remail").value.trim();
       var pass = el("rpass").value;
@@ -1722,6 +1800,8 @@ window.APP_CONFIG = {
 
 
 
+
+
 <!-- sw-update-banner -->
 <div id="swUpd" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#141414;color:#e8c25a;border-top:1px solid #e8c25a;padding:12px 14px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:14px;direction:rtl">
   <span>في نسخة جديدة من التطبيق.</span>
@@ -1732,7 +1812,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0110";
+  window.__BUILD = "20261231-0130";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
