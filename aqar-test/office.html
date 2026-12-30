@@ -2351,6 +2351,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   function newView() {
     var d = S.draft || (S.draft = newDraft());
+    O.draft = d; /* الحقول بتكتب على O.draft — لازم يشاور على نفس المسودة */
+
     var html = header(S.editingId ? "تعديل العقار" : "إضافة عقار", "خطوة 1 من 2 — بيانات العقار", true) +
       '<div class="wrap"><div class="pform">' +
       '<span class="flabel">نوع العقار</span><div class="types">' +
@@ -2397,6 +2399,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   function postStep2View() {
     if (!S.draft) { location.hash = "#/new"; return; }
+    O.draft = S.draft;
     var d = S.draft, imgs = d.images || [];
     var html = header("صور العقار", "خطوة 2 من 2 — صور ونشر", true) +
       '<div class="wrap"><div class="pform">' +
