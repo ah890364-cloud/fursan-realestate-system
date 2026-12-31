@@ -1030,14 +1030,10 @@ window.APP_CONFIG = {
   function listMarket(slug, max) {
     var q = db().collection(COL_PROPS)
       .where("status", "==", "published")
-      .where("officeStatus", "==", "active")
-      .where("expiresAt", ">", new Date());
+      .where("officeStatus", "==", "active");
     if (slug) q = q.where("officeSlug", "==", slug);
-    return q.limit(max || 300).get()
-      .then(function (r) {
-        return r.docs.map(function (d) { return normalize(d.id, d.data()); })
-          .sort(function (a, b) { return (b.createdAt && b.createdAt.getTime ? b.createdAt.getTime() : 0) - (a.createdAt && a.createdAt.getTime ? a.createdAt.getTime() : 0); });
-      });
+    return q.orderBy("createdAt", "desc").limit(max || 300).get()
+      .then(function (r) { return r.docs.map(function (d) { return normalize(d.id, d.data()); }); });
   }
 
   function getProperty(id) {
@@ -1046,118 +1042,53 @@ window.APP_CONFIG = {
     });
   }
 
-  /* ===== رصيد الإعلانات: دفعات، كل شراء دفعة، والخصم من أقدم دفعة صالحة ===== */
-  var COL_CREDITS = "creditBatches";
-  var COL_LEADS = "leads";
-  var CREDIT_VALID_DAYS = 90; /* الرصيد نفسه صالح ٣ شهور من الشراء */
-
-  function creditsCol(officeId) {
-    return db().collection(COL_OFFICES).doc(officeId).collection(COL_CREDITS);
-  }
-  function tsToMs(v) {
-    if (!v) return 0;
-    if (typeof v.toMillis === "function") return v.toMillis();
-    if (v instanceof Date) return v.getTime();
-    var n = Number(v);
-    return isNaN(n) ? 0 : n;
-  }
-  /* الدفعات اللي فيها رصيد ولسه صالحة، الأقدم صلاحية الأول */
-  function listCredits(officeId) {
-    return creditsCol(officeId).orderBy("exp", "asc").limit(100).get().then(function (q) {
-      var now = Date.now();
-      return q.docs.map(function (d) {
-        var v = d.data() || {};
-        return { id: d.id, n: Number(v.n) || 0, days: Number(v.days) || 0, exp: tsToMs(v.exp), note: v.note || "" };
-      }).filter(function (b) { return b.n > 0 && b.exp > now; });
-    });
-  }
-  function creditTotal(officeId) {
-    return listCredits(officeId).then(function (bs) {
-      return bs.reduce(function (a, b) { return a + b.n; }, 0);
-    });
+  /* نفس أرقام الباقات اللي في القواعد */
+  function maxProps(plan) {
+    return plan === "pro" ? 100000 : (plan === "plus" || plan === "gift") ? 50 : (plan === "basic" ? 20 : 1);
   }
   function maxFeatured(plan) {
     return plan === "pro" ? 10 : (plan === "plus" || plan === "gift") ? 3 : 0;
   }
-  /* تاريخ الانتهاء = وقت النشر + مدة الباقة (القواعد بتسمح بفارق ١٢ ساعة بس) */
-  function expiryFor(days) {
-    return new Date(Date.now() + Number(days) * 86400000);
-  }
-  /* خصم دفعة واحدة جوه الترنزاكشن — القراءة قبل أي كتابة */
-  function deductCredit(tx, officeId) {
-    return listCredits(officeId).then(function (bs) {
-      if (!bs.length) throw new Error("NO_CREDIT");
-      var pick = bs[0];
-      var batchRef = creditsCol(officeId).doc(pick.id);
-      return tx.get(batchRef).then(function (snap) {
-        var v = (snap.exists && snap.data()) || {};
-        if ((Number(v.n) || 0) < 1) throw new Error("NO_CREDIT");
-        if (tsToMs(v.exp) <= Date.now()) throw new Error("CREDIT_EXPIRED");
-        tx.update(batchRef, { n: (Number(v.n) || 0) - 1 });
-        return { id: pick.id, days: Number(v.days) || 0 };
-      });
-    });
-  }
 
   function createProperty(uid, office, data) {
-    var publishing = (data.status !== "draft");
     var propsCol = db().collection(COL_PROPS);
     var officeRef = db().collection(COL_OFFICES).doc(uid);
     var newRef = propsCol.doc();
     return db().runTransaction(function (tx) {
       return tx.get(officeRef).then(function (snap) {
-        if (!snap.exists) throw new Error("NOT_FOUND");
         var o = snap.data() || {};
-        if (publishing && o.status !== "active") throw new Error("NOT_ACTIVE");
+        var n = (Number(o.propCount) || 0) + 1;
+        if (n > maxProps(o.plan)) throw new Error("LIMIT_REACHED");
         var featured = data.featured === true;
         var fc = Number(o.featuredCount) || 0;
         if (featured && fc + 1 > maxFeatured(o.plan)) throw new Error("FEATURED_LIMIT");
-        var lifetime = (Number(o.counter) || 0) + 1;
-        var refCode = (o.prefix || "FR") + "-" + (100 + lifetime);
-        var counterPatch = {
-          counter: lifetime,
-          propCount: (Number(o.propCount) || 0) + 1,
-          lastPropId: newRef.id,
-          updatedAt: window.FB.ts()
-        };
+        var refCode = (o.prefix || "FR") + "-" + (100 + n);
+        var counterPatch = { counter: n, propCount: n, lastPropId: newRef.id };
         if (featured) counterPatch.featuredCount = fc + 1;
-        var doc = Object.assign({}, data, {
+        tx.update(officeRef, counterPatch);
+        tx.set(newRef, Object.assign({}, data, {
           officeId: uid,
           officeName: o.name || office.name,
           officeSlug: o.slug || office.slug,
+          officeWhatsapp: o.whatsapp || "",
+          officePhone: o.phone || "",
           officeStatus: o.status || "pending",
           ownerType: o.type || "office",
           ref: refCode,
           featured: featured,
-          status: publishing ? "published" : "draft",
+          visibleUntil: o.planExpiresAt || null,
+          status: (data.status === "draft" ? "draft" : "published"),
           views: 0,
           createdAt: window.FB.ts(),
           updatedAt: window.FB.ts()
-        });
-        if (!publishing) {
-          tx.update(officeRef, counterPatch);
-          tx.set(newRef, doc);
-          return refCode;
-        }
-        return deductCredit(tx, uid).then(function (c) {
-          counterPatch.lastPublishId = newRef.id;
-          counterPatch.lastCreditBatchId = c.id;
-          doc.publishedAt = window.FB.ts();
-          doc.expiresAt = expiryFor(c.days);
-          doc.pkgDays = c.days;
-          doc.creditBatchId = c.id;
-          tx.update(officeRef, counterPatch);
-          tx.set(newRef, doc);
-          return refCode;
-        });
+        }));
+        return refCode;
       });
     }).then(function (refCode) { return { id: newRef.id, ref: refCode }; });
   }
 
-  /* حقول ممنوعة على الواجهة: بتتغيّر بس من دوال النشر/التجديد/الحذف */
   var PROP_LOCKED = ["officeId", "officeName", "officeSlug", "officeWhatsapp", "officePhone",
-    "officeStatus", "ownerType", "views", "ref", "createdAt", "id",
-    "publishedAt", "expiresAt", "pkgDays", "creditBatchId", "soldAt", "deletedAt"];
+    "officeStatus", "ownerType", "views", "ref", "visibleUntil", "createdAt", "id"];
 
   function updateProperty(id, patch) {
     var clean = {};
@@ -1167,8 +1098,9 @@ window.APP_CONFIG = {
     clean.updatedAt = window.FB.ts();
     return db().collection(COL_PROPS).doc(id).update(clean);
   }
-
-  /* الحذف الناعم: العقار يفضل في الحساب بحالة deleted، والعداد ينقص ١ في نفس العملية */
+  /* حذف ناعم: المستند بيفضل مكانه (التراجع بيرجّعه، والعداد ماينقصش) */
+  /* حذف ناعم: الحالة بتبقى 'deleted' والمستند بيفضل مكانه — والتراجع تحديث عادي */
+  /* الحذف الناعم: العقار يفضل في الحساب، والعداد ينقص ١ في نفس العملية */
   function deleteProperty(id) {
     var propRef = db().collection(COL_PROPS).doc(id);
     return propRef.get().then(function (snap) {
@@ -1192,51 +1124,8 @@ window.APP_CONFIG = {
       });
     });
   }
-
-  /* نشر مسودة: بخصم دفعة، ومدة جديدة من وقت النشر */
-  function publishProperty(id) {
-    return publishFlow(id, "draft");
-  }
-  /* تجديد إعلان منشور: بخصم دفعة، والمدة تبدأ من وقت التجديد */
-  function renewProperty(id) {
-    return publishFlow(id, "published");
-  }
-  function publishFlow(id, fromStatus) {
-    var propRef = db().collection(COL_PROPS).doc(id);
-    return propRef.get().then(function (snap) {
-      if (!snap.exists) throw new Error("NOT_FOUND");
-      var p = snap.data() || {};
-      if (p.status !== fromStatus) throw new Error(fromStatus === "draft" ? "NOT_DRAFT" : "NOT_PUBLISHED");
-      var offRef = db().collection(COL_OFFICES).doc(p.officeId);
-      return db().runTransaction(function (tx) {
-        return tx.get(offRef).then(function (o) {
-          if (!o.exists) throw new Error("NOT_FOUND");
-          var od = o.data() || {};
-          if (od.status !== "active") throw new Error("NOT_ACTIVE");
-          return deductCredit(tx, p.officeId).then(function (c) {
-            tx.update(offRef, {
-              lastPublishId: id,
-              lastCreditBatchId: c.id,
-              updatedAt: window.FB.ts()
-            });
-            tx.update(propRef, {
-              status: "published",
-              publishedAt: window.FB.ts(),
-              expiresAt: expiryFor(c.days),
-              pkgDays: c.days,
-              creditBatchId: c.id,
-              updatedAt: window.FB.ts()
-            });
-            return true;
-          });
-        });
-      });
-    });
-  }
-
-  /* الاسترجاع: كمسودة (بلا رصيد) أو منشور (بخصم دفعة) */
+  /* الاسترجاع: يتأكد من حد الباقة الأول، والعداد يزيد ١ */
   function restoreProperty(id, status) {
-    var toPublished = (status !== "draft");
     var propRef = db().collection(COL_PROPS).doc(id);
     return propRef.get().then(function (snap) {
       if (!snap.exists) throw new Error("NOT_FOUND");
@@ -1246,41 +1135,21 @@ window.APP_CONFIG = {
         return tx.get(offRef).then(function (o) {
           if (!o.exists) throw new Error("NOT_FOUND");
           var od = o.data() || {};
-          var patch = {
-            propCount: (Number(od.propCount) || 0) + 1,
-            lastDeletedId: id,
-            updatedAt: window.FB.ts()
-          };
+          var next = (Number(od.propCount) || 0) + 1;
+          if (next > maxProps(od.plan)) throw new Error("LIMIT_REACHED");
+          var patch = { propCount: next, lastDeletedId: id, updatedAt: window.FB.ts() };
           if (p.featured) {
             var fc = (Number(od.featuredCount) || 0) + 1;
             if (fc > maxFeatured(od.plan)) throw new Error("FEATURED_LIMIT");
             patch.featuredCount = fc;
           }
-          if (!toPublished) {
-            tx.update(propRef, { status: "draft", updatedAt: window.FB.ts() });
-            tx.update(offRef, patch);
-            return true;
-          }
-          if (od.status !== "active") throw new Error("NOT_ACTIVE");
-          return deductCredit(tx, p.officeId).then(function (c) {
-            patch.lastPublishId = id;
-            patch.lastCreditBatchId = c.id;
-            tx.update(propRef, {
-              status: "published",
-              publishedAt: window.FB.ts(),
-              expiresAt: expiryFor(c.days),
-              pkgDays: c.days,
-              creditBatchId: c.id,
-              updatedAt: window.FB.ts()
-            });
-            tx.update(offRef, patch);
-            return true;
-          });
+          tx.update(propRef, { status: (status === "draft" ? "draft" : "published"), updatedAt: window.FB.ts() });
+          tx.update(offRef, patch);
+          return true;
         });
       });
     });
   }
-
   function bumpView(id) {
     return db().collection(COL_PROPS).doc(id)
       .update({ views: window.FB.inc(1) })
@@ -1344,21 +1213,6 @@ window.APP_CONFIG = {
       .then(function () { return db().collection("codeNotes").doc(code).delete().catch(function () {}); });
   }
 
-  /* الأدمن: إضافة رصيد (دفعة) لمكتب */
-  function adminAddCredits(officeId, days, count, imgs, note) {
-    var n = Math.max(1, Number(count) || 1);
-    var d = Math.max(1, Number(days) || 1);
-    return creditsCol(officeId).add({
-      n: n,
-      days: d,
-      imgs: Math.max(1, Number(imgs) || 5),
-      exp: new Date(Date.now() + CREDIT_VALID_DAYS * 86400000),
-      note: note || "",
-      by: (window.FB.auth && window.FB.auth.currentUser ? window.FB.auth.currentUser.uid : ""),
-      createdAt: window.FB.ts()
-    }).then(function (ref) { return ref.id; });
-  }
-
   function adminListOffices() {
     return db().collection(COL_OFFICES).orderBy("createdAt", "desc").limit(200).get()
       .then(function (q) {
@@ -1386,35 +1240,11 @@ window.APP_CONFIG = {
     return officeRef.update(patch).then(function () {
       var sync = {};
       if (patch.status !== undefined) sync.officeStatus = patch.status;
+      if (patch.planExpiresAt !== undefined) sync.visibleUntil = patch.planExpiresAt;
+      if (patch.plan === "basic" || patch.plan === "plus" || patch.plan === "pro") sync.visibleUntil = null;
       if (!Object.keys(sync).length) return true;
       return syncAllProps(officeId, sync);
     });
-  }
-
-  /* ================= طلبات «أنا مهتم» ================= */
-  function createLead(d) {
-    var phone = String(d.phone || "").replace(/[^0-9+]/g, "").slice(0, 20);
-    return db().collection(COL_LEADS).add({
-      name: String(d.name || "").trim().slice(0, 60),
-      phone: phone,
-      budget: String(d.budget || "").trim().slice(0, 40),
-      area: String(d.area || "").trim().slice(0, 60),
-      viewAt: String(d.viewAt || "").trim().slice(0, 60),
-      propId: String(d.propId || ""),
-      propRef: String(d.propRef || ""),
-      propTitle: String(d.propTitle || "").slice(0, 160),
-      officeId: String(d.officeId || ""),
-      officeName: String(d.officeName || "").slice(0, 80),
-      status: "جديد",
-      createdAt: window.FB.ts()
-    });
-  }
-  function adminListLeads(limit) {
-    return db().collection(COL_LEADS).orderBy("createdAt", "desc").limit(limit || 100).get()
-      .then(function (q) { var out = []; q.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); }); return out; });
-  }
-  function adminSetLead(id, patch) {
-    return db().collection(COL_LEADS).doc(id).update(patch);
   }
 
   window.DB = {
@@ -1439,16 +1269,9 @@ window.APP_CONFIG = {
     createProperty: createProperty,
     updateProperty: updateProperty,
     deleteProperty: deleteProperty,
-    publishProperty: publishProperty,
-    renewProperty: renewProperty,
     restoreProperty: restoreProperty,
-    listCredits: listCredits,
-    creditTotal: creditTotal,
-    adminAddCredits: adminAddCredits,
-    bumpView: bumpView,
-    createLead: createLead,
-    adminListLeads: adminListLeads,
-    adminSetLead: adminSetLead
+    maxProps: maxProps,
+    bumpView: bumpView
   };
 })();
 
@@ -2086,7 +1909,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0840";
+  window.__BUILD = "20261231-0845";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
