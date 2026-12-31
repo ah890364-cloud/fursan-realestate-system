@@ -232,6 +232,11 @@ test('طلب عادي من زائر شغال', async () => {
   await assertSucceeds(setDoc(doc(db, 'leads', 'L1'), lead()));
 });
 
+test('طلب برقم فيه مسافات شغال', async () => {
+  const db = asAnon();
+  await assertSucceeds(setDoc(doc(db, 'leads', 'L-PHONE-SP'), lead({ phone: '0100 000 0002' })));
+});
+
 test('طلب بعنوان ضخم مرفوض', async () => {
   const db = asAnon();
   await assertFails(setDoc(doc(db, 'leads', 'L2'), lead({ propTitle: 'ط'.repeat(5000) })));
