@@ -573,6 +573,10 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 .empty span{color:var(--sdim)}
 .officebadge,.badge{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416}
 .ftag{color:var(--sgold2)}
+/* إصلاح النصوص المتدرّجة بعد التوحيد */
+.brand b,.flabel,.plan .pname,.ftag,.sptag,.planslink,.locatebtn span,.officebadge,.badge{
+  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:var(--sgold2)!important;color:var(--sgold2)!important;animation:none!important}
 
 </style>
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -1974,7 +1978,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0538";
+  window.__BUILD = "20261231-0544";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

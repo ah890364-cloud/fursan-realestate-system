@@ -1,5 +1,5 @@
 /* Service Worker — فورسان العقارات (بيتبني بـBUILD_ID جديد كل مرة) */
-var BUILD = "20261231-0538";
+var BUILD = "20261231-0544";
 var CACHE = "fursan-aqar-" + BUILD;
 var CORE = ["./index.html", "./login.html", "./office.html", "./admin.html"];
 

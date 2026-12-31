@@ -1237,6 +1237,10 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 .empty span{color:var(--sdim)}
 .officebadge,.badge{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416}
 .ftag{color:var(--sgold2)}
+/* إصلاح النصوص المتدرّجة بعد التوحيد */
+.brand b,.flabel,.plan .pname,.ftag,.sptag,.planslink,.locatebtn span,.officebadge,.badge{
+  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:var(--sgold2)!important;color:var(--sgold2)!important;animation:none!important}
 
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -3264,7 +3268,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0538"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0544"); });
       });
     }
   };
@@ -3310,7 +3314,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0538";
+  window.__BUILD = "20261231-0544";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
