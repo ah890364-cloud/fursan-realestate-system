@@ -3321,7 +3321,17 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     document.body.className = "hasnav";
     var it = null;
     (S.items || []).forEach(function (x) { if (x.id === id) it = x; });
-    if (!it) { location.hash = "#/data"; return; }
+    if (!it) {
+      /* فتح لينك العنصر مباشرة: العناصر لسه ما اتحمّلتش — نحمّلها وبعدين نعرض */
+      if (!(S.items || []).length && !S.itemLoading) {
+        S.itemLoading = true;
+        loadItems().then(function () { S.itemLoading = false; itemScreen(id); });
+        return;
+      }
+      S.itemLoading = false;
+      location.replace("#/data");
+      return;
+    }
     S.itemId = id;
     if (isBuyer(it)) {
       el("app").innerHTML = dataHeader("المشتري", ((S.office && S.office.name) || "") + " — بيانات تظهر لك أنت بس", false) +
@@ -3708,7 +3718,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       var dq = (h.split("id=")[1] || "").split("&")[0];
       itemScreen(decodeURIComponent(dq)); window.scrollTo(0, 0); return;
     }
-    if (h.indexOf("#/data/edit") === 0) { itemFormView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/data/edit") === 0) {
+      if (!S.itemDraft) { location.replace("#/data"); return; }
+      itemFormView(); window.scrollTo(0, 0); return;
+    }
     if (h.indexOf("#/data/new") === 0) { itemFormView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/data") === 0) { itemsView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/stats") === 0) { statsView(); window.scrollTo(0, 0); return; }
@@ -3728,13 +3741,31 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     }, { passive: true });
   }
 
+  /* الرجوع: دايمًا للشاشة الأب جوه التطبيق — مش لبره */
+  function parentOf(h) {
+    h = h || location.hash || "#/";
+    if (h.indexOf("#/aqar/") === 0) return "#/";
+    if (h.indexOf("#/data/") === 0) return "#/data";
+    if (h.indexOf("#/data") === 0) return "#/account";
+    if (h.indexOf("#/plans") === 0 || h.indexOf("#/hidden") === 0) return "#/account";
+    if (h.indexOf("#/new") === 0) return "#/";
+    if (h.indexOf("#/map") === 0 || h.indexOf("#/stats") === 0) return "#/";
+    if (h.indexOf("#/filter") === 0) return "#/";
+    return "#/";
+  }
+  function goBack() {
+    var p = parentOf(location.hash);
+    if (p === location.hash) { location.hash = "#/"; return; }
+    location.replace(p);
+  }
+
   /* ---------------- الأحداث ---------------- */
   var O = {
     state: S.state,
     draft: null,
     go: function (h) { if (location.hash === h) render(); else location.hash = h; },
     billing: function (b) { S.billing = b; plansView(); },
-    back: function () { history.length > 1 ? history.back() : (location.hash = "#/"); },
+    back: function () { goBack(); },
     newView: function () { newView(); },
     onSearch: function (v) {
       S.state.q = v;
@@ -3982,7 +4013,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1015";
+  window.__BUILD = "20261231-1130";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

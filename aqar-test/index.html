@@ -3139,6 +3139,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var f = document.getElementById("lName");
     if (f) f.focus();
     window.__leadProp = l;
+    /* الرجوع من المتصفح يقفل الشيت بدل ما يخرج من الصفحة */
+    try { if (!(history.state && history.state.lead)) history.pushState({ lead: 1 }, "", location.hash); } catch (e) {}
   }
 
   function sendLead() {
@@ -3165,10 +3167,31 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     });
   }
 
+  /* الرجوع: دايمًا للشاشة الأب جوه التطبيق */
+  function parentOf(h) {
+    h = h || location.hash || "#/";
+    if (h.indexOf("#/aqar/") === 0) return "#/";
+    if (h.indexOf("#/fursan") === 0) return "#/";
+    if (h.indexOf("#/map") === 0) return "#/";
+    if (h.indexOf("#/favs") === 0) return "#/";
+    if (h.indexOf("#/filter") === 0) return "#/";
+    if (h.indexOf("#/plans") === 0) return "#/";
+    return "#/";
+  }
+  function goBack() {
+    var p = parentOf(location.hash);
+    if (p === location.hash) { location.hash = "#/"; return; }
+    location.replace(p);
+  }
+  function leadClose() {
+    var bd = document.getElementById("leadbd");
+    if (bd) bd.parentNode.removeChild(bd);
+  }
+
   var M = {
     state: S.state,
     go: function (h) { if (location.hash === h) render(); else location.hash = h; },
-    back: function () { history.length > 1 ? history.back() : (location.hash = "#/"); },
+    back: function () { goBack(); },
     onSearch: function (v) {
       S.state.q = v;
       var pos = (el("q") || {}).selectionStart;
@@ -3187,7 +3210,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     toggleFav: toggleFav,
     share: function (url, title) { UI.shareLink(url, title); },
     openLeadEl: function (btn) { var id = btn.getAttribute("data-id") || ""; var l = null; (S.props || []).forEach(function (x) { if (x.id === id) l = x; }); if (l) leadSheet(l); },
-    closeLead: function () { var bd = document.getElementById("leadbd"); if (bd) bd.parentNode.removeChild(bd); },
+    closeLead: function () { if (history.state && history.state.lead) { history.back(); return; } leadClose(); },
     sendLead: sendLead,
     toggleFavEl: function (btn) { toggleFav(btn.getAttribute("data-id") || ""); },
     openProp: function (btn) { location.hash = "#/aqar/" + (btn.getAttribute("data-id") || ""); },
@@ -3252,6 +3275,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       el("app").innerHTML = '<div class="wrap"><div class="empty"><b>تعذر تحميل العقارات</b>' + esc(AUTH.arError(e)) + "</div></div>";
     });
     window.addEventListener("hashchange", render);
+    window.addEventListener("popstate", function () { if (document.getElementById("leadbd")) leadClose(); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
@@ -3270,7 +3294,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0915";
+  window.__BUILD = "20261231-1130";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
