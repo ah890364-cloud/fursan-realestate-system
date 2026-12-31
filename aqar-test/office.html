@@ -763,6 +763,14 @@ h3.sec{font-size:14px;color:var(--gold);margin:18px 0 6px;font-weight:700}
 .feats li{font-size:14px;color:#d5cec1;display:flex;gap:8px;align-items:flex-start}
 .feats li::before{content:"";flex:0 0 auto;width:6px;height:6px;border-radius:999px;background:var(--gold);margin-top:9px}
 .note{font-size:12px;color:var(--dim);border:1px dashed #332c1e;border-radius:12px;padding:9px 11px;margin:16px 0 0;background:#0c0c11}
+/* تنبيهات المكتب — جوه حساب المكتب بس */
+.alerts{background:#0f0f16;border:1px solid var(--line2);border-radius:16px;padding:10px 13px;margin:0 0 13px}
+.alerts .ah{font-size:12.5px;font-weight:900;color:var(--gold2);margin-bottom:2px}
+.alerts .ar{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid #1a1812;font-size:13px;color:#e6dfd2;line-height:1.5;cursor:pointer}
+.alerts .ar:first-of-type{border-top:0}
+.alerts .ar b{color:var(--gold2);font-weight:800}
+.alerts .dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#c9a227;margin-top:7px}
+.alerts .dot.red{background:#c0522f}
 .cta{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(7,7,11,0),rgba(7,7,11,.96) 34%);padding:14px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:9px;max-width:520px;margin:0 auto}
 .btn-wa{flex:1;height:52px;border-radius:15px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px}
 .btn-call{width:52px;height:52px;border-radius:15px;border:1px solid var(--line2);background:#12121a;color:var(--gold2);display:grid;place-items:center}
@@ -2774,7 +2782,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         : "الحساب قيد التفعيل — تقدر تجهّز عقاراتك، والنشر والسوق هيفتحوا بعد التفعيل.") +
       "</div>";
     var html = header(office.name, isIndividual() ? "إعلاناتي — حساب فردي" : (isCompany() ? "إدارة عقارات الشركة" : "إدارة عقارات المكتب")) +
-      '<div class="wrap">' + bar +
+      '<div class="wrap">' + bar + alertsHost() +
       '<div class="searchwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
       '<input class="search" id="q" type="search" placeholder="ابحث بالمنطقة أو الكود…" value="' + esc(S.state.q) + '" oninput="O.onSearch(this.value)"></div>' +
       '<div class="chips">' + typesPresent().map(function (t) {
@@ -3395,6 +3403,63 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     function p(n) { return (n < 10 ? "0" : "") + n; }
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
   }
+
+  /* ================= تنبيهات المكتب ================= */
+  /* بتتحسب من بيانات المكتب نفسه: عناصره وإعلاناته — مفيش تخزين جديد ولا قراءة لحد تاني. */
+  var ALERT_WEEK = 7 * 86400000, ALERT_SOON = 3 * 86400000;
+
+  function itemLabel(it) {
+    return isBuyer(it) ? (it.name || "مشتري") : ((it.type || "عقار") + " — " + (it.district || ""));
+  }
+  function shortDate(v) {
+    var d = toDate(v);
+    if (!d) return "";
+    return UI.num(d.getDate()) + "/" + UI.num(d.getMonth() + 1);
+  }
+  function officeAlerts() {
+    var now = Date.now(), due = [], stale = [], soon = [];
+    (S.items || []).forEach(function (it) {
+      var f = toDate(it.followAt);
+      if (f) {
+        if (f.getTime() <= now) due.push({ it: it, at: f });
+      } else {
+        var last = toDate(it.updatedAt) || toDate(it.createdAt);
+        if (last && (now - last.getTime()) >= ALERT_WEEK) stale.push({ it: it, since: last });
+      }
+    });
+    (S.props || []).forEach(function (p) {
+      if (p.status !== "published") return;
+      var e = toDate(p.expiresAt);
+      if (e && e.getTime() > now && (e.getTime() - now) <= ALERT_SOON) soon.push({ p: p, at: e });
+    });
+    due.sort(function (a, b) { return a.at - b.at; });
+    stale.sort(function (a, b) { return a.since - b.since; });
+    soon.sort(function (a, b) { return a.at - b.at; });
+    return { due: due, stale: stale, soon: soon, total: due.length + stale.length + soon.length };
+  }
+  function alertsBlock() {
+    var a = officeAlerts(), rows = [];
+    if (!a.total) return "";
+    a.due.slice(0, 3).forEach(function (x) {
+      rows.push('<div class="ar" data-id="' + esc(x.it.id) + '" onclick="O.openItemEl(this)"><span class="dot red"></span><span>متابعة مستحقة: <b>' + esc(itemLabel(x.it)) + "</b> — " + esc(fmtFollow(x.at)) + "</span></div>");
+    });
+    a.stale.slice(0, 3).forEach(function (x) {
+      rows.push('<div class="ar" data-id="' + esc(x.it.id) + '" onclick="O.openItemEl(this)"><span class="dot"></span><span>من غير متابعة من <b>' + esc(shortDate(x.since)) + "</b> — " + esc(itemLabel(x.it)) + "</span></div>");
+    });
+    a.soon.slice(0, 3).forEach(function (x) {
+      rows.push('<div class="ar"><span class="dot"></span><span>إعلان بينتهي <b>' + esc(shortDate(x.at)) + "</b> — " + esc(x.p.title || "") + "</span></div>");
+    });
+    return '<div class="alerts"><div class="ah">تنبيهات (' + UI.num(a.total) + ")</div>" + rows.join("") + "</div>";
+  }
+  function alertsHost() {
+    if (isIndividual()) return "";
+    return '<div id="alertsHost">' + alertsBlock() + "</div>";
+  }
+  /* لو التطبيق مفتوح والميعاد جه، التنبيه يظهر من غير ما يقفل الصفحة */
+  setInterval(function () {
+    var h = el("alertsHost");
+    if (h && !isIndividual()) h.innerHTML = alertsBlock();
+  }, 60000);
 
   function dataHeader(title, sub, withMap) {
     var back = '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="O.back()" aria-label="رجوع">' +
@@ -4252,6 +4317,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         }).then(function (list) {
           S.props = list;
           rebuildDistricts();
+          /* عناصر بياناتي كمان — عليها بتتحسب تنبيهات المتابعة */
+          return DB.listItems(u.uid).catch(function () { return []; });
+        }).then(function (items) {
+          S.items = items || [];
           render();
         });
       }).catch(function (e) {
@@ -4277,7 +4346,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1350";
+  window.__BUILD = "20261231-1530";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
