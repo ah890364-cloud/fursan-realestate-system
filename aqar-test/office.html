@@ -1170,7 +1170,7 @@ html,body{background:var(--sbg)}
 .authwrap{background:#0A0A0B;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 16px 40px;position:relative;overflow:hidden;min-height:100vh}
 .authwmimg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(150%,820px);max-width:none;mix-blend-mode:screen;opacity:.10;z-index:-1;pointer-events:none;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,rgba(0,0,0,.55) 70%,transparent 82%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,rgba(0,0,0,.55) 70%,transparent 82%)}
 .authhead{width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center}
-.authlogo{width:120px;height:120px;margin:0 auto;padding:0;border:0;background:none;border-radius:0;display:block}
+.authlogo{width:180px;height:180px;margin:0 auto;padding:0;border:0;background:none;border-radius:0;display:block}
 .authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:none}
 .authh1{font-size:36px;line-height:1.15;font-weight:700;color:var(--sgold);text-align:center;margin:28px 0 0}
 .authsub{font-size:16px;line-height:1.7;font-weight:400;color:var(--sdim);text-align:center;margin:8px 0 0}
@@ -3268,7 +3268,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0544"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0612"); });
       });
     }
   };
@@ -3314,7 +3314,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0544";
+  window.__BUILD = "20261231-0612";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
