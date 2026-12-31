@@ -3128,7 +3128,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   /* ---------------- الباقات ---------------- */
   var PLANS = [
     { id: "small", name: "الصغيرة", price: 450, n: 3, days: 7, imgs: 5,
-      extra: ["كل إعلان ٧ أيام", "الرصيد صالح ٣ شهور", "٥ صور للإعلان", "طلبات «أنا مهتم» على لوحتك"] },
+      extra: ["كل إعلان ٧ أيام", "الرصيد صالح ٣ شهور", "٥ صور للإعلان"] },
     { id: "medium", name: "المتوسطة", price: 750, n: 6, days: 15, imgs: 10,
       extra: ["١٥ يوم لكل إعلان", "١٠ صور للإعلان", "علامة «محجوز»", "إحصائيات مشاهدات لكل إعلان"] },
     { id: "large", name: "الكبيرة", price: 1000, n: 9, days: 23, imgs: 15,
@@ -3333,7 +3333,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0700"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0704"); });
       });
     }
   };
@@ -3379,7 +3379,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0700";
+  window.__BUILD = "20261231-0704";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

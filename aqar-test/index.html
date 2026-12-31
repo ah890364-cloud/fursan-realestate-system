@@ -2657,7 +2657,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0700">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0704">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -2998,7 +2998,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   /* ---------- الباقات (نفس أسعار وباقات التطبيق) ---------- */
   var PLANS = [
     { name: "الصغيرة", price: 450, n: 3, days: 7, imgs: 5,
-      extra: ["كل إعلان ٧ أيام", "الرصيد صالح ٣ شهور", "٥ صور للإعلان", "طلبات «أنا مهتم» على لوحتك"] },
+      extra: ["كل إعلان ٧ أيام", "الرصيد صالح ٣ شهور", "٥ صور للإعلان"] },
     { name: "المتوسطة", price: 750, n: 6, days: 15, imgs: 10,
       extra: ["١٥ يوم لكل إعلان", "١٠ صور للإعلان", "علامة «محجوز»", "إحصائيات مشاهدات لكل إعلان"] },
     { name: "الكبيرة", price: 1000, n: 9, days: 23, imgs: 15,
@@ -3222,7 +3222,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0700";
+  window.__BUILD = "20261231-0704";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
