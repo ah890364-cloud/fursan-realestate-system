@@ -63,15 +63,24 @@ cd tests && npm install && npm test
    رجوع الصفحة)، وصلّح، وكرر.
 7. **الإنتاج (`farsan-aqar`)** نفس الترتيب، بس بملف/رقم أدمن الإنتاج.
 
-## App Check
+## App Check — متجهّز على مشروع التجربة، من غير Enforce
 
-**مقفول دلوقتي** (`appCheckSiteKey` فاضي، ومفيش enforcement على Firestore) — وأنا
-اتأكدت عمليًا إن أي سكربت بالمفتاح العام بينادي Firestore عادي.
+**اللي اتعمل (كله على farsan-aqar-test):**
+- تطبيق الويب «Farsan Aqar Test Web» اتسجّل في App Check بمزوّد **Fraud Defense (reCAPTCHA Enterprise)**.
+  (reCAPTCHA الكلاسيك v3 بقى deprecated ومربّع السر بتاعه مقفول في الكونسول.)
+- مفتاح reCAPTCHA Enterprise اسمه «Fursan Aqar Test Web (App Check)» اتعمل في نفس المشروع،
+  مسموح له دومين `ah890364-cloud.github.io`، والـAPI `recaptchaenterprise.googleapis.com` اتفعّل.
+  الخطة المجانية: ١٠ آلاف تقييم في الشهر.
+- الـsite key اتحط في `aqar-test/v15-appcheck-patch.diff` (٤ صفحات: SDK + المفتاح +
+  `ReCaptchaEnterpriseProvider` مع `isTokenAutoRefreshEnabled`).
+- **Enforcement مقفول** على Firestore (متأكد من الكونسول: Unenforced).
+- اتأكدت إن التوكن بيطلع فعلًا من دومين `ah890364-cloud.github.io` بالمفتاح ده
+  (`getToken` رجّع توكن ٩٦٠ حرف) — يعني التسجيل شغال، وده **قبل أي نشر**.
 
-اللي محتاجينه:
-1. موافقة إننا نفعّله (بعد التفعيل أي عميل مش بيبعت توكن بيترفض، وده بيشمل أي
-   نسخة قديمة متخزنة عند المستخدمين).
-2. مفتاح **reCAPTCHA v3** لدومين `ah890364-cloud.github.io` (من حساب Google بتاعك).
-3. نحط المفتاح في `appCheckSiteKey` في الصفحات، ننشرهم، وبعدها نفعّل
-   **Enforcement** على Firestore من الكونسول.
-4. ملاحظة: التفعيل مش بيتفرض في القواعد، هو إعداد على الـAPI نفسه.
+**اللي محتاج موافقة أحمد:**
+1. نشر باتش الـApp Check (٤ صفحات) على مشروع التجربة.
+2. بعد النشر: App Check → APIs → Cloud Firestore، ومتابعة الطلبات اللي بتوكن
+   (Verified) مقابل اللي من غير توكن، يوم أو يومين.
+3. لما يتأكد إن كل الطلبات الحقيقية داخلة بتوكن → يقرر تفعيل Enforcement.
+4. أي نسخة قديمة متخزنة عند المستخدمين (PWA) مش هتبعت توكن، فلازم تتحدّث الأول
+   (رقم `BUILD` في `sw.js`).
