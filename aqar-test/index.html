@@ -1726,10 +1726,14 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function listMarket(slug, max) {
     var q = db().collection(COL_PROPS)
       .where("status", "==", "published")
-      .where("officeStatus", "==", "active");
+      .where("officeStatus", "==", "active")
+      .where("expiresAt", ">", new Date());
     if (slug) q = q.where("officeSlug", "==", slug);
-    return q.orderBy("createdAt", "desc").limit(max || 300).get()
-      .then(function (r) { return r.docs.map(function (d) { return normalize(d.id, d.data()); }); });
+    return q.limit(max || 300).get()
+      .then(function (r) {
+        return r.docs.map(function (d) { return normalize(d.id, d.data()); })
+          .sort(function (a, b) { return (b.createdAt && b.createdAt.getTime ? b.createdAt.getTime() : 0) - (a.createdAt && a.createdAt.getTime ? a.createdAt.getTime() : 0); });
+      });
   }
 
   function getProperty(id) {
@@ -2661,7 +2665,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0835">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0840">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -3246,7 +3250,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0835";
+  window.__BUILD = "20261231-0840";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

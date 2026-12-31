@@ -1030,10 +1030,14 @@ window.APP_CONFIG = {
   function listMarket(slug, max) {
     var q = db().collection(COL_PROPS)
       .where("status", "==", "published")
-      .where("officeStatus", "==", "active");
+      .where("officeStatus", "==", "active")
+      .where("expiresAt", ">", new Date());
     if (slug) q = q.where("officeSlug", "==", slug);
-    return q.orderBy("createdAt", "desc").limit(max || 300).get()
-      .then(function (r) { return r.docs.map(function (d) { return normalize(d.id, d.data()); }); });
+    return q.limit(max || 300).get()
+      .then(function (r) {
+        return r.docs.map(function (d) { return normalize(d.id, d.data()); })
+          .sort(function (a, b) { return (b.createdAt && b.createdAt.getTime ? b.createdAt.getTime() : 0) - (a.createdAt && a.createdAt.getTime ? a.createdAt.getTime() : 0); });
+      });
   }
 
   function getProperty(id) {
@@ -2082,7 +2086,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0835";
+  window.__BUILD = "20261231-0840";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

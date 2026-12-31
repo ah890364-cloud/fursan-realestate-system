@@ -1028,10 +1028,14 @@ window.APP_CONFIG = {
   function listMarket(slug, max) {
     var q = db().collection(COL_PROPS)
       .where("status", "==", "published")
-      .where("officeStatus", "==", "active");
+      .where("officeStatus", "==", "active")
+      .where("expiresAt", ">", new Date());
     if (slug) q = q.where("officeSlug", "==", slug);
-    return q.orderBy("createdAt", "desc").limit(max || 300).get()
-      .then(function (r) { return r.docs.map(function (d) { return normalize(d.id, d.data()); }); });
+    return q.limit(max || 300).get()
+      .then(function (r) {
+        return r.docs.map(function (d) { return normalize(d.id, d.data()); })
+          .sort(function (a, b) { return (b.createdAt && b.createdAt.getTime ? b.createdAt.getTime() : 0) - (a.createdAt && a.createdAt.getTime ? a.createdAt.getTime() : 0); });
+      });
   }
 
   function getProperty(id) {
@@ -1883,7 +1887,7 @@ window.APP_CONFIG = {
     if (b) { b.textContent = msg; b.style.display = "block"; } else UI.toast(msg);
   }
   function finishSignup(p) {
-    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0835"); });
+    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0840"); });
   }
   function signupFailMsg(e) {
     if (e && e.message === "SLUG_TAKEN") return "لينك المكتب ده محجوز — جرّب اسم تاني من صفحة الحساب.";
@@ -1913,7 +1917,7 @@ window.APP_CONFIG = {
     };
     el("vlogout").onclick = function () {
       clearPending();
-      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0835"); });
+      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0840"); });
     };
     el("vresend").onclick = function () {
       AUTH.sendVerify(AUTH.current()).then(function () { UI.toast("بعتنالك لينك تاني على الإيميل"); })
@@ -1921,7 +1925,7 @@ window.APP_CONFIG = {
     };
     el("vcheck").onclick = function () {
       var u = AUTH.current();
-      if (!u) { location.replace("login.html?v=20261231-0835"); return; }
+      if (!u) { location.replace("login.html?v=20261231-0840"); return; }
       el("vcheck").disabled = true;
       u.reload().then(function () {
         if (!u.emailVerified) { el("vcheck").disabled = false; showErr2("الإيميل لسه مش مفعّل — افتح اللينك اللي بعتناه الأول."); return; }
@@ -2115,7 +2119,7 @@ window.APP_CONFIG = {
       DB.slugAvailable(slug).then(function (ok) {
         if (!ok) throw new Error("SLUG_TAKEN");
         return DB.upgradeToOffice(u.uid, { code: code, name: name, slug: slug, whatsapp: wa });
-      }).then(function () { location.replace("office.html?v=20261231-0835"); })
+      }).then(function () { location.replace("office.html?v=20261231-0840"); })
         .catch(function (e) {
           busy(false, "تحويل الحساب لمكتب");
           if (e && e.message === "SLUG_TAKEN") showErr("لينك المكتب ده محجوز — جرّب اسم تاني.");
@@ -2173,7 +2177,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0835";
+  window.__BUILD = "20261231-0840";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

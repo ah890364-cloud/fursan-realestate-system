@@ -1717,10 +1717,14 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function listMarket(slug, max) {
     var q = db().collection(COL_PROPS)
       .where("status", "==", "published")
-      .where("officeStatus", "==", "active");
+      .where("officeStatus", "==", "active")
+      .where("expiresAt", ">", new Date());
     if (slug) q = q.where("officeSlug", "==", slug);
-    return q.orderBy("createdAt", "desc").limit(max || 300).get()
-      .then(function (r) { return r.docs.map(function (d) { return normalize(d.id, d.data()); }); });
+    return q.limit(max || 300).get()
+      .then(function (r) {
+        return r.docs.map(function (d) { return normalize(d.id, d.data()); })
+          .sort(function (a, b) { return (b.createdAt && b.createdAt.getTime ? b.createdAt.getTime() : 0) - (a.createdAt && a.createdAt.getTime ? a.createdAt.getTime() : 0); });
+      });
   }
 
   function getProperty(id) {
@@ -3337,7 +3341,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0835"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0840"); });
       });
     }
   };
@@ -3383,7 +3387,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0835";
+  window.__BUILD = "20261231-0840";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
