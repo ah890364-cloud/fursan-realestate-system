@@ -1930,6 +1930,25 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       });
   }
 
+  /* مسح الإعلانات المنتهية: أي إعلان منشور عدّى تاريخه بيتحوّل «منتهي» — بلا فهرس جديد */
+  function sweepExpired(officeId) {
+    var q = officeId
+      ? db().collection(COL_PROPS).where("officeId", "==", officeId).limit(500)
+      : db().collection(COL_PROPS).limit(500);
+    return q.get().then(function (s) {
+      var now = Date.now(), refs = [];
+      s.docs.forEach(function (d) {
+        var v = d.data(), e = v.expiresAt;
+        var t = e && e.toDate ? e.toDate().getTime() : (e && e.seconds ? e.seconds * 1000 : 0);
+        if (v.status === "published" && t && t <= now) refs.push(d.ref);
+      });
+      if (!refs.length) return 0;
+      var b = db().batch();
+      refs.forEach(function (r) { b.update(r, { status: "expired", updatedAt: window.FB.ts() }); });
+      return b.commit().then(function () { return refs.length; });
+    });
+  }
+
   /* تغيير حالة المكتب أو باقته + مزامنة ظهور عقاراته */
   function adminSetOffice(officeId, patch) {
     var officeRef = db().collection(COL_OFFICES).doc(officeId);
@@ -1950,6 +1969,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     adminDeleteCode: adminDeleteCode,
     adminListOffices: adminListOffices,
     adminSetOffice: adminSetOffice,
+    sweepExpired: sweepExpired,
     makeCode: makeCode,
     claimCode: claimCode,
     getOffice: getOffice,
@@ -2488,7 +2508,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0845">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0850">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -3073,7 +3093,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0845";
+  window.__BUILD = "20261231-0850";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

@@ -1921,6 +1921,25 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       });
   }
 
+  /* مسح الإعلانات المنتهية: أي إعلان منشور عدّى تاريخه بيتحوّل «منتهي» — بلا فهرس جديد */
+  function sweepExpired(officeId) {
+    var q = officeId
+      ? db().collection(COL_PROPS).where("officeId", "==", officeId).limit(500)
+      : db().collection(COL_PROPS).limit(500);
+    return q.get().then(function (s) {
+      var now = Date.now(), refs = [];
+      s.docs.forEach(function (d) {
+        var v = d.data(), e = v.expiresAt;
+        var t = e && e.toDate ? e.toDate().getTime() : (e && e.seconds ? e.seconds * 1000 : 0);
+        if (v.status === "published" && t && t <= now) refs.push(d.ref);
+      });
+      if (!refs.length) return 0;
+      var b = db().batch();
+      refs.forEach(function (r) { b.update(r, { status: "expired", updatedAt: window.FB.ts() }); });
+      return b.commit().then(function () { return refs.length; });
+    });
+  }
+
   /* تغيير حالة المكتب أو باقته + مزامنة ظهور عقاراته */
   function adminSetOffice(officeId, patch) {
     var officeRef = db().collection(COL_OFFICES).doc(officeId);
@@ -1941,6 +1960,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     adminDeleteCode: adminDeleteCode,
     adminListOffices: adminListOffices,
     adminSetOffice: adminSetOffice,
+    sweepExpired: sweepExpired,
     makeCode: makeCode,
     claimCode: claimCode,
     getOffice: getOffice,
@@ -3164,7 +3184,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0845"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0850"); });
       });
     }
   };
@@ -3182,7 +3202,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         if (!office) { location.replace("login.html?setup=1"); return; }
         S.office = office;
         O.office = office;
-        return DB.listMine(u.uid).then(function (list) {
+        return DB.sweepExpired(u.uid).catch(function () { return 0; }).then(function () {
+          return DB.listMine(u.uid);
+        }).then(function (list) {
           S.props = list;
           rebuildDistricts();
           render();
@@ -3210,7 +3232,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0845";
+  window.__BUILD = "20261231-0850";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

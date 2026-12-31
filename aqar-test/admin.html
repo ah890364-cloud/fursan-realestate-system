@@ -1234,6 +1234,25 @@ window.APP_CONFIG = {
       });
   }
 
+  /* مسح الإعلانات المنتهية: أي إعلان منشور عدّى تاريخه بيتحوّل «منتهي» — بلا فهرس جديد */
+  function sweepExpired(officeId) {
+    var q = officeId
+      ? db().collection(COL_PROPS).where("officeId", "==", officeId).limit(500)
+      : db().collection(COL_PROPS).limit(500);
+    return q.get().then(function (s) {
+      var now = Date.now(), refs = [];
+      s.docs.forEach(function (d) {
+        var v = d.data(), e = v.expiresAt;
+        var t = e && e.toDate ? e.toDate().getTime() : (e && e.seconds ? e.seconds * 1000 : 0);
+        if (v.status === "published" && t && t <= now) refs.push(d.ref);
+      });
+      if (!refs.length) return 0;
+      var b = db().batch();
+      refs.forEach(function (r) { b.update(r, { status: "expired", updatedAt: window.FB.ts() }); });
+      return b.commit().then(function () { return refs.length; });
+    });
+  }
+
   /* تغيير حالة المكتب أو باقته + مزامنة ظهور عقاراته */
   function adminSetOffice(officeId, patch) {
     var officeRef = db().collection(COL_OFFICES).doc(officeId);
@@ -1254,6 +1273,7 @@ window.APP_CONFIG = {
     adminDeleteCode: adminDeleteCode,
     adminListOffices: adminListOffices,
     adminSetOffice: adminSetOffice,
+    sweepExpired: sweepExpired,
     makeCode: makeCode,
     claimCode: claimCode,
     getOffice: getOffice,
@@ -1780,6 +1800,8 @@ window.APP_CONFIG = {
   }
 
   function loadAll() {
+    /* مسح المنتهي على كل المكاتب أول ما اللوحة تفتح */
+    DB.sweepExpired(null).catch(function () { return 0; });
     return Promise.all([DB.adminListCodes(200), DB.adminListOffices(), DB.adminListLeads(200).catch(function () { return []; })]).then(function (r) {
       S.codes = r[0]; S.offices = r[1]; S.leads = r[2] || []; render();
       loadCredits();
@@ -1909,7 +1931,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0845";
+  window.__BUILD = "20261231-0850";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
