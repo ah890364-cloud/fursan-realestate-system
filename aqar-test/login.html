@@ -378,7 +378,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.14) brightness(1.1) contrast(1.04)}
 .authwrap{position:relative;overflow:hidden;min-height:100vh}
 .authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
-.authwm img{width:125%;max-width:none;opacity:.13;filter:blur(1.5px)}
+.authwm img{width:125%;max-width:none;opacity:.18;filter:blur(.7px)}
 .authcard{position:relative;z-index:1}
 
 /* ===== شريط فارس ===== */
@@ -1574,6 +1574,7 @@ window.APP_CONFIG = {
   function isOfficeLike(t) { return t === "office" || t === "company"; }
   function nameLabel(t) { return t === "company" ? "اسم الشركة" : "اسم المكتب"; }
   var LOGO = '<img src="assets/img/logo-blend.png" alt="الفرسان">';
+  var WM = '<div class="authwm"><img src="assets/img/logo-blend.png" alt=""></div>';
 
   /* مسارات داخلية بس: ممنوع http(s):// ولا // ولا javascript: ولا أي حاجة مش صفحة في التطبيق */
   var ALLOWED_PAGES = ["office.html", "index.html", "login.html", "admin.html"];
@@ -1664,7 +1665,7 @@ window.APP_CONFIG = {
         '<a class="waout" href="' + waLink() + '" target="_blank" rel="noopener">تواصل معنا على واتساب</a>'
       : "";
 
-    el("app").innerHTML = '<div class="authwrap"><div class="authcard">' +
+    el("app").innerHTML = '<div class="authwrap">' + WM + '<div class="authcard">' +
       '<div class="authlogo">' + LOGO + "</div>" +
       '<h1 class="authh1">الفرسان</h1>' +
       '<p class="authsub">' + esc(sub) + "</p>" +
@@ -1743,7 +1744,7 @@ window.APP_CONFIG = {
     if (b) { b.textContent = msg; b.style.display = "block"; } else UI.toast(msg);
   }
   function finishSignup(p) {
-    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0458"); });
+    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0502"); });
   }
   function signupFailMsg(e) {
     if (e && e.message === "SLUG_TAKEN") return "لينك المكتب ده محجوز — جرّب اسم تاني من صفحة الحساب.";
@@ -1752,7 +1753,7 @@ window.APP_CONFIG = {
     return AUTH.arError(e);
   }
   function verifyView(user, pending) {
-    el("app").innerHTML = '<div class="authwrap"><div class="authcard">' +
+    el("app").innerHTML = '<div class="authwrap">' + WM + '<div class="authcard">' +
       '<div class="authlogo">' + LOGO + '</div>' +
       '<h1 class="authh1">فعّل إيميلك</h1>' +
       '<p class="authsub">بعتنا لينك تفعيل على <b dir="ltr">' + esc(pending.email) + '</b><br>افتح الإيميل ودوس على اللينك، وبعدها ارجع هنا ودوس «تحققت».</p>' +
@@ -1771,7 +1772,7 @@ window.APP_CONFIG = {
     };
     el("vlogout").onclick = function () {
       clearPending();
-      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0458"); });
+      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0502"); });
     };
     el("vresend").onclick = function () {
       AUTH.sendVerify(AUTH.current()).then(function () { UI.toast("بعتنالك لينك تاني على الإيميل"); })
@@ -1779,7 +1780,7 @@ window.APP_CONFIG = {
     };
     el("vcheck").onclick = function () {
       var u = AUTH.current();
-      if (!u) { location.replace("login.html?v=20261231-0458"); return; }
+      if (!u) { location.replace("login.html?v=20261231-0502"); return; }
       el("vcheck").disabled = true;
       u.reload().then(function () {
         if (!u.emailVerified) { el("vcheck").disabled = false; showErr2("الإيميل لسه مش مفعّل — افتح اللينك اللي بعتناه الأول."); return; }
@@ -1797,7 +1798,7 @@ window.APP_CONFIG = {
     completing = true;
     mode = "reg";
     var email = (user && user.email) || "";
-    el("app").innerHTML = '<div class="authwrap"><div class="authcard">' +
+    el("app").innerHTML = '<div class="authwrap">' + WM + '<div class="authcard">' +
       '<div class="authlogo">' + LOGO + "</div>" +
       '<h1 class="authh1">كمّل تسجيلك</h1>' +
       '<p class="authsub">عقارك… أينما كان</p>' +
@@ -1971,7 +1972,7 @@ window.APP_CONFIG = {
       DB.slugAvailable(slug).then(function (ok) {
         if (!ok) throw new Error("SLUG_TAKEN");
         return DB.upgradeToOffice(u.uid, { code: code, name: name, slug: slug, whatsapp: wa });
-      }).then(function () { location.replace("office.html?v=20261231-0458"); })
+      }).then(function () { location.replace("office.html?v=20261231-0502"); })
         .catch(function (e) {
           busy(false, "تحويل الحساب لمكتب");
           if (e && e.message === "SLUG_TAKEN") showErr("لينك المكتب ده محجوز — جرّب اسم تاني.");
@@ -2029,7 +2030,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0458";
+  window.__BUILD = "20261231-0502";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

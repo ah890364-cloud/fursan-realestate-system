@@ -1042,7 +1042,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.14) brightness(1.1) contrast(1.04)}
 .authwrap{position:relative;overflow:hidden;min-height:100vh}
 .authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
-.authwm img{width:125%;max-width:none;opacity:.13;filter:blur(1.5px)}
+.authwm img{width:125%;max-width:none;opacity:.18;filter:blur(.7px)}
 .authcard{position:relative;z-index:1}
 
 /* ===== شريط فارس ===== */
@@ -3184,7 +3184,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0458"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0502"); });
       });
     }
   };
@@ -3230,7 +3230,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0458";
+  window.__BUILD = "20261231-0502";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
