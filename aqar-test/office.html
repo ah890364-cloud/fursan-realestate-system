@@ -3417,7 +3417,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     return UI.num(d.getDate()) + "/" + UI.num(d.getMonth() + 1);
   }
   function officeAlerts() {
-    var now = Date.now(), due = [], stale = [], soon = [];
+    var now = Date.now(), due = [], stale = [], soon = [], waiting = [];
     (S.items || []).forEach(function (it) {
       var f = toDate(it.followAt);
       if (f) {
@@ -3432,10 +3432,15 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       var e = toDate(p.expiresAt);
       if (e && e.getTime() > now && (e.getTime() - now) <= ALERT_SOON) soon.push({ p: p, at: e });
     });
+    (S.oleads || []).forEach(function (l) {
+      if ((l.status || "") === "تم الرد") return;
+      waiting.push(l);
+    });
     due.sort(function (a, b) { return a.at - b.at; });
     stale.sort(function (a, b) { return a.since - b.since; });
     soon.sort(function (a, b) { return a.at - b.at; });
-    return { due: due, stale: stale, soon: soon, total: due.length + stale.length + soon.length };
+    return { due: due, stale: stale, soon: soon, waiting: waiting,
+      total: due.length + stale.length + soon.length + waiting.length };
   }
   function alertsBlock() {
     var a = officeAlerts(), rows = [];
@@ -3448,6 +3453,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     });
     a.soon.slice(0, 3).forEach(function (x) {
       rows.push('<div class="ar"><span class="dot"></span><span>إعلان بينتهي <b>' + esc(shortDate(x.at)) + "</b> — " + esc(x.p.title || "") + "</span></div>");
+    });
+    a.waiting.slice(0, 3).forEach(function (l) {
+      rows.push('<div class="ar"><span class="dot red"></span><span>طلب مستني رد: <b>' + esc(l.name || "عميل") + "</b>" + (l.propTitle ? " — " + esc(l.propTitle) : "") + "</span></div>");
     });
     return '<div class="alerts"><div class="ah">تنبيهات (' + UI.num(a.total) + ")</div>" + rows.join("") + "</div>";
   }
@@ -4321,6 +4329,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           return DB.listItems(u.uid).catch(function () { return []; });
         }).then(function (items) {
           S.items = items || [];
+          /* طلبات المكتب — التنبيه بيقراها من assignedTo (قواعد v15) */
+          return DB.listOfficeLeads(u.uid).catch(function () { return []; });
+        }).then(function (leads) {
+          S.oleads = leads || [];
           render();
         });
       }).catch(function (e) {
@@ -4346,7 +4358,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1530";
+  window.__BUILD = "20261231-1540";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
