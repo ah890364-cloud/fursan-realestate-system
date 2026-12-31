@@ -2632,7 +2632,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     specs.push(["المحافظة", l.gov || "—"]);
     specs.push(["المنطقة", l.district || "—"]);
     if (l.rooms) specs.push(["الغرف", UI.num(l.rooms) + " غرف"]);
-    if (l.baths) specs.push(["الحمامات", l.baths]);
+    if (l.baths) specs.push(["الحمامات", UI.num(l.baths)]);
     specs.push(["الكود", l.ref]);
     specs.push(["المشاهدات", UI.num(l.views || 0)]);
     var shareUrl = location.origin + location.pathname.replace(/office\.html$/, "index.html") + "?p=" + l.id;
@@ -3268,7 +3268,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0622"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0638"); });
       });
     }
   };
@@ -3314,7 +3314,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0622";
+  window.__BUILD = "20261231-0638";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
