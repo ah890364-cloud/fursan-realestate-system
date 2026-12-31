@@ -1093,6 +1093,33 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
   padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-inline-start:8px}
 .planslink:active{background:#1b1710}
 
+/* ===== لوجو الهيدر أكبر ===== */
+.logo.hlogo{width:62px;height:62px;border-radius:16px;padding:2px}
+.top .topin{min-height:74px;align-items:center}
+.brand b{font-size:18px}
+
+/* ===== ذهبي معدني بلمعة خفيفة ===== */
+:root{
+  --goldgrad:linear-gradient(100deg,#a97c26 0%,#f4dda6 22%,#e6c072 42%,#b8892f 62%,#f4dda6 82%,#a97c26 100%);
+}
+.brand b,.plan .pname,.pprice,.flabel,h3.sec,.planslink{
+  background:var(--goldgrad);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  animation:goldshine 7s linear infinite;
+}
+.btn-gold,.officebadge,.badge{
+  background:var(--goldgrad);background-size:220% 100%;
+  animation:goldshine 9s linear infinite;
+}
+@keyframes goldshine{
+  0%{background-position:0% 50%}
+  100%{background-position:220% 50%}
+}
+@media (prefers-reduced-motion: reduce){
+  .brand b,.plan .pname,.pprice,.flabel,h3.sec,.planslink,.btn-gold,.officebadge,.badge{animation:none}
+}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -3147,7 +3174,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0400"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0402"); });
       });
     }
   };
@@ -3193,7 +3220,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0400";
+  window.__BUILD = "20261231-0402";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
