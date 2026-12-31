@@ -1099,7 +1099,10 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .planslink:active{background:#1b1710}
 
 /* ===== لوجو الهيدر أكبر ===== */
-.logo.hlogo{width:62px;height:62px;border-radius:16px;padding:2px}
+.logo.hlogo{width:auto;height:64px;background:none;border:0;border-radius:0;padding:0;overflow:visible;position:relative}
+.logo.hlogo img{height:64px;width:auto;object-fit:contain;filter:drop-shadow(0 0 10px rgba(240,214,154,.30)) saturate(1.12) brightness(1.04)}
+.logo.hlogo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 32%,rgba(255,244,214,.85) 50%,rgba(255,255,255,0) 68%);background-size:260% 100%;animation:goldshine 7s linear infinite;-webkit-mask-image:url(../img/logo-official.png);mask-image:url(../img/logo-official.png);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;mix-blend-mode:screen;pointer-events:none;opacity:.85}
+@media (prefers-reduced-motion: reduce){.logo.hlogo::after{animation:none;opacity:0}}
 .top .topin{min-height:74px;align-items:center}
 .brand b{font-size:18px}
 
@@ -2395,7 +2398,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     return '<div class="top"><div class="topin">' +
       (back
         ? '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="M.back()" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
-        : '<div class="logo hlogo"><img src="assets/img/logo-full.png" alt="الفرسان"></div>') +
+        : '<div class="logo hlogo"><img src="assets/img/logo-official.png" alt="الفرسان"></div>') +
       '<div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div></div></div>";
   }
   function bottomNav(active) {
@@ -2786,6 +2789,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     requestAnimationFrame(function () {
       destroyMap();
       var EAST = [30.0600, 31.4300];   /* القاهرة الجديدة / النهضة */
+      var wrap = document.querySelector(".mapwrap"), top = document.querySelector(".top");
+      if (wrap && top) wrap.style.top = top.offsetHeight + "px";
       S.map = LF.map("map", { zoomControl: false }).setView(EAST, 11);
       LF.control.zoom({ position: "topright" }).addTo(S.map);
       LF.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(S.map);
@@ -2797,6 +2802,12 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       });
       if (pts.length === 1) { S.map.setView(pts[0], 13); }
       else if (pts.length > 1) { S.map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 }); }
+      if (!pts.length && navigator.geolocation) {
+        /* الخريطة تفتح على موقع الزائر، ولو رفض الإذن تفضل على القاهرة الجديدة */
+        navigator.geolocation.getCurrentPosition(function (p) {
+          if (S.map) S.map.setView([p.coords.latitude, p.coords.longitude], 14);
+        }, function () {}, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+      }
     });
   }
   function showMapCard(l) {
@@ -2809,7 +2820,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function locateMe() {
     if (!navigator.geolocation) return UI.toast("الجهاز مش بيدعم تحديد الموقع");
     navigator.geolocation.getCurrentPosition(function (p) {
-      if (S.map) S.map.setView([p.coords.latitude, p.coords.longitude], 13);
+      if (S.map) S.map.setView([p.coords.latitude, p.coords.longitude], 15);
       UI.toast("دي منطقتك دلوقتي");
     }, function () { UI.toast("تعذر تحديد موقعك"); });
   }
@@ -2982,7 +2993,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0420";
+  window.__BUILD = "20261231-0422";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
