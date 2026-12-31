@@ -1366,6 +1366,22 @@ window.APP_CONFIG = {
       });
   }
 
+  /* عدّاد العقارات الحقيقي: من مجموعة properties نفسها، مش العدّاد المخزّن على المكتب
+     (المخزّن بيزيد مع النشر/الإنشاء وبيقل مع الحذف، ولو حصل حذف من مسار تاني بيفضل غلط). */
+  function adminPropCounts() {
+    return db().collection(COL_PROPS).limit(2000).get().then(function (q) {
+      var by = {};
+      q.forEach(function (d) {
+        var v = d.data() || {};
+        if ((v.status || "") === "deleted") return;
+        var o = v.officeId || "";
+        if (!o) return;
+        by[o] = (by[o] || 0) + 1;
+      });
+      return by;
+    });
+  }
+
   /* مزامنة كل عقارات المكتب — مش أول ٥٠٠ بس (دفعات لحد ما يخلصوا) */
   function syncAllProps(officeId, patch) {
     return db().collection(COL_PROPS).where("officeId", "==", officeId).limit(500).get()
@@ -1445,6 +1461,7 @@ window.APP_CONFIG = {
     adminRevokeCode: adminRevokeCode,
     adminDeleteCode: adminDeleteCode,
     adminListOffices: adminListOffices,
+    adminPropCounts: adminPropCounts,
     adminSetOffice: adminSetOffice,
     sweepExpired: sweepExpired,
     makeCode: makeCode,
@@ -1817,7 +1834,7 @@ window.APP_CONFIG = {
               (o.type === "company" ? '<span class="chipstatus used">شركة</span>' : "") +
               (gift ? '<span class="chipstatus ' + (expired ? "stop" : "gift") + '">' + (expired ? "منتهي" : "مجاني") + "</span>" : "") +
               '<span class="chipstatus ' + (st === "active" ? "ok" : (st === "suspended" ? "stop" : "used")) + '">' + stTxt + "</span></span></div>" +
-              '<div class="ometa">' + esc(o.slug || "") + " · " + esc(o.whatsapp || "") + " · " + (o.propCount || 0) + " عقار</div>" +
+              '<div class="ometa">' + esc(o.slug || "") + " · " + esc(o.whatsapp || "") + " · " + (S.propCounts ? (S.propCounts[o.id] || 0) : (o.propCount || 0)) + " عقار</div>" +
               '<div class="ometa">الرصيد: ' + (S.credits[o.id] === undefined ? "…" : (UI.num(S.credits[o.id]) + " إعلان")) + "</div>" +
               (gift ? '<div class="oexpiry">باقة مجانية — ' + (expired ? "انتهت في " : "تنتهي في ") + esc(UI.fmtDate(o.planExpiresAt) || "—") + "</div>" : "") +
               '<div class="orow">' +
@@ -1981,12 +1998,18 @@ window.APP_CONFIG = {
     })).then(function () { render(); });
   }
 
+  /* عدد العقارات لكل مكتب من البيانات نفسها */
+  function loadPropCounts() {
+    return DB.adminPropCounts().then(function (by) { S.propCounts = by; render(); }).catch(function () { return 0; });
+  }
+
   function loadAll() {
     /* مسح المنتهي على كل المكاتب أول ما اللوحة تفتح */
     DB.sweepExpired(null).catch(function () { return 0; });
     return Promise.all([DB.adminListCodes(200), DB.adminListOffices(), DB.adminListLeads(200).catch(function () { return []; })]).then(function (r) {
       S.codes = r[0]; S.offices = r[1]; S.leads = r[2] || []; render();
       loadCredits();
+      loadPropCounts();
     }).catch(function (e) {
       el("app").innerHTML = header("لوحة المالك", "مش مسموح") +
         '<div class="wrap"><div class="empty"><b>مش مسموح</b>' + esc(AUTH.arError(e)) + "</div></div>";
@@ -2129,7 +2152,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1610";
+  window.__BUILD = "20261231-1620";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
