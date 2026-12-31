@@ -2633,6 +2633,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     specs.push(["المنطقة", l.district || "—"]);
     if (l.rooms) specs.push(["الغرف", UI.num(l.rooms) + " غرف"]);
     if (l.baths) specs.push(["الحمامات", UI.num(l.baths)]);
+    if (l.floor) specs.push(["الدور", l.floor]);
+    if (l.finish) specs.push(["تشطيب", l.finish]);
     specs.push(["الكود", l.ref]);
     specs.push(["المشاهدات", UI.num(l.views || 0)]);
     var shareUrl = location.origin + location.pathname.replace(/office\.html$/, "index.html") + "?p=" + l.id;
@@ -2666,9 +2668,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       "</div></div>";
   }
 
+  var FLOOR_OPTS = ["أرضي", "أول", "ثاني", "ثالث", "رابع", "خامس", "سادس", "سابع", "ثامن", "تاسع", "عاشر", "أعلى من كده"];
+  var FINISH_OPTS = ["بدون تشطيب", "نصف تشطيب", "تشطيب كامل", "سوبر لوكس", "الترا سوبر لوكس"];
+
   /* ---------------- إضافة / تعديل ---------------- */
   function newDraft() {
     return { type: "", purpose: "", price: "", unit: "جنيه", area: "", rooms: "", baths: "",
+      floor: "", finish: "",
       country: "مصر", gov: "", district: "", images: [], lat: null, lng: null, title: "", desc: "" };
   }
 
@@ -2694,6 +2700,12 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<span class="flabel">عدد الغرف والحمامات</span><div class="pair">' +
       '<div class="mini"><span>غرف النوم</span><input inputmode="numeric" placeholder="0" value="' + esc(d.rooms) + '" oninput="O.draft.rooms=this.value"></div>' +
       '<div class="mini"><span>الحمامات</span><input inputmode="numeric" placeholder="0" value="' + esc(d.baths) + '" oninput="O.draft.baths=this.value"></div></div>' +
+      '<span class="flabel">الدور</span><select class="sel" onchange="O.draft.floor=this.value;O.newView()">' +
+      '<option value=""' + (d.floor ? "" : " selected") + '>اختر الدور</option>' +
+      FLOOR_OPTS.map(function (v) { return '<option value="' + esc(v) + '"' + (d.floor === v ? " selected" : "") + '>' + esc(v) + "</option>"; }).join("") + "</select>" +
+      '<span class="flabel">تشطيب</span><select class="sel" onchange="O.draft.finish=this.value;O.newView()">' +
+      '<option value=""' + (d.finish ? "" : " selected") + '>اختر التشطيب</option>' +
+      FINISH_OPTS.map(function (v) { return '<option value="' + esc(v) + '"' + (d.finish === v ? " selected" : "") + '>' + esc(v) + "</option>"; }).join("") + "</select>" +
       '<span class="flabel">الموقع</span>' +
       '<div class="pick static"><span class="k">الدولة</span><span class="v">مصر</span></div>' +
       '<button class="pick" onclick="O.openLoc(\'gov\')"><span class="k">المحافظة</span><span class="v' + (d.gov ? "" : " empty") + '">' + (d.gov ? esc(d.gov) : "اختر المحافظة") + "</span></button>" +
@@ -2764,6 +2776,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       title: (d.title && d.title.trim()) ? d.title.trim().slice(0, 160) : genTitle(),
       desc: (d.desc && d.desc.trim()) ? d.desc.trim().slice(0, 1200) : genDesc(),
       images: (d.images || []).slice(0, IMAGES.maxCount),
+      floor: d.floor || "",
+      finish: d.finish || "",
       featured: d.featured === true,
       status: (S.office && S.office.status === "active") ? "published" : "draft"
     };
@@ -2831,6 +2845,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       type: l.type || "", purpose: l.purpose || "للبيع",
       price: l.price ? String(l.price) : "", unit: "جنيه",
       area: l.area ? String(l.area) : "", rooms: l.rooms ? String(l.rooms) : "", baths: l.baths ? String(l.baths) : "",
+      floor: l.floor || "", finish: l.finish || "",
       country: l.country || "مصر", gov: gov, district: l.district || "",
       images: (l.images || []).slice(), lat: (typeof l.lat === "number" ? l.lat : null), lng: (typeof l.lng === "number" ? l.lng : null),
       title: l.title || "", desc: l.desc || ""
@@ -3268,7 +3283,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0642"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0652"); });
       });
     }
   };
@@ -3314,7 +3329,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0642";
+  window.__BUILD = "20261231-0652";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
