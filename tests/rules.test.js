@@ -280,9 +280,23 @@ test('زائر ما يسحبش قايمة اللينكات، لكن يقرا ل�
 });
 
 /* ============ ٦) الإعلان المنتهي والعناصر الخاصة ============ */
-test('إعلان منتهي المدة ما يتقراش للعامة', async () => {
+/* ملاحظة مقصودة: القاعدة مابتمنعش قراءة إعلان منتهي لسه status=published،
+   لأن أي شرط request.time في قاعدة القراءة بيكسر استعلام السوق بالكامل.
+   الانتهاء بيتنفذ بتحويل status لـexpired (سكربت/دالة مجدولة) — الاختبار ده بيثبت السلوك الحالي. */
+test('إعلان منتهي لسه published بيتقرا (الانتهاء بيتنفذ بتحويل status)', async () => {
   const db = asAnon();
-  await assertFails(getDoc(doc(db, 'properties', 'P-EXPIRED')));
+  await assertSucceeds(getDoc(doc(db, 'properties', 'P-EXPIRED')));
+});
+
+test('إعلان status=expired ما يتقراش للعامة', async () => {
+  const db = asAnon();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection('properties').doc('P-EXPIRED2').set({
+      status: 'expired', officeStatus: 'active', officeId: OFFICE_UID, title: 'منتهي', images: [],
+      expiresAt: Timestamp.fromMillis(Date.now() - 1000),
+    });
+  });
+  await assertFails(getDoc(doc(db, 'properties', 'P-EXPIRED2')));
 });
 
 test('إعلان منشور عادي يتقرا للعامة', async () => {
@@ -386,4 +400,28 @@ test('طلب على إعلان مكتب تاني مرفوض', async () => {
 test('طلب على إعلان مش موجود مرفوض', async () => {
   const db = asAnon();
   await assertFails(setDoc(doc(db, 'leads', 'L-GHOST'), lead({ propId: 'NO-SUCH-PROP', officeId: OFFICE_UID })));
+});
+
+/* ============ ١١) استعلام السوق: request.time في قاعدة القراءة بيكسر الاستعلام ============ */
+test('استعلام السوق بالفلتر اللي في الصفحة (status+officeStatus+expiresAt>now) لازم يعدي', async () => {
+  const db = asAnon();
+  const q = query(
+    collection(db, 'properties'),
+    where('status', '==', 'published'),
+    where('officeStatus', '==', 'active'),
+    where('expiresAt', '>', new Date()),
+  );
+  await assertSucceeds(getDocs(q));
+});
+
+test('استعلام السوق مع فلتر اللينك (officeSlug) لازم يعدي', async () => {
+  const db = asAnon();
+  const q = query(
+    collection(db, 'properties'),
+    where('status', '==', 'published'),
+    where('officeStatus', '==', 'active'),
+    where('expiresAt', '>', new Date()),
+    where('officeSlug', '==', 'slug-officeaaa'),
+  );
+  await assertSucceeds(getDocs(q));
 });
