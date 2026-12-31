@@ -494,6 +494,45 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .empty span{display:block;font-size:13.5px;line-height:1.7;margin-bottom:16px;color:var(--dim)}
 .empty .btn-gold{display:inline-block;text-decoration:none;padding:12px 22px;border-radius:12px;font-size:14.5px;font-weight:900;color:#1a1408}
 
+/* ================= نظام التصميم (Design System) ================= */
+:root{
+  --sbg:#0A0A0B; --scard:#141416; --sline:rgba(201,162,39,.22);
+  --sgold:#C9A227; --sgold2:#E8C766; --stext:#F5F1E8; --sdim:#9A958C;
+  --sfield:#0F0F11; --sph:#6E6A62;
+  --sp1:8px; --sp2:12px; --sp3:16px; --sp4:24px; --sp5:32px;
+}
+html,body{background:var(--sbg)}
+/* --- شاشات الدخول / التسجيل --- */
+.authwrap{background:var(--sbg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 16px 40px;position:relative;overflow:hidden;min-height:100vh}
+.authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:-1;overflow:hidden}
+.authwm img{width:135%;max-width:none;opacity:.12;filter:blur(6px)}
+.authhead{width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center}
+.authlogo{width:200px;height:200px;margin:0 auto;padding:0;border:0;background:none;border-radius:0;display:block}
+.authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:none}
+.authh1{font-size:36px;line-height:1.15;font-weight:700;color:var(--sgold);text-align:center;margin:28px 0 0}
+.authsub{font-size:16px;line-height:1.7;font-weight:400;color:var(--sdim);text-align:center;margin:8px 0 0}
+.authsub b{color:var(--stext);font-weight:700}
+.authcard{width:100%;max-width:430px;background:var(--scard);border:1px solid var(--sline);border-radius:16px;padding:16px;margin:32px 0 0;position:relative;z-index:auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp1);background:var(--sfield);border:1px solid var(--sline);border-radius:14px;padding:4px;margin:0 0 16px}
+.tabs button{height:44px;border-radius:12px;border:0;background:none;color:var(--sdim);font-family:inherit;font-size:15px;font-weight:700}
+.tabs button.on{background:rgba(201,162,39,.14);color:var(--sgold2);box-shadow:inset 0 0 0 1px rgba(201,162,39,.5);font-weight:800}
+.seg{gap:var(--sp1);margin-bottom:16px}
+.seg button{height:44px;border-radius:12px;border:1px solid var(--sline);background:var(--sfield);color:var(--sdim);font-family:inherit;font-size:15px;font-weight:700}
+.seg button.on{background:rgba(201,162,39,.14);border-color:rgba(201,162,39,.55);color:var(--sgold2);font-weight:800}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--sdim);margin-bottom:var(--sp1)}
+.field input{width:100%;height:52px;border-radius:14px;border:1px solid var(--sline);background:var(--sfield);color:var(--stext);font-family:inherit;font-size:15px;font-weight:600;padding:0 16px;outline:none}
+.field input::placeholder{color:var(--sph);font-weight:400}
+.field input:focus{border-color:rgba(201,162,39,.55);background:#121214}
+.field .hint{font-size:13px;color:var(--sph);margin-top:var(--sp1);line-height:1.6}
+.authbtn{width:100%;height:52px;border-radius:14px;border:0;background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;font-family:inherit;font-size:18px;font-weight:800;margin-top:var(--sp1)}
+.authbtn[disabled]{opacity:.6}
+.authlink{display:block;width:100%;text-align:center;margin:16px 0 0;color:var(--sdim);font-size:13px;font-weight:600;background:none;border:0;font-family:inherit}
+.err{display:none;margin-top:16px;border:1px solid rgba(201,80,80,.4);background:#1A1111;color:#F0B6B6;border-radius:14px;padding:12px;font-size:13px;font-weight:600}
+.waout{display:block;text-align:center;text-decoration:none;margin:0 0 16px;border:1px solid var(--sline);background:var(--sfield);color:var(--sgold2);border-radius:14px;height:52px;line-height:50px;font-size:15px;font-weight:700}
+.vactions{display:flex;gap:var(--sp2);justify-content:center;margin-top:var(--sp1)}
+.vactions .authlink{margin-top:0;width:auto}
+
 </style>
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
@@ -1665,11 +1704,13 @@ window.APP_CONFIG = {
         '<a class="waout" href="' + waLink() + '" target="_blank" rel="noopener">تواصل معنا على واتساب</a>'
       : "";
 
-    el("app").innerHTML = '<div class="authwrap">' + WM + '<div class="authcard">' +
+    el("app").innerHTML = '<div class="authwrap">' + WM +
+      '<div class="authhead">' +
       '<div class="authlogo">' + LOGO + "</div>" +
       '<h1 class="authh1">الفرسان</h1>' +
       '<p class="authsub">' + esc(sub) + "</p>" +
-      tabsHtml + typeSel + body +
+      "</div>" +
+      '<div class="authcard">' + tabsHtml + typeSel + body +
       (upgradeMode ? '<button class="authlink" onclick="location.href=\'office.html\'">رجوع للتطبيق</button>' : "") +
       "</div></div>";
 
@@ -1744,7 +1785,7 @@ window.APP_CONFIG = {
     if (b) { b.textContent = msg; b.style.display = "block"; } else UI.toast(msg);
   }
   function finishSignup(p) {
-    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0502"); });
+    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0510"); });
   }
   function signupFailMsg(e) {
     if (e && e.message === "SLUG_TAKEN") return "لينك المكتب ده محجوز — جرّب اسم تاني من صفحة الحساب.";
@@ -1753,10 +1794,13 @@ window.APP_CONFIG = {
     return AUTH.arError(e);
   }
   function verifyView(user, pending) {
-    el("app").innerHTML = '<div class="authwrap">' + WM + '<div class="authcard">' +
+    el("app").innerHTML = '<div class="authwrap">' + WM +
+      '<div class="authhead">' +
       '<div class="authlogo">' + LOGO + '</div>' +
       '<h1 class="authh1">فعّل إيميلك</h1>' +
       '<p class="authsub">بعتنا لينك تفعيل على <b dir="ltr">' + esc(pending.email) + '</b><br>افتح الإيميل ودوس على اللينك، وبعدها ارجع هنا ودوس «تحققت».</p>' +
+      '</div>' +
+      '<div class="authcard">' +
       '<div class="err" id="verr" style="display:none"></div>' +
       '<button class="authbtn" id="vcheck">تحققت من الإيميل</button>' +
       '<button class="authlink" id="vresend">ابعت اللينك تاني</button>' +
@@ -1772,7 +1816,7 @@ window.APP_CONFIG = {
     };
     el("vlogout").onclick = function () {
       clearPending();
-      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0502"); });
+      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0510"); });
     };
     el("vresend").onclick = function () {
       AUTH.sendVerify(AUTH.current()).then(function () { UI.toast("بعتنالك لينك تاني على الإيميل"); })
@@ -1780,7 +1824,7 @@ window.APP_CONFIG = {
     };
     el("vcheck").onclick = function () {
       var u = AUTH.current();
-      if (!u) { location.replace("login.html?v=20261231-0502"); return; }
+      if (!u) { location.replace("login.html?v=20261231-0510"); return; }
       el("vcheck").disabled = true;
       u.reload().then(function () {
         if (!u.emailVerified) { el("vcheck").disabled = false; showErr2("الإيميل لسه مش مفعّل — افتح اللينك اللي بعتناه الأول."); return; }
@@ -1798,10 +1842,13 @@ window.APP_CONFIG = {
     completing = true;
     mode = "reg";
     var email = (user && user.email) || "";
-    el("app").innerHTML = '<div class="authwrap">' + WM + '<div class="authcard">' +
+    el("app").innerHTML = '<div class="authwrap">' + WM +
+      '<div class="authhead">' +
       '<div class="authlogo">' + LOGO + "</div>" +
       '<h1 class="authh1">كمّل تسجيلك</h1>' +
       '<p class="authsub">عقارك… أينما كان</p>' +
+      "</div>" +
+      '<div class="authcard">' +
       '<div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:10px">' +
       '<button id="cIndiv">فرد</button>' +
       '<button id="cOffice">مكتب / شركة</button>' +
@@ -1972,7 +2019,7 @@ window.APP_CONFIG = {
       DB.slugAvailable(slug).then(function (ok) {
         if (!ok) throw new Error("SLUG_TAKEN");
         return DB.upgradeToOffice(u.uid, { code: code, name: name, slug: slug, whatsapp: wa });
-      }).then(function () { location.replace("office.html?v=20261231-0502"); })
+      }).then(function () { location.replace("office.html?v=20261231-0510"); })
         .catch(function (e) {
           busy(false, "تحويل الحساب لمكتب");
           if (e && e.message === "SLUG_TAKEN") showErr("لينك المكتب ده محجوز — جرّب اسم تاني.");
@@ -2030,7 +2077,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0502";
+  window.__BUILD = "20261231-0510";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
