@@ -1989,6 +1989,9 @@ window.APP_CONFIG = {
     el("cOffice").onclick = function () { regType = "office"; completing = true; view(); };
   }
 
+  /* لو الصفحة رجعت من كاش المتصفح بعد تسجيل دخول، نعيد التحميل */
+  window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
+
   function afterAuth(user) {
     /* حساب المالك مالوش مستند مكتب — بيدخل اللوحة على طول */
     var cfgUid = (window.APP_CONFIG && window.APP_CONFIG.adminUid) || "";
