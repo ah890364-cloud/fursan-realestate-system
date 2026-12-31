@@ -1084,6 +1084,15 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .vactions .authlink{margin:0;flex:1}
 .topin{padding-top:max(9px,env(safe-area-inset-top,0px))}
 
+/* بلاسهولدر الإعلان اللي من غير صورة */
+.noimg.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,#0e0e12,#15151b);color:#6b5c3d}
+.noimg.ph span{font-size:12px;letter-spacing:.4px;color:#7a6a46}
+/* لينك الباقات في السوق */
+.planslink{background:transparent;border:1px solid var(--line2);color:#e8c25a;border-radius:10px;
+  padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-inline-start:8px}
+.planslink:active{background:#1b1710}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -2641,6 +2650,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   function publish() {
     if (!S.draft) return;
+    var wantPublish = (S.office && S.office.status === "active");
+    if (wantPublish && (!S.draft.images || !S.draft.images.length)) {
+      UI.toast("ضيف صورة واحدة على الأقل قبل النشر");
+      return;
+    }
     var btn = el("pubbtn");
     if (btn) { btn.disabled = true; btn.textContent = "بيحفظ…"; }
     var data = payloadFromDraft();
@@ -2903,6 +2917,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<div class="metarow"><span>نوع الحساب</span><b>فرد — عقار واحد</b></div></div>' +
         '<div class="upsell"><b>عندك كود تفعيل؟</b><span>حوّل حسابك لمكتب: لينك خاص، عقارات أكتر، إحصائيات، وباقات.</span>' +
         '<button class="btn-gold" onclick="location.href=\'login.html?upgrade=1\'">تحويل لمكتب</button></div>' +
+        '<div class="actions" style="grid-template-columns:1fr"><button class="btn-gold" onclick="O.go(\'#/plans\')">الباقات والرصيد</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/hidden\')">العقارات المخفية</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-del" onclick="O.logout()">تسجيل الخروج</button></div>' +
         "</div>" + bottomNav("account");
@@ -3132,7 +3147,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0305"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0400"); });
       });
     }
   };
@@ -3178,7 +3193,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0305";
+  window.__BUILD = "20261231-0400";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
