@@ -2478,7 +2478,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function listView() {
     var rows = filtered(), af = activeFilters();
     var title = S.office ? S.office.name : "سوق الفرسان";
-    var sub = S.office ? "عقارات المكتب" : "عقارات المكاتب — كل حاجة في مكان";
+    var sub = S.office ? "عقارات المكتب" : "";
     var chips = typesPresent();
     el("app").innerHTML = header(title, sub) +
       '<div class="wrap">' +
@@ -2972,7 +2972,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0413";
+  window.__BUILD = "20261231-0415";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
