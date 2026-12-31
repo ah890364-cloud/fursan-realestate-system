@@ -1278,50 +1278,6 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 <meta property="og:title" content="سوق الفرسان — عقارات المكاتب" />
 <meta property="og:description" content="عقارات المكاتب في مكان واحد على الخريطة." />
 <meta property="og:type" content="website" />
-<style>
-/* ===== البحث بالدرجات على الخريطة + كارت المشاركة ===== */
-.mapsearch{position:absolute;inset-inline:10px;top:10px;z-index:950;display:flex;gap:8px;align-items:center}
-.mapsearch .msopen{flex:1;height:46px;border-radius:14px;border:1px solid #5a4a2a;background:rgba(10,10,15,.96);color:#c9c2b4;font-family:inherit;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 8px 22px rgba(0,0,0,.55)}
-.mapsearch .msopen svg{color:#e2bd75;flex:0 0 auto}
-.mapsearch .msclear{height:46px;width:46px;border-radius:14px;border:1px solid #5a4a2a;background:rgba(10,10,15,.96);color:#e2bd75;font-size:18px;line-height:1}
-.pchip{position:absolute;inset-inline:10px;top:64px;z-index:940;display:none;align-items:center;gap:8px;background:rgba(16,14,10,.97);border:1px solid #5a4a2a;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:800;color:#e8cf95}
-.pchip.show{display:flex}
-.pchip span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pchip button{background:none;border:0;color:#e2bd75;font-family:inherit;font-size:12.5px;font-weight:900}
-.psheet{position:fixed;inset:0;z-index:1200;background:rgba(4,4,7,.72);display:flex;align-items:flex-end}
-.psheet .pbox{width:100%;max-width:520px;margin:0 auto;background:#0c0c12;border:1px solid #3f3520;border-radius:18px 18px 0 0;max-height:88vh;display:flex;flex-direction:column}
-.psheet .phead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #241f16}
-.psheet .phead b{font-size:16px;color:#e9c987}
-.psheet .phead button{margin-inline-start:auto;background:none;border:0;color:#9d968a;font-family:inherit;font-size:14px;font-weight:800}
-.psheet .psteps{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
-.psheet .pstep{font-size:11.5px;font-weight:800;color:#e8cf95;background:#1a1610;border:1px solid #4a3f28;border-radius:20px;padding:4px 10px}
-.psheet .pinp{padding:10px 16px}
-.psheet .pinp input{width:100%;height:46px;border-radius:12px;border:1px solid #3a3226;background:#121218;color:#f0e9db;font-family:inherit;font-size:14px;padding:0 14px}
-.psheet .plist{flex:1;overflow:auto;padding:0 16px 8px}
-.psheet .popt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:#111118;border:1px solid #2a2419;border-radius:12px;padding:12px 14px;margin-bottom:8px;color:#e8e2d6;font-family:inherit;font-size:14px;font-weight:700}
-.psheet .popt small{color:#8d8679;font-size:11.5px;font-weight:700}
-.psheet .popt .pk{margin-inline-start:auto;font-size:11px;font-weight:900;color:#c9a35c;background:#1d1810;border:1px solid #463a22;border-radius:20px;padding:2px 8px}
-.psheet .pfoot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #241f16;display:flex;gap:10px}
-.psheet .pfoot .btn-gold{flex:1}
-.psheet .pfoot .btn-ghost{height:52px;padding:0 16px;border-radius:14px;border:1px solid #3f3520;background:#121218;color:#c9c2b4;font-family:inherit;font-size:14px;font-weight:800}
-.psheet .pempty{padding:22px 4px;text-align:center;color:#8d8679;font-size:13px;font-weight:700}
-.mapcard.full{display:none;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
-.mapcard.full.show{display:flex}
-.mapcard.full .fimg{position:relative;height:132px;background:#14141c}
-.mapcard.full .fimg img{width:100%;height:132px;object-fit:cover;border:0;border-radius:0}
-.mapcard.full .fbody{padding:11px 13px 13px}
-.mapcard.full .fprice{color:#eccd8b;font-weight:900;font-size:19px}
-.mapcard.full .ftitle{font-size:14px;font-weight:800;color:#f1ebdf;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mapcard.full .fmeta{font-size:12px;color:#9d968a;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
-.mapcard.full .fmeta i{font-style:normal;color:#6f6a60}
-.mapcard.full .fbtns{display:flex;gap:8px;margin-top:10px}
-.mapcard.full .fbtns button{flex:1;height:44px;border-radius:12px;border:0;font-family:inherit;font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px}
-.mapcard.full .fgo{background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207}
-.mapcard.full .fwa{background:#128c4a;color:#fff}
-.mapcard.full .fsh{background:#1b1b24;color:#e8cf95;border:1px solid #3f3520!important;flex:0 0 46px!important}
-.mapcard.full .fx{position:absolute;top:8px;inset-inline-start:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(6,6,10,.78);color:#e8cf95;font-size:16px;line-height:1}
-
-</style>
 </head>
 <body class="hasnav">
 <div id="splash" aria-hidden="true">
@@ -1631,11 +1587,18 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       return s.exists ? Object.assign({ id: s.id }, s.data()) : null;
     });
   }
+  /* v15: قراءة المكاتب بقت get لحساب مفعّل بس (مفيش استعلام قايمة) — بنجيب المكتب عن طريق اللينك */
   function getOfficeBySlug(slug) {
-    return db().collection(COL_OFFICES).where("slug", "==", slug).limit(1).get().then(function (q) {
-      if (q.empty) return null;
-      var d = q.docs[0];
-      return Object.assign({ id: d.id }, d.data());
+    return db().collection(COL_SLUGS).doc(slug).get().then(function (s) {
+      if (!s.exists) return null;
+      var uid = (s.data() || {}).uid;
+      if (!uid) return null;
+      return db().collection(COL_OFFICES).doc(uid).get().then(function (o) {
+        if (!o.exists) return null;
+        var data = o.data() || {};
+        if (data.status !== "active") return null;
+        return Object.assign({ id: o.id }, data);
+      });
     });
   }
   function slugAvailable(slug) {
@@ -2990,8 +2953,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="addr">' + esc(l.district || "") + " — " + esc(l.type) + (l.purpose ? " " + esc(UI.purpose(l.purpose)) : "") + " · كود " + esc(l.ref) + "</div>" +
       '<div class="actions" style="grid-template-columns:1fr 1fr">' +
       '<button class="btn-edit" data-id="' + esc(l.id) + '" onclick="M.toggleFavEl(this)">' + (isFav(l.id) ? "♥ في المفضلة" : "♡ مفضلة") + "</button>" +
-      '<button class="btn-edit" data-url="' + esc(pageUrl) + '" data-title="' + esc(l.title) + '" onclick="M.shareEl(this)">مشاركة</button>' +
-      '<button class="btn-edit" data-id="' + esc(l.id) + '" onclick="M.shareCardEl(this)">مشاركة كصورة</button></div>' +
+      '<button class="btn-edit" data-url="' + esc(pageUrl) + '" data-title="' + esc(l.title) + '" onclick="M.shareEl(this)">مشاركة</button></div>' +
       '<div class="specs">' + specs.map(function (s) { return '<div class="spec"><span>' + s[0] + "</span><b>" + esc(s[1]) + "</b></div>"; }).join("") + "</div>" +
       '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc || "—") + "</p>" +
       (typeof l.lat === "number" ? '<h3 class="sec">الموقع</h3><div id="dmap" style="height:220px;border-radius:16px;overflow:hidden;border:1px solid var(--line)"></div>' : "") +
@@ -3038,14 +3000,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function mapView() {
     var rows = filtered().filter(function (l) { return typeof l.lat === "number" && typeof l.lng === "number"; });
     el("app").innerHTML = header(S.office ? S.office.name : "خريطة السوق", UI.num(rows.length) + " عقار على الخريطة") +
-      '<div class="mapwrap"><div id="map"></div>' + PS.bar() +
+      '<div class="mapwrap"><div id="map"></div>' +
       '<div class="locnote" id="locnote">بنطلب موقعك عشان نعرضلك العقارات القريبة منك</div>' +
       '<button class="locatebtn" onclick="M.locateMe()" aria-label="حدد موقعي">' +
       '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>حدد موقعي</span></button>' +
       '<div class="mapcard" id="mapcard"></div></div>' +
       '<div class="mapnote">دوس على أي دبوس تشوف العقار</div>' + bottomNav("map");
     requestAnimationFrame(function () {
-      window.__pins = [];
       destroyMap();
       var EAST = [30.0600, 31.4300];   /* القاهرة الجديدة / النهضة */
       var wrap = document.querySelector(".mapwrap"), top = document.querySelector(".top");
@@ -3058,11 +3019,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         var m = LF.marker([l.lat, l.lng], { icon: pinIcon() }).addTo(S.map);
         pts.push([l.lat, l.lng]);
         m.on("click", function () { showMapCard(l); });
-        window.__pins.push({ it: l, m: m });
       });
       if (pts.length === 1) { S.map.setView(pts[0], 13); }
       else if (pts.length > 1) { S.map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 }); }
-      PS.bind(S.map, window.__pins, function (b, lb) { PS.applyFilter(b, lb); });
       var note = document.getElementById("locnote");
       function hideNote() { if (note) note.className = "locnote hide"; }
       if (navigator.geolocation) {
@@ -3076,7 +3035,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       } else { hideNote(); }
     });
   }
-  function showMapCard(l) { window.MAPCARD.show(l); }
+  function showMapCard(l) {
+    var box = el("mapcard");
+    box.innerHTML = '<div class="mcimg">' + (l.images && l.images.length ? '<img src="' + esc(IMAGES.src(l.images[0], 300)) + '" alt="">' : "") + "</div>" +
+      '<div class="mcbody"><b>' + esc(l.title) + "</b><span>" + money(l.price) + " جنيه · " + esc(l.district) + "</span></div>" +
+      '<button class="mcgo" data-id="' + esc(l.id) + '" onclick="M.openProp(this)">تفاصيل</button>';
+    box.className = "mapcard show";
+  }
   function locateMe() {
     if (!navigator.geolocation) return UI.toast("الجهاز مش بيدعم تحديد الموقع");
     navigator.geolocation.getCurrentPosition(function (p) {
@@ -3202,7 +3167,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       officeId: l.officeId || "", officeName: l.officeName || ""
     }).then(function () {
       M.closeLead();
-      UI.toast("تم إرسال طلبك — المكتب هيتواصل معاك في أقرب وقت", 4200);
+      UI.toast("تم إرسال طلبك");
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = "ابعت الطلب";
       box.textContent = AUTH.arError(e); box.className = "err show";
@@ -3257,15 +3222,6 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     toggleFavEl: function (btn) { toggleFav(btn.getAttribute("data-id") || ""); },
     openProp: function (btn) { location.hash = "#/aqar/" + (btn.getAttribute("data-id") || ""); },
     shareEl: function (btn) { UI.shareLink(btn.getAttribute("data-url") || location.href, btn.getAttribute("data-title") || ""); },
-    shareCardEl: function (btn) {
-      var id = btn.getAttribute("data-id") || "";
-      var l = null;
-      (S.props || []).forEach(function (x) { if (x.id === id) l = x; });
-      if (!l) return;
-      window.SC.share(l, { officeName: l.officeName || (S.office && S.office.name) || "", officePhone: l.officePhone || l.officeWhatsapp || "" })
-        .then(function (r) { if (r === "downloaded") UI.toast("اتنزلت الصورة — ابعتها زي ما تحب"); })
-        .catch(function () { UI.toast("تعذر عمل صورة المشاركة"); });
-    },
     locateMe: locateMe,
     fursanSend: function () {
       var inp = el("fq");
@@ -3345,7 +3301,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1335";
+  window.__BUILD = "20261231-1130";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
@@ -3372,400 +3328,6 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     }).catch(function () {});
   });
 })();
-</script>
-<script>
-/* ================= البحث بالدرجات على الخريطة + كارت الدبوس الكامل + كارت المشاركة ================= */
-(function () {
-  "use strict";
-  var EG_BBOX = "24.6,22.0,36.9,31.7";           /* مصر بس */
-  var KIND = { state: "محافظة", county: "مركز", city: "مدينة", district: "حي", locality: "منطقة", street: "شارع", house: "عنوان", other: "مكان", region: "منطقة" };
-  var P = { map: null, pins: [], bbox: null, label: "", path: [], level: 0, ctx: {}, res: [], onApply: null };
-
-  function E(id) { return document.getElementById(id); }
-  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); }); }
-  function esc2(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-
-  /* ---------- بحث الأماكن (Nominatim بالعربي، وPhoton احتياطي — مصر بس) ---------- */
-  var KINDN = { state: "محافظة", city: "مدينة", town: "مدينة", village: "قرية", suburb: "حي", neighbourhood: "حي",
-    city_district: "منطقة", county: "مركز", road: "شارع", residential: "منطقة", quarter: "حي",
-    administrative: "منطقة", house_number: "عنوان", hamlet: "قرية", municipality: "مدينة" };
-  function places(q, cb) {
-    if (!q || !q.trim()) return cb([]);
-    var nom = "https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar&countrycodes=eg&limit=8&addressdetails=1&q=" + encodeURIComponent(q.trim());
-    fetch(nom, { headers: { "Accept": "application/json" } })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (!j || !j.length) return photon(q, cb);
-        cb(j.map(function (f) {
-          var a = f.address || {};
-          var name = (f.name || String(f.display_name || "").split(",")[0] || "").trim();
-          var bits = [name, a.city || a.town || a.village || a.county, a.state].filter(Boolean)
-            .filter(function (v, i, arr) { return arr.indexOf(v) === i; });
-          var bb = f.boundingbox;                 /* [south, north, west, east] */
-          var extent = bb ? [+bb[2], +bb[0], +bb[3], +bb[1]] : null;
-          return { name: name, label: bits.join(" — "), kind: KINDN[f.addresstype || f.type] || "مكان",
-            lat: +f.lat, lng: +f.lon, extent: extent };
-        }));
-      })
-      .catch(function () { photon(q, cb); });
-  }
-  function photon(q, cb) {
-    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q.trim()) + "&limit=8&bbox=" + EG_BBOX;
-    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-      var out = [];
-      ((j && j.features) || []).forEach(function (f) {
-        var p = f.properties || {};
-        if ((p.countrycode || "EG") !== "EG") return;
-        var name = p.name || p.street || p.city || p.district || "";
-        if (!name) return;
-        var bits = [name, p.city, p.district, p.state].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; });
-        out.push({ name: name, kind: KIND[p.type] || "مكان", label: bits.join(" — "),
-          lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], extent: p.extent || null });
-      });
-      cb(out);
-    }).catch(function () { cb([]); });
-  }
-
-  /* ---------- الشيت ---------- */
-  function open(onApply) {
-    P.onApply = onApply || P.onApply;
-    P.path = []; P.level = 0; P.ctx = {}; P.res = [];
-    var box = document.createElement("div");
-    box.className = "psheet"; box.id = "psheet";
-    box.innerHTML =
-      '<div class="pbox">' +
-      '<div class="phead"><b>ابحث على الخريطة</b><button onclick="PS.close()">إلغاء</button></div>' +
-      '<div class="psteps" id="psteps"></div>' +
-      '<div class="pinp"><input id="pq" placeholder="اكتب محافظة / منطقة / حي / شارع…" oninput="PS.search(this.value)"></div>' +
-      '<div class="plist" id="plist"></div>' +
-      '<div class="pfoot"><button class="btn-ghost" onclick="PS.reset()">مسح</button>' +
-      '<button class="btn-gold" id="pok" onclick="PS.applyPick()">اعرض على الخريطة</button></div>' +
-      '</div>';
-    document.body.appendChild(box);
-    renderSteps(); renderList();
-  }
-  function close() { var b = E("psheet"); if (b) b.remove(); }
-
-  function renderSteps() {
-    var b = E("psteps"); if (!b) return;
-    b.innerHTML = P.path.length
-      ? P.path.map(function (s) { return '<span class="pstep">' + esc2(s) + "</span>"; }).join("")
-      : '<span class="pstep">مصر</span>';
-    var ok = E("pok");
-    if (ok) ok.textContent = P.path.length ? "اعرض على الخريطة" : "اختر مكان";
-  }
-
-  function renderList() {
-    var box = E("plist"); if (!box) return;
-    var q = (E("pq") && E("pq").value || "").trim();
-    var quick = [];
-    if (!q) {
-      if (P.level === 0) quick = (window.EG_GOVS || []).slice(0, 30);
-      else if (P.level === 1 && P.ctx.gov) quick = (window.EG && window.EG[P.ctx.gov] || []).slice(0, 40);
-    }
-    var rows = P.res.map(function (r) {
-      return '<button class="popt" onclick="PS.pick(' + JSON.stringify(r).replace(/"/g, "&quot;") + ')">' +
-        esc2(r.label) + '<span class="pk">' + esc2(r.kind) + "</span></button>";
-    }).join("");
-    var quickRows = quick.map(function (t) {
-      return '<button class="popt" onclick="PS.pickText(\'' + esc2(t).replace(/'/g, "\\'") + '\')">' + esc2(t) + '<span class="pk">' + (P.level === 0 ? "محافظة" : "منطقة") + "</span></button>";
-    }).join("");
-    box.innerHTML = rows + quickRows +
-      (P.level >= 1 ? '<button class="popt" onclick="PS.custom()">تاني — اكتبه بنفسك<span class="pk">تاني</span></button>' : "") +
-      ((!rows && !quickRows) ? '<div class="pempty">' + (q ? "مفيش نتايج — جرّب كلمة تانية" : "اكتب اسم المكان فوق") + "</div>" : "");
-  }
-
-  var timer = null;
-  function search(q) {
-    P.q = q;
-    if (!q || !q.trim()) { P.res = []; renderList(); return; }
-    var ctx = [P.ctx.gov, P.ctx.area, P.ctx.neigh].filter(Boolean).join(" ");
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(function () {
-      places(ctx ? q + " " + ctx : q, function (list) {
-        if (P.q !== q) return;
-        P.res = list.slice(0, 8); renderList();
-      });
-    }, 450);
-  }
-
-  function pushPath(name, key) {
-    P.path.push(name);
-    if (key) P.ctx[key] = name;
-    P.level = P.path.length;
-    P.res = []; P.q = "";
-    var inp = E("pq"); if (inp) { inp.value = ""; inp.placeholder = P.level === 1 ? "اكتب اسم المنطقة أو الحي…" : (P.level === 2 ? "اكتب اسم الحي…" : "اكتب اسم الشارع…"); }
-    renderSteps(); renderList();
-  }
-  function pick(r) {
-    P.last = r;
-    pushPath(r.name, ["gov", "area", "neigh", "street"][P.level] || "street");
-  }
-  function pickText(t) { P.last = { name: t, lat: null, lng: null, extent: null }; pick({ name: t, extent: null }); }
-  function custom() {
-    var inp = E("pq");
-    var v = (inp && inp.value || "").trim();
-    if (!v) { if (inp) inp.focus(); return; }
-    pickText(v);
-  }
-  function reset() {
-    P.path = []; P.level = 0; P.ctx = {}; P.res = []; P.bbox = null; P.label = "";
-    var inp = E("pq"); if (inp) inp.value = "";
-    renderSteps(); renderList();
-    if (P.onApply) P.onApply(null, "");
-  }
-
-  function applyPick() {
-    if (!P.path.length) { close(); return; }
-    var query = P.path.join(" ");
-    var btn = E("pok"); if (btn) { btn.disabled = true; btn.textContent = "بيدوّر…"; }
-    var done = function (r) {
-      var bbox = null, label = P.path.join(" › ");
-      if (r && r.extent && r.extent.length === 4) {
-        bbox = [r.extent[1], r.extent[0], r.extent[3], r.extent[2]]; /* [minLat,minLng,maxLat,maxLng] */
-      } else if (r && typeof r.lat === "number") {
-        bbox = [r.lat - 0.045, r.lng - 0.045, r.lat + 0.045, r.lng + 0.045];
-      }
-      if (!bbox) {
-        var lat = P.last && P.last.lat, lng = P.last && P.last.lng;
-        if (typeof lat === "number") bbox = [lat - 0.045, lng - 0.045, lat + 0.045, lng + 0.045];
-      }
-      if (btn) { btn.disabled = false; btn.textContent = "اعرض على الخريطة"; }
-      close();
-      P.bbox = bbox; P.label = label;
-      if (P.onApply) P.onApply(bbox, label);
-    };
-    if (P.last && P.last.extent) return done(P.last);
-    places(query, function (list) { done(list && list[0] ? list[0] : (P.last || null)); });
-  }
-
-  /* ---------- ربط الخريطة ---------- */
-  function bind(map, pins, onApply) {
-    P.map = map; P.pins = pins || []; P.onApply = onApply || P.onApply;
-  }
-  function applyFilter(bbox, label) {
-    P.bbox = bbox; P.label = label || "";
-    var shown = 0;
-    (P.pins || []).forEach(function (p) {
-      var it = p.it || {}, m = p.m;
-      if (!m) return;
-      var inside = true;
-      if (bbox && typeof it.lat === "number" && typeof it.lng === "number") {
-        inside = it.lat >= bbox[0] && it.lat <= bbox[2] && it.lng >= bbox[1] && it.lng <= bbox[3];
-      }
-      if (inside) { shown++; if (!P.map.hasLayer(m)) m.addTo(P.map); }
-      else if (P.map.hasLayer(m)) P.map.removeLayer(m);
-    });
-    if (bbox && P.map) { try { P.map.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], { padding: [30, 30], maxZoom: 15 }); } catch (e) {} }
-    var chip = E("pchip");
-    if (chip) {
-      if (bbox && label) {
-        chip.className = "pchip show";
-        chip.innerHTML = "<span>" + esc2(label) + " — " + arNum(shown) + " عقار</span>" +
-          '<button onclick="PS.clearFilter()">مسح</button>';
-      } else { chip.className = "pchip"; chip.innerHTML = ""; }
-    }
-  }
-  function clearFilter() { P.bbox = null; P.label = ""; applyFilter(null, ""); }
-
-  window.PS = {
-    open: open, close: close, search: search, pick: pick, pickText: pickText, custom: custom,
-    reset: reset, applyPick: applyPick, bind: bind, applyFilter: applyFilter, clearFilter: clearFilter,
-    bar: function () {
-      return '<div class="mapsearch"><button class="msopen" onclick="PS.open()">' +
-        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
-        'ابحث بالدرجات: محافظة › منطقة › حي › شارع</button></div>' +
-        '<div class="pchip" id="pchip"></div>';
-    }
-  };
-
-  /* ================= كارت المشاركة كصورة ================= */
-  var W = 1080, H = 1350;
-  function loadImg(src) {
-    return new Promise(function (res) {
-      if (!src) return res(null);
-      var im = new Image();
-      im.crossOrigin = "anonymous";
-      im.onload = function () { res(im); };
-      im.onerror = function () { res(null); };
-      im.src = src;
-    });
-  }
-  function roundRect(c, x, y, w, h, r) {
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.arcTo(x + w, y, x + w, y + h, r);
-    c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r);
-    c.arcTo(x, y, x + w, y, r);
-    c.closePath();
-  }
-  function wrapText(c, text, x, y, maxW, lh) {
-    var words = String(text || "").split(" "), line = "", lines = [];
-    words.forEach(function (w) {
-      var t = line ? line + " " + w : w;
-      if (c.measureText(t).width > maxW && line) { lines.push(line); line = w; }
-      else line = t;
-    });
-    if (line) lines.push(line);
-    lines.slice(0, 3).forEach(function (l, i) { c.fillText(l, x, y + i * lh); });
-    return Math.min(lines.length, 3);
-  }
-  function money2(n) {
-    var v = Math.round(Number(n) || 0);
-    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
-  }
-
-  function make(it, opts) {
-    opts = opts || {};
-    var logo = opts.logo || "assets/img/logo-clear.png";
-    var pic = (it.images && it.images.length) ? (window.IMAGES ? IMAGES.src(it.images[0], 1000) : it.images[0]) : null;
-    return Promise.all([loadImg(logo), loadImg(pic)]).then(function (a) {
-      var logoIm = a[0], picIm = a[1];
-      var c = document.createElement("canvas");
-      c.width = W; c.height = H;
-      var x = c.getContext("2d");
-      x.direction = "rtl";
-      /* خلفية */
-      var g = x.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#0b0b10"); g.addColorStop(1, "#14110a");
-      x.fillStyle = g; x.fillRect(0, 0, W, H);
-      /* إطار ذهبي */
-      x.strokeStyle = "#6b5527"; x.lineWidth = 6;
-      roundRect(x, 22, 22, W - 44, H - 44, 34); x.stroke();
-      /* الهيدر */
-      x.textAlign = "center"; x.fillStyle = "#e9c987";
-      x.font = "900 62px system-ui, 'Segoe UI', Tahoma, sans-serif";
-      x.fillText("سوق الفرسان", W / 2, 128);
-      x.fillStyle = "#9d968a"; x.font = "700 30px system-ui, Tahoma, sans-serif";
-      x.fillText(opts.officeName || "عقارات", W / 2, 176);
-      if (logoIm) {
-        var lw = 150, lh = logoIm.height * (lw / logoIm.width);
-        try { x.drawImage(logoIm, W / 2 - lw / 2, 24, lw, Math.min(lh, 76)); } catch (e) {}
-      }
-      /* الصورة */
-      var top = 210, imgH = 640;
-      x.fillStyle = "#191922"; roundRect(x, 60, top, W - 120, imgH, 26); x.fill();
-      if (picIm) {
-        x.save(); roundRect(x, 60, top, W - 120, imgH, 26); x.clip();
-        var s = Math.max((W - 120) / picIm.width, imgH / picIm.height);
-        var dw = picIm.width * s, dh = picIm.height * s;
-        x.drawImage(picIm, 60 + ((W - 120) - dw) / 2, top + (imgH - dh) / 2, dw, dh);
-        x.restore();
-      } else {
-        x.fillStyle = "#2a2418"; x.font = "800 40px system-ui, Tahoma, sans-serif";
-        x.fillText("عقار للبيع", W / 2, top + imgH / 2);
-      }
-      /* السعر */
-      x.textAlign = "center";
-      x.fillStyle = "#f3d79a"; x.font = "900 92px system-ui, 'Segoe UI', Tahoma, sans-serif";
-      x.fillText(money2(it.price) + " جنيه", W / 2, top + imgH + 118);
-      /* العنوان */
-      x.fillStyle = "#efe9dc"; x.font = "800 44px system-ui, Tahoma, sans-serif";
-      var title = it.title || ((it.type || "عقار") + " — " + (it.district || ""));
-      var n = wrapText(x, title, W / 2, top + imgH + 186, W - 160, 54);
-      /* المواصفات */
-      var y = top + imgH + 186 + n * 54 + 26;
-      var specs = [];
-      if (it.area) specs.push(money2(it.area) + " م²");
-      if (it.rooms) specs.push(money2(it.rooms) + " غرف");
-      if (it.baths) specs.push(money2(it.baths) + " حمام");
-      if (it.district) specs.push(it.district);
-      if (it.gov) specs.push(it.gov);
-      x.fillStyle = "#cfc7b6"; x.font = "700 36px system-ui, Tahoma, sans-serif";
-      x.fillText(specs.slice(0, 3).join("  ·  "), W / 2, y);
-      if (specs.length > 3) { x.fillStyle = "#9d968a"; x.font = "700 32px system-ui, Tahoma, sans-serif"; x.fillText(specs.slice(3).join("  ·  "), W / 2, y + 48); }
-      /* الفوتر */
-      x.strokeStyle = "#3f3520"; x.lineWidth = 2;
-      x.beginPath(); x.moveTo(90, H - 210); x.lineTo(W - 90, H - 210); x.stroke();
-      x.fillStyle = "#e9c987"; x.font = "900 42px system-ui, Tahoma, sans-serif";
-      x.fillText(opts.officeName || "", W / 2, H - 148);
-      x.fillStyle = "#cfc7b6"; x.font = "800 38px system-ui, Tahoma, sans-serif";
-      x.fillText((opts.officePhone || "") + (it.ref ? "  ·  " + it.ref : ""), W / 2, H - 92);
-      x.fillStyle = "#8d8679"; x.font = "700 28px system-ui, Tahoma, sans-serif";
-      x.fillText("سوق الفرسان — عقارك… أينما كان", W / 2, H - 44);
-      return new Promise(function (res) {
-        c.toBlob(function (b) { res({ blob: b, canvas: c }); }, "image/png", 0.95);
-      });
-    });
-  }
-
-  function share(it, opts) {
-    opts = opts || {};
-    return make(it, opts).then(function (r) {
-      if (!r.blob) throw new Error("NO_BLOB");
-      var name = "aqar-" + (it.ref || it.id || "card") + ".png";
-      var file = null;
-      try { file = new File([r.blob], name, { type: "image/png" }); } catch (e) {}
-      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-        return navigator.share({ files: [file], title: it.title || "عقار", text: (opts.officeName || "") }).then(function () { return "shared"; });
-      }
-      var url = URL.createObjectURL(r.blob);
-      var a = document.createElement("a");
-      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      return "downloaded";
-    });
-  }
-
-  window.SC = { make: make, share: share };
-})();
-
-/* ================= كارت الدبوس الكامل ================= */
-(function () {
-  function E(id) { return document.getElementById(id); }
-  function esc2(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function num(n) { var v = Math.round(Number(n) || 0); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "٬").replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); }); }
-  function waOpen(phone, txt) {
-    var d = String(phone || "").replace(/\D/g, "");
-    if (d.indexOf("00") === 0) d = d.slice(2);
-    if (d.indexOf("20") === 0) { /* ok */ } else if (d.charAt(0) === "0") d = "20" + d.slice(1);
-    if (!d) return;
-    window.open("https://wa.me/" + d + "?text=" + encodeURIComponent(txt || ""), "_blank");
-  }
-  var MC = {
-    show: function (l) {
-      window.__pinRow = l;
-      var box = E("mapcard");
-      if (!box || !l) return;
-      var img = (l.images && l.images.length && window.IMAGES) ? '<img src="' + esc2(IMAGES.src(l.images[0], 800)) + '" alt="">' : "";
-      var specs = [];
-      if (l.area) specs.push(num(l.area) + " م²");
-      if (l.rooms) specs.push(num(l.rooms) + " غرف");
-      if (l.baths) specs.push(num(l.baths) + " حمام");
-      if (l.district) specs.push(l.district);
-      if (l.gov) specs.push(l.gov);
-      box.className = "mapcard full show";
-      box.innerHTML =
-        '<div class="fimg">' + img + '<button class="fx" onclick="MAPCARD.close()" aria-label="قفل">×</button></div>' +
-        '<div class="fbody">' +
-        '<div class="fprice">' + num(l.price) + ' <small style="font-size:12px">جنيه</small></div>' +
-        '<div class="ftitle">' + esc2(l.title || ((l.type || "عقار") + " — " + (l.district || ""))) + "</div>" +
-        '<div class="fmeta">' + specs.map(function (s, i) { return (i ? "<i>·</i>" : "") + esc2(s); }).join("") + "</div>" +
-        (l.officeName ? '<div class="fmeta" style="margin-top:6px;color:#cfc7b6"><b style="font-weight:800">' + esc2(l.officeName) + "</b></div>" : "") +
-        '<div class="fbtns">' +
-        '<button class="fgo" onclick="MAPCARD.go()">تفاصيل</button>' +
-        (l.officeWhatsapp || l.officePhone || l.ownerPhone ? '<button class="fwa" onclick="MAPCARD.wa()">واتساب</button>' : "") +
-        '<button class="fsh" onclick="MAPCARD.share()" aria-label="مشاركة كصورة">⤴</button>' +
-        "</div></div>";
-    },
-    close: function () { var b = E("mapcard"); if (b) { b.className = "mapcard"; b.innerHTML = ""; } },
-    go: function () { var l = window.__pinRow; if (l && l.id) location.hash = "#/aqar/" + l.id; },
-    wa: function () {
-      var l = window.__pinRow; if (!l) return;
-      var msg = "السلام عليكم، بخصوص " + (l.title || ((l.type || "عقار") + (l.district ? " في " + l.district : ""))) + " — كود " + (l.ref || "");
-      waOpen(l.officeWhatsapp || l.officePhone || l.ownerPhone, msg);
-    },
-    share: function () {
-      var l = window.__pinRow; if (!l) return;
-      window.SC.share(l, { officeName: l.officeName || window.__officeName || "", officePhone: l.officePhone || l.officeWhatsapp || "" })
-        .then(function (r) { if (r === "downloaded" && window.UI) UI.toast("اتنزلت الصورة — ابعتها زي ما تحب"); })
-        .catch(function () { if (window.UI) UI.toast("تعذر عمل صورة المشاركة"); });
-    }
-  };
-  window.MAPCARD = MC;
-})();
-
 </script>
 </body>
 </html>
