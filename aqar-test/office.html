@@ -789,7 +789,7 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 .bnav .tab{background:none;border:0;color:#d8b876;font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 1px;min-height:58px;min-width:0;border-radius:12px;transition:color .2s}
 .bnav .tab i{font-style:normal;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 8s linear infinite}
 .bnav .tab svg{width:23px;height:23px;flex:0 0 auto;color:#c9a961;filter:drop-shadow(0 0 5px rgba(230,192,114,.28));transition:color .2s,filter .2s}
-.bnav .tab.on{color:#ffe6a8;background:radial-gradient(120% 90% at 50% 120%,rgba(230,192,114,.16),rgba(230,192,114,0) 70%)}
+.bnav .tab.on{color:#ffe6a8}
 .bnav .tab.on svg{color:#ffe6a8;filter:drop-shadow(0 0 9px rgba(255,214,120,.6))}
 .bnav .tab.on i{filter:brightness(1.12)}
 .bnav .fslot{display:grid;place-items:center;min-height:58px}
@@ -1145,7 +1145,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .ftag{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 9s linear infinite}
 @media (prefers-reduced-motion: reduce){#splash,.splinner,.sptag,.ftag{animation:none}#splash{display:none}}
 /* الشعار من غير أي صندوق: الخلفية السودة بتتشال بـscreen */
-.logo.hlogo img,.splogo{mix-blend-mode:screen}
+
 .fursanbar .av{background:none;border:0}
 .avatar{background:none;border:0}
 
@@ -3203,7 +3203,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0436"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0438"); });
       });
     }
   };
@@ -3249,7 +3249,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0436";
+  window.__BUILD = "20261231-0438";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
