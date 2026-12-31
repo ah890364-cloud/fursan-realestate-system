@@ -1307,7 +1307,6 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 .psheet .pempty{padding:22px 4px;text-align:center;color:#8d8679;font-size:13px;font-weight:700}
 .mapcard.full{display:none;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
 .mapcard.full.show{display:flex}
-.mapcard{z-index:1100!important}
 .mapcard.full .fimg{position:relative;height:132px;background:#14141c}
 .mapcard.full .fimg img{width:100%;height:132px;object-fit:cover;border:0;border-radius:0}
 .mapcard.full .fbody{padding:11px 13px 13px}
@@ -1632,18 +1631,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       return s.exists ? Object.assign({ id: s.id }, s.data()) : null;
     });
   }
-  /* v15: قراءة المكاتب بقت get لحساب مفعّل بس (مفيش استعلام قايمة) — بنجيب المكتب عن طريق اللينك */
   function getOfficeBySlug(slug) {
-    return db().collection(COL_SLUGS).doc(slug).get().then(function (s) {
-      if (!s.exists) return null;
-      var uid = (s.data() || {}).uid;
-      if (!uid) return null;
-      return db().collection(COL_OFFICES).doc(uid).get().then(function (o) {
-        if (!o.exists) return null;
-        var data = o.data() || {};
-        if (data.status !== "active") return null;
-        return Object.assign({ id: o.id }, data);
-      });
+    return db().collection(COL_OFFICES).where("slug", "==", slug).limit(1).get().then(function (q) {
+      if (q.empty) return null;
+      var d = q.docs[0];
+      return Object.assign({ id: d.id }, d.data());
     });
   }
   function slugAvailable(slug) {
@@ -3353,24 +3345,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1340"
-
-  /* منع إن رجوع المتصفح يخرّج من التطبيق */
-  (function () {
-    try {
-      if (!history.state || !history.state.__app) {
-        history.replaceState({ __app: 1 }, "", location.href);
-        history.pushState({ __app: 1 }, "", location.href);
-      }
-      window.addEventListener("popstate", function () {
-        var h = location.hash || "";
-        if (h === "" || h === "#" || h === "#/") {
-          history.pushState({ __app: 1 }, "", location.href);
-        }
-      });
-    } catch (e) {}
-  })();
-;
+  window.__BUILD = "20261231-1335";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
