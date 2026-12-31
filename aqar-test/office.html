@@ -1167,9 +1167,8 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 }
 html,body{background:var(--sbg)}
 /* --- شاشات الدخول / التسجيل --- */
-.authwrap{background:var(--sbg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 16px 40px;position:relative;overflow:hidden;min-height:100vh}
-.authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:-1;overflow:hidden}
-.authwm img{width:135%;max-width:none;opacity:.12;filter:blur(6px)}
+.authwrap{background:#0A0A0B url(../img/logo-wm.png) center/135% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 16px 40px;position:relative;overflow:hidden;min-height:100vh}
+.authwm{display:none}
 .authhead{width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center}
 .authlogo{width:200px;height:200px;margin:0 auto;padding:0;border:0;background:none;border-radius:0;display:block}
 .authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:none}
@@ -3223,7 +3222,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0510"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0516"); });
       });
     }
   };
@@ -3269,7 +3268,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0510";
+  window.__BUILD = "20261231-0516";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
