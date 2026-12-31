@@ -1242,6 +1242,28 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
   background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
   -webkit-text-fill-color:var(--sgold2)!important;color:var(--sgold2)!important;animation:none!important}
 
+/* ================= «أنا مهتم» ================= */
+.btn-interest{width:100%;height:52px;border:0;border-radius:14px;background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;font-family:inherit;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.btn-interest[disabled]{opacity:.6}
+.sheethead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--sline)}
+.sheethead b{font-size:18px;color:var(--sgold2);font-weight:800}
+.sheetx{width:34px;height:34px;border-radius:12px;border:1px solid var(--sline);background:var(--sfield);color:var(--sdim);font-size:20px;line-height:1}
+.sheetbody{padding:14px 16px 20px;overflow:auto}
+.sheetbody .flabel{display:block;margin:14px 0 7px}
+.sheetbody .srch{height:50px}
+.lprop{font-size:14px;color:var(--sdim);font-weight:700;margin-bottom:6px}
+.lnote{font-size:12.5px;color:var(--sph);text-align:center;margin:12px 0 0;line-height:1.7}
+.sheetbody .err{display:none;margin-top:12px}
+.sheetbody .err.show{display:block}
+.sheetbody .btn-interest{margin-top:16px}
+.leadrow{background:var(--scard);border:1px solid var(--sline);border-radius:16px;padding:14px;margin-bottom:10px}
+.leadrow .lname{font-size:16px;font-weight:800;color:var(--stext)}
+.leadrow .lmeta{font-size:13px;color:var(--sdim);margin-top:4px;line-height:1.8}
+.leadrow .lacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.leadrow .lacts a,.leadrow .lacts button{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--sline);background:var(--sfield);color:var(--sgold2);font-family:inherit;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
+.leadrow .lacts .wa{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;border:0}
+.lstatus{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(201,162,39,.16);color:var(--sgold2);margin-inline-start:8px}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -1714,6 +1736,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* ===== رصيد الإعلانات: دفعات، كل شراء دفعة، والخصم من أقدم دفعة صالحة ===== */
   var COL_CREDITS = "creditBatches";
+  var COL_LEADS = "leads";
   var CREDIT_VALID_DAYS = 90; /* الرصيد نفسه صالح ٣ شهور من الشراء */
 
   function creditsCol(officeId) {
@@ -1790,8 +1813,6 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           officeId: uid,
           officeName: o.name || office.name,
           officeSlug: o.slug || office.slug,
-          officeWhatsapp: o.whatsapp || "",
-          officePhone: o.phone || "",
           officeStatus: o.status || "pending",
           ownerType: o.type || "office",
           ref: refCode,
@@ -2058,6 +2079,32 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     });
   }
 
+  /* ================= طلبات «أنا مهتم» ================= */
+  function createLead(d) {
+    var phone = String(d.phone || "").replace(/[^0-9+]/g, "").slice(0, 20);
+    return db().collection(COL_LEADS).add({
+      name: String(d.name || "").trim().slice(0, 60),
+      phone: phone,
+      budget: String(d.budget || "").trim().slice(0, 40),
+      area: String(d.area || "").trim().slice(0, 60),
+      viewAt: String(d.viewAt || "").trim().slice(0, 60),
+      propId: String(d.propId || ""),
+      propRef: String(d.propRef || ""),
+      propTitle: String(d.propTitle || "").slice(0, 160),
+      officeId: String(d.officeId || ""),
+      officeName: String(d.officeName || "").slice(0, 80),
+      status: "جديد",
+      createdAt: window.FB.ts()
+    });
+  }
+  function adminListLeads(limit) {
+    return db().collection(COL_LEADS).orderBy("createdAt", "desc").limit(limit || 100).get()
+      .then(function (q) { var out = []; q.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); }); return out; });
+  }
+  function adminSetLead(id, patch) {
+    return db().collection(COL_LEADS).doc(id).update(patch);
+  }
+
   window.DB = {
     adminCreateCodes: adminCreateCodes,
     adminListCodes: adminListCodes,
@@ -2086,7 +2133,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     listCredits: listCredits,
     creditTotal: creditTotal,
     adminAddCredits: adminAddCredits,
-    bumpView: bumpView
+    bumpView: bumpView,
+    createLead: createLead,
+    adminListLeads: adminListLeads,
+    adminSetLead: adminSetLead
   };
 })();
 
@@ -2607,7 +2657,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0652">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0700">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -2873,10 +2923,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc || "—") + "</p>" +
       (typeof l.lat === "number" ? '<h3 class="sec">الموقع</h3><div id="dmap" style="height:220px;border-radius:16px;overflow:hidden;border:1px solid var(--line)"></div>' : "") +
       "</div></div>" +
-      '<div class="cta">' +
-      (wa ? '<a class="btn-wa" href="https://wa.me/' + wa + "?text=" + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICONS.wa + "كلّم " + esc(l.officeName || "المعلن") + "</a>" : "") +
-      (l.officePhone ? '<a class="btn-call" href="tel:' + esc(l.officePhone) + '" aria-label="اتصال">' + ICONS.call + "</a>" : "") +
-      "</div>";
+      '<div class="cta"><button class="btn-interest" data-id="' + esc(l.id) + '" onclick="M.openLeadEl(this)">أنا مهتم</button></div>';
   }
 
   function bindDetailMap(l) {
@@ -3018,6 +3065,58 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     }, { passive: true });
   }
 
+
+  /* ================= «أنا مهتم» ================= */
+  function leadSheet(l) {
+    var old = document.getElementById("leadbd");
+    if (old) old.parentNode.removeChild(old);
+    var bd = document.createElement("div");
+    bd.className = "backdrop";
+    bd.id = "leadbd";
+    bd.onclick = function (e) { if (e.target === bd) M.closeLead(); };
+    bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="sheethead"><b>أنا مهتم</b><button class="sheetx" onclick="M.closeLead()" aria-label="إغلاق">×</button></div>' +
+      '<div class="sheetbody">' +
+      '<div class="lprop">' + esc(l.title) + ' · كود ' + esc(l.ref || "") + '</div>' +
+      '<span class="flabel">الاسم</span><input class="srch" id="lName" placeholder="اسمك" autocomplete="name">' +
+      '<span class="flabel">الرقم</span><input class="srch" id="lPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="tel">' +
+      '<span class="flabel">الميزانية</span><input class="srch" id="lBudget" inputmode="numeric" placeholder="مثال: ٢ مليون">' +
+      '<span class="flabel">المنطقة</span><input class="srch" id="lArea" placeholder="المنطقة اللي بتدور فيها">' +
+      '<span class="flabel">وقت المعاينة</span><input class="srch" id="lView" placeholder="مثال: السبت الصبح">' +
+      '<div class="err" id="lErr"></div>' +
+      '<button class="btn-interest" id="lSend" onclick="M.sendLead()">ابعت الطلب</button>' +
+      '<p class="lnote">طلبك بيروح لإدارة الفرسان، وهي اللي بتتواصل معاك.</p>' +
+      '</div></div>';
+    document.body.appendChild(bd);
+    var f = document.getElementById("lName");
+    if (f) f.focus();
+    window.__leadProp = l;
+  }
+
+  function sendLead() {
+    var l = window.__leadProp || {};
+    var name = (el("lName").value || "").trim();
+    var phone = (el("lPhone").value || "").trim();
+    var digits = phone.replace(/[^0-9]/g, "");
+    var box = el("lErr");
+    if (name.length < 3) { box.textContent = "اكتب اسمك"; box.className = "err show"; return; }
+    if (digits.length < 8) { box.textContent = "اكتب رقم تليفون صح"; box.className = "err show"; return; }
+    var btn = el("lSend");
+    btn.disabled = true; btn.textContent = "بيتبعت…";
+    DB.createLead({
+      name: name, phone: phone,
+      budget: el("lBudget").value, area: el("lArea").value, viewAt: el("lView").value,
+      propId: l.id || "", propRef: l.ref || "", propTitle: l.title || "",
+      officeId: l.officeId || "", officeName: l.officeName || ""
+    }).then(function () {
+      M.closeLead();
+      UI.toast("تم إرسال طلبك");
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = "ابعت الطلب";
+      box.textContent = AUTH.arError(e); box.className = "err show";
+    });
+  }
+
   var M = {
     state: S.state,
     go: function (h) { if (location.hash === h) render(); else location.hash = h; },
@@ -3039,6 +3138,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     closeSheet: function () { location.hash = "#/"; },
     toggleFav: toggleFav,
     share: function (url, title) { UI.shareLink(url, title); },
+    openLeadEl: function (btn) { var id = btn.getAttribute("data-id") || ""; var l = null; (S.props || []).forEach(function (x) { if (x.id === id) l = x; }); if (l) leadSheet(l); },
+    closeLead: function () { var bd = document.getElementById("leadbd"); if (bd) bd.parentNode.removeChild(bd); },
+    sendLead: sendLead,
     toggleFavEl: function (btn) { toggleFav(btn.getAttribute("data-id") || ""); },
     openProp: function (btn) { location.hash = "#/aqar/" + (btn.getAttribute("data-id") || ""); },
     shareEl: function (btn) { UI.shareLink(btn.getAttribute("data-url") || location.href, btn.getAttribute("data-title") || ""); },
@@ -3120,7 +3222,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0652";
+  window.__BUILD = "20261231-0700";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

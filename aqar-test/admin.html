@@ -578,6 +578,28 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
   background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
   -webkit-text-fill-color:var(--sgold2)!important;color:var(--sgold2)!important;animation:none!important}
 
+/* ================= «أنا مهتم» ================= */
+.btn-interest{width:100%;height:52px;border:0;border-radius:14px;background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;font-family:inherit;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.btn-interest[disabled]{opacity:.6}
+.sheethead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--sline)}
+.sheethead b{font-size:18px;color:var(--sgold2);font-weight:800}
+.sheetx{width:34px;height:34px;border-radius:12px;border:1px solid var(--sline);background:var(--sfield);color:var(--sdim);font-size:20px;line-height:1}
+.sheetbody{padding:14px 16px 20px;overflow:auto}
+.sheetbody .flabel{display:block;margin:14px 0 7px}
+.sheetbody .srch{height:50px}
+.lprop{font-size:14px;color:var(--sdim);font-weight:700;margin-bottom:6px}
+.lnote{font-size:12.5px;color:var(--sph);text-align:center;margin:12px 0 0;line-height:1.7}
+.sheetbody .err{display:none;margin-top:12px}
+.sheetbody .err.show{display:block}
+.sheetbody .btn-interest{margin-top:16px}
+.leadrow{background:var(--scard);border:1px solid var(--sline);border-radius:16px;padding:14px;margin-bottom:10px}
+.leadrow .lname{font-size:16px;font-weight:800;color:var(--stext)}
+.leadrow .lmeta{font-size:13px;color:var(--sdim);margin-top:4px;line-height:1.8}
+.leadrow .lacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.leadrow .lacts a,.leadrow .lacts button{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--sline);background:var(--sfield);color:var(--sgold2);font-family:inherit;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
+.leadrow .lacts .wa{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;border:0}
+.lstatus{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(201,162,39,.16);color:var(--sgold2);margin-inline-start:8px}
+
 </style>
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
@@ -1018,6 +1040,7 @@ window.APP_CONFIG = {
 
   /* ===== رصيد الإعلانات: دفعات، كل شراء دفعة، والخصم من أقدم دفعة صالحة ===== */
   var COL_CREDITS = "creditBatches";
+  var COL_LEADS = "leads";
   var CREDIT_VALID_DAYS = 90; /* الرصيد نفسه صالح ٣ شهور من الشراء */
 
   function creditsCol(officeId) {
@@ -1094,8 +1117,6 @@ window.APP_CONFIG = {
           officeId: uid,
           officeName: o.name || office.name,
           officeSlug: o.slug || office.slug,
-          officeWhatsapp: o.whatsapp || "",
-          officePhone: o.phone || "",
           officeStatus: o.status || "pending",
           ownerType: o.type || "office",
           ref: refCode,
@@ -1362,6 +1383,32 @@ window.APP_CONFIG = {
     });
   }
 
+  /* ================= طلبات «أنا مهتم» ================= */
+  function createLead(d) {
+    var phone = String(d.phone || "").replace(/[^0-9+]/g, "").slice(0, 20);
+    return db().collection(COL_LEADS).add({
+      name: String(d.name || "").trim().slice(0, 60),
+      phone: phone,
+      budget: String(d.budget || "").trim().slice(0, 40),
+      area: String(d.area || "").trim().slice(0, 60),
+      viewAt: String(d.viewAt || "").trim().slice(0, 60),
+      propId: String(d.propId || ""),
+      propRef: String(d.propRef || ""),
+      propTitle: String(d.propTitle || "").slice(0, 160),
+      officeId: String(d.officeId || ""),
+      officeName: String(d.officeName || "").slice(0, 80),
+      status: "جديد",
+      createdAt: window.FB.ts()
+    });
+  }
+  function adminListLeads(limit) {
+    return db().collection(COL_LEADS).orderBy("createdAt", "desc").limit(limit || 100).get()
+      .then(function (q) { var out = []; q.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); }); return out; });
+  }
+  function adminSetLead(id, patch) {
+    return db().collection(COL_LEADS).doc(id).update(patch);
+  }
+
   window.DB = {
     adminCreateCodes: adminCreateCodes,
     adminListCodes: adminListCodes,
@@ -1390,7 +1437,10 @@ window.APP_CONFIG = {
     listCredits: listCredits,
     creditTotal: creditTotal,
     adminAddCredits: adminAddCredits,
-    bumpView: bumpView
+    bumpView: bumpView,
+    createLead: createLead,
+    adminListLeads: adminListLeads,
+    adminSetLead: adminSetLead
   };
 })();
 
@@ -1642,7 +1692,7 @@ window.APP_CONFIG = {
 /* لوحة المالك — توليد أكواد التفعيل وإدارة المكاتب */
 (function () {
   var esc = UI.esc, el = UI.el, money = UI.money;
-  var S = { tab: "codes", codes: [], offices: [], lastBatch: [], me: null, credits: {} };
+  var S = { tab: "codes", codes: [], offices: [], leads: [], lastBatch: [], me: null, credits: {} };
 
   /* الباقات المعتمدة — الرصيد بيتضاف كدفعة لكل شراء */
   var PKGS = [
@@ -1669,6 +1719,7 @@ window.APP_CONFIG = {
     return '<div class="tabs" style="margin:14px 0 4px">' +
       '<button class="' + (S.tab === "codes" ? "on" : "") + '" onclick="A.tab(\'codes\')">أكواد التفعيل</button>' +
       '<button class="' + (S.tab === "offices" ? "on" : "") + '" onclick="A.tab(\'offices\')">المكاتب</button>' +
+      '<button class="' + (S.tab === "leads" ? "on" : "") + '" onclick="A.tab(\'leads\')">الطلبات</button>' +
       '<button class="' + (S.tab === "migrate" ? "on" : "") + '" onclick="A.tab(\'migrate\')">ترحيل الانتهاء</button></div>';
   }
 
@@ -1849,7 +1900,42 @@ window.APP_CONFIG = {
     });
   }
 
-  function render() { S.tab === "codes" ? codesView() : (S.tab === "offices" ? officesView() : migrateView()); }
+  function render() {
+    if (S.tab === "codes") return codesView();
+    if (S.tab === "offices") return officesView();
+    if (S.tab === "leads") return leadsView();
+    return migrateView();
+  }
+
+  function leadChip(st) {
+    var map = { "جديد": "جديد", "مرسل": "مرسل", "موزع": "موزع", "تم الرد": "تم الرد" };
+    return '<span class="lstatus">' + (map[st] || st || "جديد") + "</span>";
+  }
+
+  function leadsView() {
+    var rows = S.leads || [];
+    el("app").innerHTML = header("طلبات «أنا مهتم»", "كل الطلبات — الأحدث الأول") + '<div class="wrap">' + tabs() +
+      (rows.length
+        ? rows.map(function (l) {
+            var phone = String(l.phone || "").replace(/[^0-9]/g, "");
+            var when = l.createdAt && l.createdAt.seconds ? UI.fmtDate(new Date(l.createdAt.seconds * 1000)) : "";
+            return '<div class="leadrow">' +
+              '<div class="lname">' + esc(l.name || "") + leadChip(l.status) + "</div>" +
+              '<div class="lmeta">' + esc(l.phone || "") + (when ? " · " + esc(when) : "") + "</div>" +
+              '<div class="lmeta">العقار: ' + esc(l.propTitle || l.propRef || "") + (l.propRef ? " · كود " + esc(l.propRef) : "") + "</div>" +
+              (l.officeName ? '<div class="lmeta">المكتب: ' + esc(l.officeName) + "</div>" : "") +
+              (l.budget ? '<div class="lmeta">الميزانية: ' + esc(l.budget) + "</div>" : "") +
+              (l.area ? '<div class="lmeta">المنطقة: ' + esc(l.area) + "</div>" : "") +
+              (l.viewAt ? '<div class="lmeta">وقت المعاينة: ' + esc(l.viewAt) + "</div>" : "") +
+              '<div class="lacts">' +
+              (phone ? '<a class="wa" href="https://wa.me/' + phone + "?text=" + encodeURIComponent("السلام عليكم " + (l.name || "") + "، بخصوص طلبك في تطبيق الفرسان") + '" target="_blank" rel="noopener">واتساب العميل</a>' : "") +
+              '<button onclick="A.leadSent(\'' + esc(l.id) + '\')">مرسل</button>' +
+              '<button onclick="A.leadAssign(\'' + esc(l.id) + '\')">موزع للمكتب</button>' +
+              "</div></div>";
+          }).join("")
+        : '<div class="empty"><b>مفيش طلبات لسه</b>أول ما حد يدوس «أنا مهتم» هيظهر هنا.</div>') +
+      "</div>";
+  }
   var tabParam = UI.param("tab");
   if (tabParam === "offices" || tabParam === "codes") S.tab = tabParam;
 
@@ -1863,8 +1949,8 @@ window.APP_CONFIG = {
   }
 
   function loadAll() {
-    return Promise.all([DB.adminListCodes(200), DB.adminListOffices()]).then(function (r) {
-      S.codes = r[0]; S.offices = r[1]; render();
+    return Promise.all([DB.adminListCodes(200), DB.adminListOffices(), DB.adminListLeads(200).catch(function () { return []; })]).then(function (r) {
+      S.codes = r[0]; S.offices = r[1]; S.leads = r[2] || []; render();
       loadCredits();
     }).catch(function (e) {
       el("app").innerHTML = header("لوحة المالك", "مش مسموح") +
@@ -1945,6 +2031,20 @@ window.APP_CONFIG = {
   };
   A.migrateDry = migrateDry;
   A.migrateRun = migrateRun;
+  A.leadSent = function (id) {
+    DB.adminSetLead(id, { status: "مرسل", sentAt: window.FB.ts() }).then(function () {
+      return DB.adminListLeads(200);
+    }).then(function (rows) { S.leads = rows; render(); UI.toast("اتسجل مرسل"); })
+      .catch(function (e) { UI.toast(AUTH.arError(e)); });
+  };
+  A.leadAssign = function (id) {
+    var l = (S.leads || []).filter(function (x) { return x.id === id; })[0] || {};
+    DB.adminSetLead(id, { status: "موزع", assignedTo: l.officeId || "", assignedAt: window.FB.ts() }).then(function () {
+      return DB.adminListLeads(200);
+    }).then(function (rows) { S.leads = rows; render(); UI.toast("اتسجل موزع"); })
+      .catch(function (e) { UI.toast(AUTH.arError(e)); });
+  };
+
   window.A = A;
 
   function boot() {
@@ -1978,7 +2078,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0652";
+  window.__BUILD = "20261231-0700";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
