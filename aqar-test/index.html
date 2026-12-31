@@ -1102,7 +1102,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 :root{
   --goldgrad:linear-gradient(100deg,#a97c26 0%,#f4dda6 22%,#e6c072 42%,#b8892f 62%,#f4dda6 82%,#a97c26 100%);
 }
-.brand b,.plan .pname,.pprice,.flabel,h3.sec,.planslink{
+.brand b,.plan .pname,.flabel,h3.sec,.planslink{
   background:var(--goldgrad);background-size:220% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-fill-color:transparent;
@@ -1119,6 +1119,10 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 @media (prefers-reduced-motion: reduce){
   .brand b,.plan .pname,.pprice,.flabel,h3.sec,.planslink,.btn-gold,.officebadge,.badge{animation:none}
 }
+
+/* الأسعار: ذهبي صلب نضيف بدون تدرّج/قصّ نص */
+.pprice{color:#f0d69a !important;-webkit-text-fill-color:#f0d69a;background:none !important;animation:none !important;text-shadow:0 0 12px rgba(240,214,154,.28)}
+.pprice small{color:#c9a961;-webkit-text-fill-color:#c9a961;background:none !important}
 
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -2968,7 +2972,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0402";
+  window.__BUILD = "20261231-0407";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
