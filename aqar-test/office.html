@@ -2584,6 +2584,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     editingId: null,
     lastDeleted: null,
     items: [],
+    market: [],
+    mq: "",
+    mtype: "الكل",
     itemsTab: "property",
     itemId: null,
     dmap: null,
@@ -2597,6 +2600,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   var ICONS = {
     home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>',
+    market: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>',
     pin: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     chart: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     user: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
@@ -2634,6 +2638,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '</nav>';
     }
     return '<nav class="bnav">' +
+      '<button class="tab' + (active === "market" ? " on" : "") + '" onclick="O.go(\'#/market\')">' + ICONS.market + 'السوق</button>' +
       '<button class="tab' + (active === "home" ? " on" : "") + '" onclick="O.go(\'#/\')">' + ICONS.home + 'عقاراتي</button>' +
       '<button class="tab' + (active === "map" ? " on" : "") + '" onclick="O.go(\'#/map\')">' + ICONS.pin + 'الخريطة</button>' +
       '<div class="fslot"><button class="fab" onclick="O.startPost()" aria-label="إضافة عقار">' + ICONS.plus + '</button></div>' +
@@ -2752,7 +2757,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function detailView(id) {
     var l = null;
     S.props.forEach(function (p) { if (p.id === id) l = p; });
+    if (!l) (S.market || []).forEach(function (p) { if (p.id === id) l = p; });
     if (!l) return listView();
+    var mine = (l.officeId === S.uid);
     var imgs = l.images || [];
     var specs = [["المساحة", UI.num(l.area) + " م²"], ["النوع", l.type]];
     if (l.purpose) specs.push(["الغرض", UI.purpose(l.purpose)]);
@@ -2787,8 +2794,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         ? '<div class="actions" style="grid-template-columns:1fr"><button class="btn-gold" data-id="' + esc(l.id) + '" onclick="O.renewEl(this)">تجديد الإعلان (بخصم إعلان من الرصيد)</button></div>' +
           (l.expiresAt ? '<div class="note" style="margin:6px 0">بينتهي في ' + UI.fmtDate(l.expiresAt) + "</div>" : "")
         : "") +
-      '<div class="actions"><button class="btn-edit" data-id="' + esc(l.id) + '" onclick="O.startEditEl(this)">تعديل</button>' +
-      '<button class="btn-del" data-id="' + esc(l.id) + '" onclick="O.askDeleteEl(this)">حذف</button></div>' +
+      (!mine
+        ? '<div class="actions" style="grid-template-columns:1fr"><button class="btnwa" data-wa="' + esc(l.officeWhatsapp || l.officePhone || "") + '" data-name="' + esc(l.officeName || "") + '" onclick="O.waOfficeEl(this)">' + WA_SVG + 'واتساب ' + esc(l.officeName || "المكتب") + "</button></div>"
+        : "") +
+      (mine ? '<div class="actions"><button class="btn-edit" data-id="' + esc(l.id) + '" onclick="O.startEditEl(this)">تعديل</button>' +
+      '<button class="btn-del" data-id="' + esc(l.id) + '" onclick="O.askDeleteEl(this)">حذف</button></div>' : "") +
       '<div class="specs">' + specs.map(function (s) { return '<div class="spec"><span>' + s[0] + "</span><b>" + esc(s[1]) + "</b></div>"; }).join("") + "</div>" +
       '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc || "—") + "</p>" +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" data-url="' + esc(shareUrl) + '" data-title="' + esc(l.title) + '" onclick="O.shareEl(this)">مشاركة العقار</button></div>' +
@@ -3125,6 +3135,85 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (S.itemDraft) itemFormView(); else newView();
   }
   function closeLoc() { var b = el("locs"); if (b) b.remove(); }
+
+  /* ---------------- السوق جوه التطبيق ---------------- */
+  function marketTypes() {
+    var seen = {}, out = ["الكل"];
+    (S.market || []).forEach(function (p) { if (p.type && !seen[p.type]) { seen[p.type] = 1; out.push(p.type); } });
+    return out;
+  }
+  function marketFiltered() {
+    var q = (S.mq || "").trim().toLowerCase();
+    return (S.market || []).filter(function (l) {
+      if (S.mtype !== "الكل" && l.type !== S.mtype) return false;
+      if (!q) return true;
+      var hay = ((l.title || "") + " " + (l.district || "") + " " + (l.type || "") + " " + (l.ref || "") + " " + (l.officeName || "")).toLowerCase();
+      return hay.indexOf(q) > -1;
+    });
+  }
+  function marketView() {
+    document.body.className = "hasnav";
+    el("app").innerHTML = header("السوق", "إعلانات كل المكاتب") +
+      '<div class="wrap">' +
+      '<div class="searchwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+      '<input class="search" id="mq" type="search" placeholder="ابحث بالمنطقة أو النوع أو الكود…" value="' + esc(S.mq) + '" oninput="O.marketSearch(this.value)"></div>' +
+      '<div class="chips">' + marketTypes().map(function (t) {
+        return '<button class="chip' + (S.mtype === t ? " on" : "") + '" data-t="' + esc(t) + '" onclick="O.marketType(this.getAttribute(\'data-t\'))">' + esc(t) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="toolbar"><button class="filterbtn" onclick="O.go(\'#/market/map\')">' + ICONS.pin + ' خريطة السوق</button>' +
+      '<span class="count" id="mcount">' + UI.num(marketFiltered().length) + " عقار</span></div>" +
+      '<div id="mlist">' + (S.market ? "" : '<div class="empty">جاري التحميل…</div>') + "</div>" +
+      "</div>" + bottomNav("market");
+    renderMarketList();
+    if (!S.market || !S.market.length) {
+      DB.listMarket(null, 300).then(function (list) {
+        S.market = list;
+        if (location.hash.indexOf("#/market") === 0 && !location.hash.match(/^#\/market\/map/)) { marketView(); }
+      }).catch(function (e) {
+        var b = el("mlist");
+        if (b) b.innerHTML = '<div class="empty"><b>تعذر تحميل السوق</b>' + esc(AUTH.arError(e)) + "</div>";
+      });
+    }
+  }
+  function renderMarketList() {
+    var box = el("mlist");
+    if (!box) return;
+    var rows = marketFiltered();
+    var c = el("mcount");
+    if (c) c.textContent = UI.num(rows.length) + " عقار";
+    box.innerHTML = rows.length
+      ? rows.map(marketCard).join("")
+      : '<div class="empty"><b>مفيش نتايج</b>جرّب بحث تاني.</div>';
+  }
+  function marketCard(l) {
+    var first = l.images && l.images.length ? l.images[0] : null;
+    return '<a class="card" href="#/aqar/' + esc(l.id) + '">' +
+      '<div class="ph">' +
+      (first ? '<img src="' + esc(IMAGES.src(first, 800)) + '" alt="" loading="lazy">' : '<div class="noimg">' + ICONS.logo + "</div>") +
+      '<span class="tag">' + esc(l.type) + (l.purpose ? " · " + esc(UI.purpose(l.purpose)) : "") + "</span></div>" +
+      '<div class="bd"><div class="price">' + money(l.price) + " <small>جنيه</small></div>" +
+      '<div class="title">' + esc(l.title) + "</div>" +
+      '<div class="meta"><span>' + UI.num(l.area) + " م²</span><span>" + esc(l.district) + "</span>" +
+      (l.officeName ? "<span>" + esc(l.officeName) + "</span>" : "") + "</div></div></a>";
+  }
+  function marketMapView() {
+    document.body.className = "hasnav";
+    var rows = (S.market || []).filter(function (l) { return typeof l.lat === "number" && typeof l.lng === "number"; });
+    el("app").innerHTML = header("خريطة السوق", UI.num(rows.length) + " إعلان على الخريطة", true) +
+      '<div class="mapwrap"><div id="map"></div>' +
+      '<div class="mapcard" id="mapcard"></div></div>' +
+      '<div class="mapnote" id="mapnote">دوس على أي دبوس تشوف الإعلان</div>' + bottomNav("market");
+    requestAnimationFrame(function () {
+      destroyMap();
+      var center = rows.length ? [rows[0].lat, rows[0].lng] : [30.0444, 31.2357];
+      S.map = LF.map("map", { zoomControl: true }).setView(center, rows.length ? 11 : 9);
+      LF.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(S.map);
+      rows.forEach(function (l) {
+        LF.marker([l.lat, l.lng], { icon: pinIcon() }).addTo(S.map).on("click", function () { showMapCard(l); });
+      });
+      if (rows.length > 1) { try { S.map.fitBounds(rows.map(function (l) { return [l.lat, l.lng]; }), { padding: [40, 40] }); } catch (e) {} }
+    });
+  }
 
   /* ---------------- الإحصائيات ---------------- */
   function statsView() {
@@ -3724,6 +3813,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     }
     if (h.indexOf("#/data/new") === 0) { itemFormView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/data") === 0) { itemsView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/market/map") === 0) { marketMapView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/market") === 0) { marketView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/stats") === 0) { statsView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/account") === 0) { accountView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/plans") === 0) { plansView(); window.scrollTo(0, 0); return; }
@@ -3751,6 +3842,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (h.indexOf("#/new") === 0) return "#/";
     if (h.indexOf("#/map") === 0 || h.indexOf("#/stats") === 0) return "#/";
     if (h.indexOf("#/filter") === 0) return "#/";
+    if (h.indexOf("#/market/map") === 0) return "#/market";
+    if (h.indexOf("#/market") === 0) return "#/";
     return "#/";
   }
   function goBack() {
@@ -3861,6 +3954,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           else UI.toast(AUTH.arError(e));
         });
       });
+    },
+    marketSearch: function (v) { S.mq = v; renderMarketList(); },
+    marketType: function (t) { S.mtype = t || "الكل"; marketView(); },
+    waOfficeEl: function (btn) {
+      var n = btn.getAttribute("data-wa") || "";
+      var nm = btn.getAttribute("data-name") || "";
+      waOpen(n, "السلام عليكم " + nm + "، شفت إعلانكم على سوق الفرسان وعايز أستفسر…");
     },
     itemsTab: function (t) { S.itemsTab = (t === "buyer" ? "buyer" : "property"); itemsView(); },
     startItem: function () {
@@ -4013,7 +4113,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1130";
+  window.__BUILD = "20261231-1150";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
