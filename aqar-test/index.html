@@ -3385,10 +3385,32 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); }); }
   function esc2(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
-  /* ---------- بحث الأماكن (Photon مجاني، مصر بس) ---------- */
+  /* ---------- بحث الأماكن (Nominatim بالعربي، وPhoton احتياطي — مصر بس) ---------- */
+  var KINDN = { state: "محافظة", city: "مدينة", town: "مدينة", village: "قرية", suburb: "حي", neighbourhood: "حي",
+    city_district: "منطقة", county: "مركز", road: "شارع", residential: "منطقة", quarter: "حي",
+    administrative: "منطقة", house_number: "عنوان", hamlet: "قرية", municipality: "مدينة" };
   function places(q, cb) {
     if (!q || !q.trim()) return cb([]);
-    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q.trim()) + "&lang=ar&limit=8&bbox=" + EG_BBOX;
+    var nom = "https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar&countrycodes=eg&limit=8&addressdetails=1&q=" + encodeURIComponent(q.trim());
+    fetch(nom, { headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.length) return photon(q, cb);
+        cb(j.map(function (f) {
+          var a = f.address || {};
+          var name = (f.name || String(f.display_name || "").split(",")[0] || "").trim();
+          var bits = [name, a.city || a.town || a.village || a.county, a.state].filter(Boolean)
+            .filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+          var bb = f.boundingbox;                 /* [south, north, west, east] */
+          var extent = bb ? [+bb[2], +bb[0], +bb[3], +bb[1]] : null;
+          return { name: name, label: bits.join(" — "), kind: KINDN[f.addresstype || f.type] || "مكان",
+            lat: +f.lat, lng: +f.lon, extent: extent };
+        }));
+      })
+      .catch(function () { photon(q, cb); });
+  }
+  function photon(q, cb) {
+    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q.trim()) + "&limit=8&bbox=" + EG_BBOX;
     fetch(url).then(function (r) { return r.json(); }).then(function (j) {
       var out = [];
       ((j && j.features) || []).forEach(function (f) {
@@ -3397,12 +3419,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         var name = p.name || p.street || p.city || p.district || "";
         if (!name) return;
         var bits = [name, p.city, p.district, p.state].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; });
-        out.push({
-          name: name, kind: KIND[p.type] || "مكان",
-          label: bits.join(" — "),
-          lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],
-          extent: p.extent || null
-        });
+        out.push({ name: name, kind: KIND[p.type] || "مكان", label: bits.join(" — "),
+          lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], extent: p.extent || null });
       });
       cb(out);
     }).catch(function () { cb([]); });
@@ -3457,11 +3475,18 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       ((!rows && !quickRows) ? '<div class="pempty">' + (q ? "مفيش نتايج — جرّب كلمة تانية" : "اكتب اسم المكان فوق") + "</div>" : "");
   }
 
+  var timer = null;
   function search(q) {
     P.q = q;
     if (!q || !q.trim()) { P.res = []; renderList(); return; }
     var ctx = [P.ctx.gov, P.ctx.area, P.ctx.neigh].filter(Boolean).join(" ");
-    places(ctx ? ctx + " " + q : q, function (list) { P.res = list.slice(0, 8); renderList(); });
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      places(ctx ? q + " " + ctx : q, function (list) {
+        if (P.q !== q) return;
+        P.res = list.slice(0, 8); renderList();
+      });
+    }, 450);
   }
 
   function pushPath(name, key) {
