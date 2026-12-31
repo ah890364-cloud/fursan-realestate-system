@@ -325,14 +325,13 @@ service cloud.firestore {
     /* ================= العقارات ================= */
     match /properties/{propId} {
 
-      /* قراءة عامة: منشور + المكتب مفعّل + لسه في المدة.
-         ملاحظة مهمة: قاعدة القراءة لازم تتطابق مع فلاتر استعلام السوق بالظبط (status + officeStatus)،
-         لأن Firebase بيقيّم شرط أي حقل مش موجود في الاستعلام على إنه «فلتر» ويرفض الاستعلام كله.
-         فمفيش get() ولا مقارنة تاريخ هنا — الإعلان المنتهي بيتفلتر في الواجهة (market.js). */
+      /* قراءة عامة: منشور + المكتب مفعّل.
+         مهم: ممنوع أي شرط بـrequest.time هنا (زي expiresAt > request.time) — Firebase بترفض
+         استعلام العميل لما القاعدة تشترط وقت السيرفر، واستعلام السوق اتكسر فعلًا بسبب السطر ده.
+         انتهاء المدة بيتنفذ بتحويل status لـexpired (سكربت/دالة مجدولة) مش بقاعدة قراءة. */
       allow read: if (
           resource.data.status == 'published'
           && resource.data.officeStatus == 'active'
-          && resource.data.expiresAt > request.time
         )
         || isOwner(resource.data.officeId)
         || isAdmin();
