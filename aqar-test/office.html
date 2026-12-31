@@ -1131,6 +1131,9 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* الأسعار: ذهبي صلب نضيف بدون تدرّج/قصّ نص */
 .pprice{color:#f0d69a !important;-webkit-text-fill-color:#f0d69a;background:none !important;animation:none !important;text-shadow:0 0 12px rgba(240,214,154,.28)}
 .pprice small{color:#c9a961;-webkit-text-fill-color:#c9a961;background:none !important}
+/* سطر طلب الموقع فوق الخريطة */
+.locnote{position:absolute;top:10px;inset-inline:12px;z-index:901;background:rgba(20,17,11,.96);border:1px solid #6b5527;color:#f0d69a;font-size:13px;font-weight:800;line-height:1.5;padding:9px 12px;border-radius:12px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.locnote.hide{display:none}
 
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -3186,7 +3189,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0422"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0424"); });
       });
     }
   };
@@ -3232,7 +3235,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0422";
+  window.__BUILD = "20261231-0424";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
