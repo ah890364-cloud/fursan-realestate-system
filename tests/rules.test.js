@@ -10,7 +10,7 @@ const {
   assertSucceeds,
 } = require('@firebase/rules-unit-testing');
 const {
-  doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where,
   writeBatch, serverTimestamp, Timestamp,
 } = require('firebase/firestore');
 
@@ -113,6 +113,16 @@ beforeAll(async () => {
     await setDoc(doc(db, 'properties', 'P-EXIST'), propDoc(OFFICE_UID, 0, { publishedAt: Timestamp.fromMillis(Date.now() - DAY), expiresAt: Timestamp.fromMillis(Date.now() + 20 * DAY) }));
     // إعلان منتهي المدة ولسه status=published (الثغرة اللي اتصلحت في v14)
     await setDoc(doc(db, 'properties', 'P-EXPIRED'), propDoc(OFFICE_UID, 0, { publishedAt: Timestamp.fromMillis(Date.now() - 40 * DAY), expiresAt: Timestamp.fromMillis(Date.now() - 5 * DAY) }));
+    await setDoc(doc(db, 'offices', 'officeDEL'), office('officeDEL'));
+    // مكتب pro (حد المميز ١٠) عشان اختبار «إعلانين مميزين في batch واحد» و«تجديد إعلانين برصيد واحد»
+    await setDoc(doc(db, 'offices', 'officePRO'), office('officePRO', { plan: 'pro', slug: 'slug-officepro', name: 'مكتب officePRO' }));
+    await setDoc(doc(db, 'offices', 'officePRO', 'creditBatches', BATCH_ID), { n: 5, exp: Timestamp.fromMillis(Date.now() + 20 * DAY), days: 30, imgs: 20 });
+    await setDoc(doc(db, 'properties', 'PRO-A'), propDoc('officePRO', 0, { officeSlug: 'slug-officepro', officeName: 'مكتب officePRO', publishedAt: Timestamp.fromMillis(Date.now() - DAY), expiresAt: Timestamp.fromMillis(Date.now() + 20 * DAY) }));
+    await setDoc(doc(db, 'properties', 'PRO-B'), propDoc('officePRO', 1, { officeSlug: 'slug-officepro', officeName: 'مكتب officePRO', ref: 'PR-102', publishedAt: Timestamp.fromMillis(Date.now() - DAY), expiresAt: Timestamp.fromMillis(Date.now() + 20 * DAY) }));
+    // طلبات: واحد موزّع على مكتب، واحد موزّع على مكتب تاني، وواحد لسه مش موزّع
+    await setDoc(doc(db, 'leads', 'L-ASSIGNED-1'), { name: 'عميل أ', phone: '01000000003', status: 'جديد', propId: 'P-EXIST', createdAt: Timestamp.now(), assignedTo: OFFICE_UID });
+    await setDoc(doc(db, 'leads', 'L-ASSIGNED-2'), { name: 'عميل ب', phone: '01000000004', status: 'جديد', propId: 'P-EXIST', createdAt: Timestamp.now(), assignedTo: OTHER_UID });
+    await setDoc(doc(db, 'leads', 'L-FREE'), { name: 'عميل ج', phone: '01000000005', status: 'جديد', propId: 'P-EXIST', createdAt: Timestamp.now() });
     // عنصر خاص في مكتب
     await setDoc(doc(db, 'offices', OFFICE_UID, 'items', 'it1'), { kind: 'buyer', status: 'private', phone: '01000000009' });
   });
@@ -288,4 +298,92 @@ test('عناصر مكتب تاني مرفوضة', async () => {
 test('صاحب المكتب يقرا عناصره', async () => {
   const db = asOffice();
   await assertSucceeds(getDoc(doc(db, 'offices', OFFICE_UID, 'items', 'it1')));
+});
+
+/* ============ ٧) توزيع الطلبات على المكاتب ============ */
+test('مكتب يقرا الطلب الموزّع عليه', async () => {
+  const db = asOffice();
+  await assertSucceeds(getDoc(doc(db, 'leads', 'L-ASSIGNED-1')));
+});
+
+test('مكتب ما يقراش طلب مكتب تاني', async () => {
+  const db = asOffice();
+  await assertFails(getDoc(doc(db, 'leads', 'L-ASSIGNED-2')));
+});
+
+test('مكتب ما يقراش طلب لسه مش موزّع', async () => {
+  const db = asOffice();
+  await assertFails(getDoc(doc(db, 'leads', 'L-FREE')));
+});
+
+test('الأدمن يقرا أي طلب', async () => {
+  const db = asAdmin();
+  await assertSucceeds(getDoc(doc(db, 'leads', 'L-FREE')));
+});
+
+/* ============ ٨) حذف مكتب ============ */
+test('الأدمن يحذف مكتب', async () => {
+  const db = asAdmin();
+  await assertSucceeds(deleteDoc(doc(db, 'offices', 'officeDEL')));
+});
+
+test('مستخدم عادي ما يحذفش مكتب', async () => {
+  const db = asOffice();
+  await assertFails(deleteDoc(doc(db, 'offices', FRESH_UID)));
+});
+
+test('زائر ما يحذفش مكتب', async () => {
+  const db = asAnon();
+  await assertFails(deleteDoc(doc(db, 'offices', OTHER_UID)));
+});
+
+/* ============ ٩) إعلانين مميزين في batch واحد / تجديد إعلانين برصيد واحد ============ */
+const asPro = () => env.authenticatedContext('officePRO').firestore();
+
+test('إعلانين مميزين في نفس الـbatch مرفوضين', async () => {
+  const db = asPro();
+  const b = writeBatch(db);
+  const d1 = propDoc('officePRO', 0, { officeSlug: 'slug-officepro', officeName: 'مكتب officePRO', ref: 'PR-101', featured: true });
+  const d2 = propDoc('officePRO', 0, { officeSlug: 'slug-officepro', officeName: 'مكتب officePRO', ref: 'PR-101', featured: true });
+  b.set(doc(db, 'properties', 'FEAT-A'), d1);
+  b.set(doc(db, 'properties', 'FEAT-B'), d2);
+  b.update(doc(db, 'offices', 'officePRO'), {
+    propCount: 2, counter: 2, lastPropId: 'FEAT-B', lastPublishId: 'FEAT-B',
+    featuredCount: 1, lastCreditBatchId: BATCH_ID, updatedAt: serverTimestamp(),
+  });
+  b.update(doc(db, 'offices', 'officePRO', 'creditBatches', BATCH_ID), { n: 4 });
+  await assertFails(b.commit());
+});
+
+test('تجديد إعلانين برصيد واحد مرفوض', async () => {
+  const db = asPro();
+  const b = writeBatch(db);
+  const renewal = { publishedAt: serverTimestamp(), updatedAt: serverTimestamp(), creditBatchId: BATCH_ID, pkgDays: 30, expiresAt: Timestamp.fromMillis(Date.now() + 30 * DAY + 3600000) };
+  b.update(doc(db, 'properties', 'PRO-A'), renewal);
+  b.update(doc(db, 'properties', 'PRO-B'), renewal);
+  b.update(doc(db, 'offices', 'officePRO'), {
+    lastPublishId: 'PRO-A', lastCreditBatchId: BATCH_ID, updatedAt: serverTimestamp(),
+  });
+  b.update(doc(db, 'offices', 'officePRO', 'creditBatches', BATCH_ID), { n: 4 });
+  await assertFails(b.commit());
+});
+
+test('تجديد إعلان واحد برصيد واحد شغال', async () => {
+  const db = asPro();
+  const b = writeBatch(db);
+  b.update(doc(db, 'properties', 'PRO-A'), { publishedAt: serverTimestamp(), updatedAt: serverTimestamp(), creditBatchId: BATCH_ID, pkgDays: 30, expiresAt: Timestamp.fromMillis(Date.now() + 30 * DAY + 3600000) });
+  b.update(doc(db, 'offices', 'officePRO'), { lastPublishId: 'PRO-A', lastCreditBatchId: BATCH_ID, updatedAt: serverTimestamp() });
+  b.update(doc(db, 'offices', 'officePRO', 'creditBatches', BATCH_ID), { n: 4 });
+  await assertSucceeds(b.commit());
+});
+
+/* ============ ١٠) الطلب لازم يكون على إعلان المكتب نفسه ============ */
+test('طلب على إعلان مكتب تاني مرفوض', async () => {
+  const db = asAnon();
+  await assertFails(setDoc(doc(db, 'leads', 'L-WRONG'), lead({ propId: 'P-EXIST', officeId: OTHER_UID })));
+});
+
+test('طلب على إعلان مش موجود مرفوض', async () => {
+  const db = asAnon();
+  await assertFails(setDoc(doc(db, 'leads', 'L-GHOST'), lead({ propId: 'NO-SUCH-PROP', officeId: OFFICE_UID })));
 });

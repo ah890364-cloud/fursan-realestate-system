@@ -274,7 +274,8 @@ service cloud.firestore {
       /* الأدمن يفعّل/يوقف/يغيّر الباقة */
       allow update: if isAdmin();
 
-      allow delete: if false;
+      /* v15: الأدمن يقدر يحذف مكتب */
+      allow delete: if isAdmin();
     }
 
     /* ===== رصيد الإعلانات: دفعات (قراءة للمكتب والأدمن، كتابة للأدمن، خصم للمكتب) ===== */
@@ -519,9 +520,16 @@ service cloud.firestore {
         && (!('officeId' in request.resource.data)
             || (request.resource.data.officeId is string && request.resource.data.officeId.size() <= 128))
         && (!('officeName' in request.resource.data)
-            || (request.resource.data.officeName is string && request.resource.data.officeName.size() <= 120));
+            || (request.resource.data.officeName is string && request.resource.data.officeName.size() <= 120))
+        /* v15: الطلب لازم يكون على إعلان موجود و officeId بتاعه هو نفسه اللي في الطلب */
+        && request.resource.data.officeId is string
+        && request.resource.data.officeId.size() > 0
+        && get(/databases/$(database)/documents/properties/$(request.resource.data.propId)).data.officeId
+             == request.resource.data.officeId;
 
-      allow read: if isAdmin();
+      /* v15: المكتب يقرا الطلب اللي الأدمن وزّعه عليه بس — مفيش طلبات مكتب تاني ولا طلبات لسه مش موزّعة */
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.get('assignedTo', '') == uid());
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
