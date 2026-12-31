@@ -1172,7 +1172,7 @@ html,body{background:var(--sbg)}
 .authhead{width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center}
 .authlogo{width:180px;height:180px;margin:0 auto;padding:0;border:0;background:none;border-radius:0;display:block}
 .authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:none}
-.authh1{font-size:36px;line-height:1.15;font-weight:700;color:var(--sgold);text-align:center;margin:28px 0 0}
+.authh1{font-size:36px;line-height:1.15;font-weight:700;color:var(--sgold);text-align:center;margin:0}
 .authsub{font-size:16px;line-height:1.7;font-weight:400;color:var(--sdim);text-align:center;margin:8px 0 0}
 .authsub b{color:var(--stext);font-weight:700}
 .authcard{width:100%;max-width:430px;background:var(--scard);border:1px solid var(--sline);border-radius:16px;padding:16px;margin:32px 0 0;position:relative;z-index:auto}
@@ -2607,7 +2607,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0612">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0618">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -3118,7 +3118,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0612";
+  window.__BUILD = "20261231-0618";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
