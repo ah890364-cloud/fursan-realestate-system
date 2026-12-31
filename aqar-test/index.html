@@ -2731,7 +2731,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
         : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0915">أضف عقارك</a></div>')) +
-      '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
+      '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span>' +
+        '<div style="margin-top:14px"><a href="office.html" style="display:inline-block;padding:12px 26px;border-radius:999px;border:1px solid var(--sgold2,#C9A227);color:var(--sgold2,#C9A227);text-decoration:none;font-weight:800;font-size:13.5px">عندك مكتب؟ ادخل على تطبيق المكتب</a></div></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
 
@@ -3346,7 +3347,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1341";
+  window.__BUILD = "20261231-1350";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {

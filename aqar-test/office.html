@@ -691,8 +691,8 @@ a{color:inherit;text-decoration:none}
 .topin{display:flex;align-items:center;gap:12px;padding:10px 14px;max-width:520px;margin:0 auto;min-height:112px}
 .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#1c1710,#0a0a0f);border:1px solid #3a3122;display:grid;place-items:center;flex:0 0 auto}
 .brand{display:flex;flex-direction:column;min-width:0}
-.brand b{font-size:16px;font-weight:800;color:var(--gold2);line-height:1.25}
-.brand span{font-size:11.5px;color:var(--dim);line-height:1.3}
+.brand b{font-size:16px;font-weight:800;color:var(--gold2);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.brand span{font-size:11.5px;color:var(--dim);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .iconbtn{margin-inline-start:auto;width:40px;height:40px;border-radius:12px;background:#12121a;border:1px solid var(--line2);display:grid;place-items:center;color:var(--gold2)}
 .iconbtn:active{transform:scale(.96)}
 
@@ -725,6 +725,7 @@ input.search:focus{border-color:#4a3f28;background:#15151e}
 .ph{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#1b1b24,#0c0c12);overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,7,11,.82);border:1px solid #3d3423;color:#e9d29e;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999;backdrop-filter:blur(4px)}
+.fhint{font-size:12px;color:var(--gold2);font-weight:700;margin-top:6px;line-height:1.5}
 .pcount{position:absolute;bottom:9px;inset-inline-end:9px;background:rgba(7,7,11,.78);color:#d9d2c4;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999;display:flex;align-items:center;gap:5px}
 .bd{padding:11px 14px 13px}
 .price{color:#eccd8b;font-weight:900;font-size:20px;line-height:1.3;display:flex;align-items:baseline;gap:6px}
@@ -2754,7 +2755,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         ? '<img src="' + esc(IMAGES.src(first, 800)) + '" alt="' + esc(l.title) + '" loading="lazy" onerror="this.style.display=\'none\'">'
         : '<div class="noimg">' + ICONS.logo + "</div>") +
       '<span class="tag">' + esc(l.type) + (l.purpose ? " · " + esc(UI.purpose(l.purpose)) : "") + "</span>" +
-      (l.images && l.images.length > 1 ? '<span class="pcount">' + l.images.length + " صور</span>" : "") +
+      (l.images && l.images.length > 1 ? '<span class="pcount">' + UI.num(l.images.length) + " صور</span>" : "") +
       "</div>" +
       '<div class="bd"><div class="price">' + money(l.price) + " <small>جنيه</small></div>" +
       '<div class="title">' + esc(l.title) + "</div>" +
@@ -3674,7 +3675,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         "</div>";
     }
     html += '<span class="flabel">ميعاد المتابعة</span>' +
-      '<input class="tin" type="datetime-local" value="' + dtLocal(d.followAt) + '" onchange="O.itemDraft.followAt=this.value">' +
+      '<input class="tin" type="datetime-local" value="' + dtLocal(d.followAt) + '" onchange="O.itemDraft.followAt=this.value;O.followHint(this)">' +
+      '<div class="fhint" id="fhint">' + (d.followAt ? esc(fmtFollow(toDate(d.followAt))) : "اختار التاريخ والوقت — التاريخ ميلادي") + "</div>" +
       '<div class="err" id="itmerr"></div>' +
       '<div class="nextwrap"><button class="btn-gold" id="itemSaveBtn" onclick="O.saveItem()">' + (isEdit ? "حفظ التعديلات" : "حفظ العنصر") + "</button></div>" +
       "</div></div>";
@@ -4010,10 +4012,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     addImages: function (input) {
       var files = Array.prototype.slice.call(input.files || []);
       if (!files.length) return;
-      var errBox = el("ierr");
       var room = IMAGES.maxCount - S.draft.images.length;
       files = files.slice(0, room);
-      if (errBox) { errBox.className = "err show"; errBox.textContent = "بيرفع " + files.length + " صورة…"; }
+      UI.toast("بيرفع " + UI.num(files.length) + " صورة…");
       var chain = Promise.resolve();
       files.forEach(function (f) {
         chain = chain.then(function () {
@@ -4025,7 +4026,12 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           });
         });
       });
-      chain.then(function () { postStep2View(); input.value = ""; });
+      chain.then(function () {
+        postStep2View();
+        var eb = el("ierr");
+        if (eb) { eb.className = "err"; eb.textContent = ""; }
+        input.value = "";
+      });
     },
     openLoc: openLoc,
     filterLoc: filterLoc,
@@ -4158,6 +4164,12 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         : ("السلام عليكم " + (it.ownerName || "") + "، بخصوص " + (it.type || "العقار") + (it.district ? " في " + it.district : "") + "…");
       waOpen(phone, txt);
     },
+    followHint: function (inp) {
+      var b = el("fhint");
+      if (!b) return;
+      var v = inp.value ? new Date(inp.value) : null;
+      b.textContent = v ? fmtFollow(v) : "اختار التاريخ والوقت — التاريخ ميلادي";
+    },
     setFollowEl: function (inp) {
       var id = inp.getAttribute("data-id") || "";
       var v = inp.value ? new Date(inp.value) : null;
@@ -4182,7 +4194,12 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           }).catch(function (e) { UI.toast("صورة اتشالت: " + (e.message || "خطأ")); });
         });
       });
-      chain.then(function () { itemFormView(); input.value = ""; });
+      chain.then(function () {
+        itemFormView();
+        var eb2 = el("itmerr");
+        if (eb2) { eb2.className = "err"; eb2.textContent = ""; }
+        input.value = "";
+      });
     },
     openProp: function (btn) { location.hash = "#/aqar/" + (btn.getAttribute("data-id") || ""); },
     copyLink: function (url) {
@@ -4260,7 +4277,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1341";
+  window.__BUILD = "20261231-1350";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {

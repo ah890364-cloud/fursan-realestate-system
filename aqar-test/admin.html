@@ -1435,6 +1435,12 @@ window.APP_CONFIG = {
   function adminSetLead(id, patch) {
     return db().collection(COL_LEADS).doc(id).update(patch);
   }
+  function adminDeleteLead(id) {
+    return db().collection(COL_LEADS).doc(id).delete();
+  }
+  function adminDeleteOffice(officeId) {
+    return db().collection(COL_OFFICES).doc(officeId).delete();
+  }
 
   window.DB = {
     adminCreateCodes: adminCreateCodes,
@@ -1468,7 +1474,9 @@ window.APP_CONFIG = {
     bumpView: bumpView,
     createLead: createLead,
     adminListLeads: adminListLeads,
-    adminSetLead: adminSetLead
+    adminSetLead: adminSetLead,
+    adminDeleteLead: adminDeleteLead,
+    adminDeleteOffice: adminDeleteOffice
   };
 })();
 
@@ -1690,6 +1698,8 @@ window.APP_CONFIG = {
       OFFICES.forEach(function (o) { if (o.id === id) Object.assign(o, patch); });
       return Promise.resolve();
     },
+    adminDeleteOffice: function () { return Promise.resolve(); },
+    adminDeleteLead: function () { return Promise.resolve(); },
     bumpView: function (id) {
       MEM = MEM.map(function (p) { return p.id === id ? Object.assign({}, p, { views: (p.views || 0) + 1 }) : p; });
       window.DEMO.props = MEM;
@@ -1823,12 +1833,12 @@ window.APP_CONFIG = {
                     return '<option value="' + p[0] + '"' + ((o.plan || "basic") === p[0] ? " selected" : "") + ">" + p[1] + "</option>";
                   }).join("") + "</select>") +
               (gift ? '<button class="minibtn ok" onclick="A.extend(\'' + o.id + '\')">مدّ ٣ شهور</button>' : "") +
-              '<select class="sel" id="pk_' + o.id + '">' + PKGS.map(function (p) {
-                return '<option value="' + p.k + '">' + p.label + "</option>";
-              }).join("") + "</select>" +
+              '<input class="sel" id="qn_' + o.id + '" type="number" min="1" max="500" inputmode="numeric" placeholder="عدد الإعلانات" style="width:130px">' +
+              '<input class="sel" id="qr_' + o.id + '" placeholder="السبب (اختياري)" style="width:140px">' +
               '<button class="minibtn ok" onclick="A.addCredits(\'' + o.id + '\')">إضافة رصيد</button>' +
               '<button class="minibtn ok" onclick="A.setStatus(\'' + o.id + "','active')\">تفعيل</button>" +
               '<button class="minibtn stop" onclick="A.setStatus(\'' + o.id + "','suspended')\">إيقاف</button>" +
+              '<button class="minibtn stop" style="border-color:#7a2f2f;color:#ff9c9c" onclick="A.delOffice(\'' + o.id + '\')">حذف</button>' +
               "</div></div>";
           }).join("") + "</div>"
         : '<div class="empty"><b>مفيش مكاتب لسه</b>أول مكتب يسجل هيتعمل «قيد التفعيل» وهيظهر هنا.</div>') +
@@ -1959,6 +1969,7 @@ window.APP_CONFIG = {
               (phone ? '<a class="wa" href="https://wa.me/' + phone + "?text=" + encodeURIComponent("السلام عليكم " + (l.name || "") + "، بخصوص طلبك في تطبيق الفرسان") + '" target="_blank" rel="noopener">واتساب العميل</a>' : "") +
               '<button onclick="A.leadSent(\'' + esc(l.id) + '\')">مرسل</button>' +
               '<button onclick="A.leadAssign(\'' + esc(l.id) + '\')">موزع للمكتب</button>' +
+              '<button style="border-color:#7a2f2f;color:#ff9c9c" onclick="A.delLead(\'' + esc(l.id) + '\')">حذف</button>' +
               "</div></div>";
           }).join("")
         : '<div class="empty"><b>مفيش طلبات لسه</b>أول ما حد يدوس «أنا مهتم» هيظهر هنا.</div>') +
@@ -2037,14 +2048,19 @@ window.APP_CONFIG = {
         .catch(function (e) { UI.toast(AUTH.arError(e)); });
     },
     addCredits: function (id) {
-      var sel = el("pk_" + id);
-      var key = sel ? sel.value : "small";
-      var p = null;
-      PKGS.forEach(function (x) { if (x.k === key) p = x; });
-      if (!p) return;
-      UI.confirmBox("إضافة رصيد: " + p.label + "؟\nهيتضاف " + UI.num(p.n) + " إعلان، كل إعلان " + UI.num(p.days) + " يوم، والرصيد صالح ٣ شهور.", "إضافة", false).then(function (ok) {
+      var nEl = el("qn_" + id), rEl = el("qr_" + id);
+      var count = Math.round(Number(nEl ? nEl.value : 0) || 0);
+      var reason = String(rEl ? rEl.value : "").trim();
+      if (!count || count < 1 || count > 500) {
+        UI.toast("اكتب عدد إعلانات من ١ لـ ٥٠٠");
+        if (nEl) nEl.focus();
+        return;
+      }
+      UI.confirmBox("إضافة " + UI.num(count) + " إعلان للمكتب؟" + (reason ? "\nالسبب: " + reason : "") + "\nكل إعلان صالح ٣٠ يوم، والرصيد كله صالح ٣ شهور.", "إضافة", false).then(function (ok) {
         if (!ok) return;
-        DB.adminAddCredits(id, p.days, p.n, p.imgs, p.k).then(function () {
+        DB.adminAddCredits(id, 30, count, 5, reason).then(function () {
+          if (nEl) nEl.value = "";
+          if (rEl) rEl.value = "";
           return loadCredits();
         }).then(function () { UI.toast("اتضاف الرصيد"); })
           .catch(function (e) { UI.toast(AUTH.arError(e)); });
@@ -2061,6 +2077,23 @@ window.APP_CONFIG = {
   };
   A.migrateDry = migrateDry;
   A.migrateRun = migrateRun;
+  A.delOffice = function (id) {
+    var o = (S.offices || []).filter(function (x) { return x.id === id; })[0] || {};
+    UI.confirmBox("حذف المكتب «" + (o.name || id) + "» نهائيًا؟\nهيتشال من اللوحة خالص.", "حذف", true).then(function (ok) {
+      if (!ok) return;
+      DB.adminDeleteOffice(id).then(loadAll)
+        .then(function () { UI.toast("اتحذف المكتب"); })
+        .catch(function (e) { UI.toast((AUTH.arError && AUTH.arError(e)) || "مش مسموح بالحذف من غير قاعدة حذف للمكاتب"); });
+    });
+  };
+  A.delLead = function (id) {
+    UI.confirmBox("حذف الطلب نهائيًا؟", "حذف", true).then(function (ok) {
+      if (!ok) return;
+      DB.adminDeleteLead(id).then(function () { return DB.adminListLeads(200); })
+        .then(function (rows) { S.leads = rows; render(); UI.toast("اتحذف الطلب"); })
+        .catch(function (e) { UI.toast((AUTH.arError && AUTH.arError(e)) || "مش مسموح بالحذف"); });
+    });
+  };
   A.leadSent = function (id) {
     DB.adminSetLead(id, { status: "مرسل", sentAt: window.FB.ts() }).then(function () {
       return DB.adminListLeads(200);
@@ -2108,7 +2141,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0915";
+  window.__BUILD = "20261231-1350";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
