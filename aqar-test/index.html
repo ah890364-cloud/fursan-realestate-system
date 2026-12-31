@@ -3202,7 +3202,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       officeId: l.officeId || "", officeName: l.officeName || ""
     }).then(function () {
       M.closeLead();
-      UI.toast("تم إرسال طلبك");
+      UI.toast("تم إرسال طلبك — المكتب هيتواصل معاك في أقرب وقت", 4200);
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = "ابعت الطلب";
       box.textContent = AUTH.arError(e); box.className = "err show";
@@ -3345,7 +3345,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1305";
+  window.__BUILD = "20261231-1335";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

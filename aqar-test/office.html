@@ -1797,6 +1797,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var clean = Object.assign({}, patch, { updatedAt: window.FB.ts() });
     return itemsCol(officeId).doc(id).update(clean);
   }
+  function deleteItem(officeId, id) {
+    return itemsCol(officeId).doc(id).delete();
+  }
 
   function listMarket(slug, max) {
     var q = db().collection(COL_PROPS)
@@ -2199,6 +2202,18 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       createdAt: window.FB.ts()
     });
   }
+  /* طلبات المكتب: اللي الأدمن وزّعها على المكتب ده بس (assignedTo = uid) */
+  function listOfficeLeads(officeId) {
+    return db().collection(COL_LEADS).where("assignedTo", "==", officeId).get().then(function (q) {
+      var out = [];
+      q.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); });
+      return out.sort(function (a, b) {
+        var ta = a.assignedAt && a.assignedAt.seconds ? a.assignedAt.seconds : 0;
+        var tb = b.assignedAt && b.assignedAt.seconds ? b.assignedAt.seconds : 0;
+        return tb - ta;
+      });
+    });
+  }
   function adminListLeads(limit) {
     return db().collection(COL_LEADS).orderBy("createdAt", "desc").limit(limit || 100).get()
       .then(function (q) { var out = []; q.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); }); return out; });
@@ -2228,6 +2243,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     listItems: listItems,
     createItem: createItem,
     updateItem: updateItem,
+    deleteItem: deleteItem,
+    listOfficeLeads: listOfficeLeads,
     listMarket: listMarket,
     getProperty: getProperty,
     createProperty: createProperty,
@@ -2967,7 +2984,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function publish() {
     if (!S.draft) return;
     var wantPublish = (S.office && S.office.status === "active");
-    if (wantPublish && (!S.draft.images || !S.draft.images.length)) {
+    if (wantPublish && !S.editingId && (!S.draft.images || !S.draft.images.length)) {
       UI.toast("ضيف صورة واحدة على الأقل قبل النشر");
       return;
     }
@@ -3266,6 +3283,42 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     });
   }
 
+  /* ---------------- طلبات المكتب ---------------- */
+  function officeLeadCard(l) {
+    var st = l.status || "جديد";
+    var when = l.assignedAt && l.assignedAt.seconds ? UI.fmtDate(new Date(l.assignedAt.seconds * 1000)) : "";
+    var phone = String(l.phone || "").replace(/[^0-9]/g, "");
+    return '<div class="minicard" style="display:block">' +
+      '<div class="mc-b">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+      '<div class="t" style="flex:1">' + esc(l.name || "عميل") + "</div>" +
+      '<span class="itemstat" style="margin:0;padding:2px 10px">' + esc(st) + "</span></div>" +
+      '<div style="font-size:11.5px;color:var(--dim);margin-top:4px;direction:ltr;text-align:end">' + esc(l.phone || "") + "</div>" +
+      '<div style="font-size:12px;color:#cfc7b6;margin-top:6px">العقار: ' + esc(l.propTitle || l.propRef || "—") + (l.propRef ? " · كود " + esc(l.propRef) : "") + "</div>" +
+      (l.budget ? '<div style="font-size:12px;color:var(--dim);margin-top:3px">الميزانية: ' + esc(l.budget) + "</div>" : "") +
+      (l.viewAt ? '<div style="font-size:12px;color:var(--dim);margin-top:3px">وقت المعاينة: ' + esc(l.viewAt) + "</div>" : "") +
+      (when ? '<div style="font-size:11.5px;color:var(--dim);margin-top:3px">اتوزّع: ' + esc(when) + "</div>" : "") +
+      "</div>" +
+      (phone ? '<div class="itembtn" style="margin-top:9px"><a class="btnwa" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/' + phone + "?text=" + encodeURIComponent("السلام عليكم " + (l.name || "") + "، بخصوص طلبك على " + (l.propTitle || "العقار")) + '" target="_blank" rel="noopener">واتساب العميل</a></div>' : "") +
+      "</div>";
+  }
+  function leadsOfficeView() {
+    document.body.className = "hasnav";
+    el("app").innerHTML = dataHeader("الطلبات", "طلبات «أنا مهتم» على عقارات " + ((S.office && S.office.name) || "المكتب"), false) +
+      '<div class="wrap"><div id="oleads"><div class="empty">جاري التحميل…</div></div></div>' + bottomNav("account");
+    DB.listOfficeLeads(S.uid).then(function (rows) {
+      S.oleads = rows;
+      var box = el("oleads");
+      if (!box) return;
+      box.innerHTML = rows.length
+        ? rows.map(officeLeadCard).join("")
+        : '<div class="empty"><b>مفيش طلبات لسه</b>أول ما الأدمن يوزّع طلب على المكتب هيظهر هنا.</div>';
+    }).catch(function () {
+      var box = el("oleads");
+      if (box) box.innerHTML = '<div class="empty"><b>الطلبات مش متاحة دلوقتي</b>محتاجة تفعيل صلاحية القراءة من إعدادات المشروع.</div>';
+    });
+  }
+
   /* ---------------- الإحصائيات ---------------- */
   function statsView() {
     var total = S.props.length;
@@ -3360,6 +3413,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<button class="' + (tab === "buyer" ? "on" : "") + '" data-tab="buyer" onclick="O.itemsTab(this.getAttribute(\'data-tab\'))">مشتريين</button>' +
       "</div>" +
       '<div class="actions" style="grid-template-columns:1fr;margin-top:10px"><button class="btn-gold" onclick="O.startItem()">إضافة عنصر</button></div>' +
+      '<div class="actions" style="grid-template-columns:1fr;margin-top:8px"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
       '<div id="dlist" style="margin-top:12px"><div class="empty">جاري التحميل…</div></div>' +
       "</div>" + bottomNav("account");
     loadItems();
@@ -3406,7 +3460,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         : (pub
           ? '<div class="itemstat" style="margin-top:9px;display:block;text-align:center">منشور في السوق</div>'
           : '<div class="itembtn"><button class="btn-gold sm" style="width:100%" data-id="' + esc(it.id) + '" onclick="O.publishItemEl(this)">نشر</button></div>')) +
-      "</div>";
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+      '<button class="btn-edit" style="height:42px;font-size:13.5px;flex:1" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">تعديل</button>' +
+      '<button class="btn-del" style="height:42px;font-size:13.5px;flex:0 0 96px" data-id="' + esc(it.id) + '" onclick="O.delItemEl(this)">حذف</button>' +
+      "</div></div>";
   }
 
   function renderItemsList() {
@@ -3772,6 +3829,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<div class="upsell"><b>عندك كود تفعيل؟</b><span>حوّل حسابك لمكتب: لينك خاص، عقارات أكتر، إحصائيات، وباقات.</span>' +
         '<button class="btn-gold" onclick="location.href=\'login.html?upgrade=1\'">تحويل لمكتب</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/data\')">بياناتي</button></div>' +
+      '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-gold" onclick="O.go(\'#/plans\')">الباقات والرصيد</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/hidden\')">العقارات المخفية</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-del" onclick="O.logout()">تسجيل الخروج</button></div>' +
@@ -3787,6 +3845,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="metarow"><span>تليفون</span><b>' + esc(o.phone || "—") + "</b></div></div>" +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.copyLink(\'' + link + '\')">انسخ لينك ' + orgWord() + '</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/data\')">بياناتي</button></div>' +
+      '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/plans\')">الباقات والاشتراك</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/hidden\')">العقارات المخفية</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.openMarket()">افتح صفحة السوق</button></div>' +
@@ -3870,6 +3929,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     }
     if (h.indexOf("#/data/new") === 0) { itemFormView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/data") === 0) { itemsView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/leads") === 0) { leadsOfficeView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/market/map") === 0) { marketMapView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/market") === 0) { marketView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/stats") === 0) { statsView(); window.scrollTo(0, 0); return; }
@@ -4056,6 +4116,25 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       O.itemDraft = S.itemDraft;
       if (location.hash.indexOf("#/data/edit") === 0) itemFormView(); else location.hash = "#/data/edit";
     },
+    delItemEl: function (btn) {
+      var id = btn.getAttribute("data-id") || "";
+      var it = null;
+      (S.items || []).forEach(function (x) { if (x.id === id) it = x; });
+      if (!it) return;
+      var label = isBuyer(it) ? (it.name || "المشتري") : itemTitle(it);
+      UI.confirmBox("متأكد إنك عايز تحذف «" + label + "»؟ الحذف نهائي.", "حذف", true).then(function (ok) {
+        if (!ok) return;
+        btn.disabled = true; btn.textContent = "بيحذف…";
+        DB.deleteItem(S.uid, id).then(function () {
+          S.items = (S.items || []).filter(function (x) { return x.id !== id; });
+          UI.toast("اتحذف");
+          renderItemsList();
+        }).catch(function (e) {
+          btn.disabled = false; btn.textContent = "حذف";
+          UI.toast(AUTH.arError(e));
+        });
+      });
+    },
     shareCardEl: function (btn) {
       var id = btn.getAttribute("data-id") || "";
       var it = null;
@@ -4180,7 +4259,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1305";
+  window.__BUILD = "20261231-1335";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

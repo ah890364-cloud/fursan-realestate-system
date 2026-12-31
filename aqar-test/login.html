@@ -947,7 +947,11 @@ window.APP_CONFIG = {
     return batch.commit()
       .then(function () { return getOffice(uid); })
       .catch(function (e) {
-        if (e && (e.code === "permission-denied" || e.code === "not-found")) throw new Error("CODE_INVALID");
+        if (e && (e.code === "permission-denied" || e.code === "not-found")) {
+          var u = auth().currentUser;
+          if (u && !u.emailVerified) throw new Error("EMAIL_NOT_VERIFIED");
+          throw new Error("CODE_INVALID");
+        }
         throw e;
       });
   }
@@ -972,7 +976,11 @@ window.APP_CONFIG = {
     return batch.commit()
       .then(function () { return getOffice(uid); })
       .catch(function (e) {
-        if (e && (e.code === "permission-denied" || e.code === "not-found")) throw new Error("CODE_INVALID");
+        if (e && (e.code === "permission-denied" || e.code === "not-found")) {
+          var u = auth().currentUser;
+          if (u && !u.emailVerified) throw new Error("EMAIL_NOT_VERIFIED");
+          throw new Error("CODE_INVALID");
+        }
         throw e;
       });
   }
@@ -1913,6 +1921,7 @@ window.APP_CONFIG = {
   function signupFailMsg(e) {
     if (e && e.message === "SLUG_TAKEN") return "لينك المكتب ده محجوز — جرّب اسم تاني من صفحة الحساب.";
     if (e && e.message === "CODE_USED") return "كود التفعيل ده اتستخدم قبل كده. كلمنا على واتساب.";
+    if (e && e.message === "EMAIL_NOT_VERIFIED") return "فعّل إيميلك الأول من اللينك اللي وصلك، وبعدها ارجع وأكمل.";
     if (e && e.message === "CODE_INVALID") return "كود التفعيل مش صح. راجع الكود مع الفرسان.";
     return AUTH.arError(e);
   }
