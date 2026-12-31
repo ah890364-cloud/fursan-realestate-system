@@ -2638,7 +2638,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '</nav>';
     }
     return '<nav class="bnav">' +
-      '<button class="tab' + (active === "market" ? " on" : "") + '" onclick="O.go(\'#/market\')">' + ICONS.market + 'السوق</button>' +
+      '<button class="tab' + (active === "market" ? " on" : "") + '" onclick="O.go(\'#/market\')">' + ICONS.market + 'السوق المفتوح</button>' +
       '<button class="tab' + (active === "home" ? " on" : "") + '" onclick="O.go(\'#/\')">' + ICONS.home + 'عقاراتي</button>' +
       '<button class="tab' + (active === "map" ? " on" : "") + '" onclick="O.go(\'#/map\')">' + ICONS.pin + 'الخريطة</button>' +
       '<div class="fslot"><button class="fab" onclick="O.startPost()" aria-label="إضافة عقار">' + ICONS.plus + '</button></div>' +
@@ -4113,7 +4113,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1150";
+  window.__BUILD = "20261231-1205";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
