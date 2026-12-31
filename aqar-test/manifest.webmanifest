@@ -22,6 +22,11 @@
       "src": "./icon-1024.png",
       "sizes": "1024x1024",
       "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-58.png",
+      "sizes": "58x58",
+      "type": "image/png"
     }
   ]
 }
