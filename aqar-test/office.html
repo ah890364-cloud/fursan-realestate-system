@@ -1099,7 +1099,10 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .planslink:active{background:#1b1710}
 
 /* ===== لوجو الهيدر أكبر ===== */
-.logo.hlogo{width:62px;height:62px;border-radius:16px;padding:2px}
+.logo.hlogo{width:auto;height:64px;background:none;border:0;border-radius:0;padding:0;overflow:visible;position:relative}
+.logo.hlogo img{height:64px;width:auto;object-fit:contain;filter:drop-shadow(0 0 10px rgba(240,214,154,.30)) saturate(1.12) brightness(1.04)}
+.logo.hlogo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 32%,rgba(255,244,214,.85) 50%,rgba(255,255,255,0) 68%);background-size:260% 100%;animation:goldshine 7s linear infinite;-webkit-mask-image:url(../img/logo-official.png);mask-image:url(../img/logo-official.png);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;mix-blend-mode:screen;pointer-events:none;opacity:.85}
+@media (prefers-reduced-motion: reduce){.logo.hlogo::after{animation:none;opacity:0}}
 .top .topin{min-height:74px;align-items:center}
 .brand b{font-size:18px}
 
@@ -3183,7 +3186,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0420"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0422"); });
       });
     }
   };
@@ -3229,7 +3232,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0420";
+  window.__BUILD = "20261231-0422";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
