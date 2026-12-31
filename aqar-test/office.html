@@ -3184,7 +3184,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0855"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0900"); });
       });
     }
   };
@@ -3199,7 +3199,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     AUTH.requireUser().then(function (u) {
       S.uid = u.uid;
       DB.getOffice(u.uid).then(function (office) {
-        if (!office) { location.replace("login.html?setup=1"); return; }
+        if (!office) {
+          var cfgUid = (window.APP_CONFIG && window.APP_CONFIG.adminUid) || "";
+          location.replace(cfgUid && u.uid === cfgUid ? "admin.html" : "login.html?setup=1");
+          return;
+        }
         S.office = office;
         O.office = office;
         return DB.sweepExpired(u.uid).catch(function () { return 0; }).then(function () {
@@ -3232,7 +3236,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0855";
+  window.__BUILD = "20261231-0900";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

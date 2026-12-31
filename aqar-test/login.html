@@ -1657,6 +1657,7 @@ window.APP_CONFIG = {
       "</div>" +
       '<div class="authcard">' + tabsHtml + typeSel + body +
       (upgradeMode ? '<button class="authlink" onclick="location.href=\'office.html\'">رجوع للتطبيق</button>' : "") +
+      (setupOnly ? '<button class="authlink" onclick="AUTH.signOut().then(function () { location.replace(\'login.html\'); })">تسجيل الخروج</button>' : "") +
       "</div></div>";
 
     if (!setupOnly && !upgradeMode && !completing) {
@@ -1730,7 +1731,7 @@ window.APP_CONFIG = {
     if (b) { b.textContent = msg; b.style.display = "block"; } else UI.toast(msg);
   }
   function finishSignup(p) {
-    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0855"); });
+    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0900"); });
   }
   function signupFailMsg(e) {
     if (e && e.message === "SLUG_TAKEN") return "لينك المكتب ده محجوز — جرّب اسم تاني من صفحة الحساب.";
@@ -1760,7 +1761,7 @@ window.APP_CONFIG = {
     };
     el("vlogout").onclick = function () {
       clearPending();
-      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0855"); });
+      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0900"); });
     };
     el("vresend").onclick = function () {
       AUTH.sendVerify(AUTH.current()).then(function () { UI.toast("بعتنالك لينك تاني على الإيميل"); })
@@ -1768,7 +1769,7 @@ window.APP_CONFIG = {
     };
     el("vcheck").onclick = function () {
       var u = AUTH.current();
-      if (!u) { location.replace("login.html?v=20261231-0855"); return; }
+      if (!u) { location.replace("login.html?v=20261231-0900"); return; }
       el("vcheck").disabled = true;
       u.reload().then(function () {
         if (!u.emailVerified) { el("vcheck").disabled = false; showErr2("الإيميل لسه مش مفعّل — افتح اللينك اللي بعتناه الأول."); return; }
@@ -1803,6 +1804,9 @@ window.APP_CONFIG = {
   }
 
   function afterAuth(user) {
+    /* حساب المالك مالوش مستند مكتب — بيدخل اللوحة على طول */
+    var cfgUid = (window.APP_CONFIG && window.APP_CONFIG.adminUid) || "";
+    if (cfgUid && user.uid === cfgUid) { clearPending(); location.replace("admin.html?v=20261231-0900"); return Promise.resolve(); }
     return DB.getOffice(user.uid).then(function (office) {
       if (office) { clearPending(); location.replace(nextUrl()); return; }
       var pending = readPending(user.uid);
@@ -1962,7 +1966,7 @@ window.APP_CONFIG = {
       DB.slugAvailable(slug).then(function (ok) {
         if (!ok) throw new Error("SLUG_TAKEN");
         return DB.upgradeToOffice(u.uid, { code: code, name: name, slug: slug, whatsapp: wa });
-      }).then(function () { location.replace("office.html?v=20261231-0855"); })
+      }).then(function () { location.replace("office.html?v=20261231-0900"); })
         .catch(function (e) {
           busy(false, "تحويل الحساب لمكتب");
           if (e && e.message === "SLUG_TAKEN") showErr("لينك المكتب ده محجوز — جرّب اسم تاني.");
@@ -2020,7 +2024,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0855";
+  window.__BUILD = "20261231-0900";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
