@@ -271,10 +271,13 @@ service cloud.firestore {
     /* ================= العقارات ================= */
     match /properties/{propId} {
 
-      /* قراءة عامة: منشور + المكتب مفعّل (حالته الحقيقية) + لسه في المدة */
+      /* قراءة عامة: منشور + المكتب مفعّل + لسه في المدة.
+         ملاحظة مهمة: مينفعش نستخدم get() جوه قاعدة قراءة قائمة (list) — Firebase بيرفض
+         استعلام السوق كله. فبنعتمد على officeStatus المنسوخ، والمالك بيزامنه على كل عقارات
+         المكتب أول ما يغيّر حالة الحساب (DB.adminSetOffice -> syncAllProps). */
       allow read: if (
           resource.data.status == 'published'
-          && officeActive(resource.data.officeId)
+          && resource.data.officeStatus == 'active'
           && resource.data.expiresAt > request.time
         )
         || isOwner(resource.data.officeId)
