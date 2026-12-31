@@ -1,0 +1,128 @@
+--- a/aqar-test/index.html
++++ b/aqar-test/index.html
+@@ -1348,6 +1348,7 @@
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
++<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check-compat.js"></script>
+ <script>
+ /* إعدادات التطبيق — أي مفتاح هنا مفتاح عام (public) زي أي تطبيق ويب على Firebase.
+    المفتاح السري الوحيد (Cloudinary API secret) لا يوضع هنا أبدًا. */
+@@ -1381,7 +1382,8 @@
+ 
+   /* App Check (reCAPTCHA v3) — حط الـsite key هنا. فاضي = App Check مقفول.
+      لسه Monitoring مش Enforce: لو المفتاح غلط الطلبات بتفضل شغالة. */
+-  appCheckSiteKey: "",
++  /* مفتاح reCAPTCHA Enterprise (Fraud Defense) — مشروع farsan-aqar-test، دومين ah890364-cloud.github.io */
++  appCheckSiteKey: "6LcKelUuAAAAACpHiskxRftep4CAt_Hn-58e8r4w",
+ 
+   /* للاختبار المحلي فقط: true يشغّل المحاكي (emulator) بدل السيرفر الحقيقي */
+   useEmulator: false,
+@@ -1439,7 +1441,10 @@
+        سايبه Monitoring مش Enforce لحد ما نتأكد إن كل الطلبات بتعدي. */
+     if (C.appCheckSiteKey && firebase.appCheck) {
+       try {
+-        firebase.appCheck().activate(C.appCheckSiteKey, true);
++        firebase.appCheck().activate(
++          new firebase.appCheck.ReCaptchaEnterpriseProvider(C.appCheckSiteKey),
++          true /* isTokenAutoRefreshEnabled */
++        );
+         window.APP_CHECK_ON = true;
+       } catch (e) { window.APP_CHECK_ON = false; }
+     }
+--- a/aqar-test/office.html
++++ b/aqar-test/office.html
+@@ -1361,6 +1361,7 @@
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
++<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check-compat.js"></script>
+ <script>
+ /* إعدادات التطبيق — أي مفتاح هنا مفتاح عام (public) زي أي تطبيق ويب على Firebase.
+    المفتاح السري الوحيد (Cloudinary API secret) لا يوضع هنا أبدًا. */
+@@ -1394,7 +1395,8 @@
+ 
+   /* App Check (reCAPTCHA v3) — حط الـsite key هنا. فاضي = App Check مقفول.
+      لسه Monitoring مش Enforce: لو المفتاح غلط الطلبات بتفضل شغالة. */
+-  appCheckSiteKey: "",
++  /* مفتاح reCAPTCHA Enterprise (Fraud Defense) — مشروع farsan-aqar-test، دومين ah890364-cloud.github.io */
++  appCheckSiteKey: "6LcKelUuAAAAACpHiskxRftep4CAt_Hn-58e8r4w",
+ 
+   /* للاختبار المحلي فقط: true يشغّل المحاكي (emulator) بدل السيرفر الحقيقي */
+   useEmulator: false,
+@@ -1452,7 +1454,10 @@
+        سايبه Monitoring مش Enforce لحد ما نتأكد إن كل الطلبات بتعدي. */
+     if (C.appCheckSiteKey && firebase.appCheck) {
+       try {
+-        firebase.appCheck().activate(C.appCheckSiteKey, true);
++        firebase.appCheck().activate(
++          new firebase.appCheck.ReCaptchaEnterpriseProvider(C.appCheckSiteKey),
++          true /* isTokenAutoRefreshEnabled */
++        );
+         window.APP_CHECK_ON = true;
+       } catch (e) { window.APP_CHECK_ON = false; }
+     }
+--- a/aqar-test/login.html
++++ b/aqar-test/login.html
+@@ -614,6 +614,7 @@
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
++<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check-compat.js"></script>
+ <script>
+ /* إعدادات التطبيق — أي مفتاح هنا مفتاح عام (public) زي أي تطبيق ويب على Firebase.
+    المفتاح السري الوحيد (Cloudinary API secret) لا يوضع هنا أبدًا. */
+@@ -647,7 +648,8 @@
+ 
+   /* App Check (reCAPTCHA v3) — حط الـsite key هنا. فاضي = App Check مقفول.
+      لسه Monitoring مش Enforce: لو المفتاح غلط الطلبات بتفضل شغالة. */
+-  appCheckSiteKey: "",
++  /* مفتاح reCAPTCHA Enterprise (Fraud Defense) — مشروع farsan-aqar-test، دومين ah890364-cloud.github.io */
++  appCheckSiteKey: "6LcKelUuAAAAACpHiskxRftep4CAt_Hn-58e8r4w",
+ 
+   /* للاختبار المحلي فقط: true يشغّل المحاكي (emulator) بدل السيرفر الحقيقي */
+   useEmulator: false,
+@@ -705,7 +707,10 @@
+        سايبه Monitoring مش Enforce لحد ما نتأكد إن كل الطلبات بتعدي. */
+     if (C.appCheckSiteKey && firebase.appCheck) {
+       try {
+-        firebase.appCheck().activate(C.appCheckSiteKey, true);
++        firebase.appCheck().activate(
++          new firebase.appCheck.ReCaptchaEnterpriseProvider(C.appCheckSiteKey),
++          true /* isTokenAutoRefreshEnabled */
++        );
+         window.APP_CHECK_ON = true;
+       } catch (e) { window.APP_CHECK_ON = false; }
+     }
+--- a/aqar-test/admin.html
++++ b/aqar-test/admin.html
+@@ -616,6 +616,7 @@
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
++<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check-compat.js"></script>
+ <script>
+ /* إعدادات التطبيق — أي مفتاح هنا مفتاح عام (public) زي أي تطبيق ويب على Firebase.
+    المفتاح السري الوحيد (Cloudinary API secret) لا يوضع هنا أبدًا. */
+@@ -649,7 +650,8 @@
+ 
+   /* App Check (reCAPTCHA v3) — حط الـsite key هنا. فاضي = App Check مقفول.
+      لسه Monitoring مش Enforce: لو المفتاح غلط الطلبات بتفضل شغالة. */
+-  appCheckSiteKey: "",
++  /* مفتاح reCAPTCHA Enterprise (Fraud Defense) — مشروع farsan-aqar-test، دومين ah890364-cloud.github.io */
++  appCheckSiteKey: "6LcKelUuAAAAACpHiskxRftep4CAt_Hn-58e8r4w",
+ 
+   /* للاختبار المحلي فقط: true يشغّل المحاكي (emulator) بدل السيرفر الحقيقي */
+   useEmulator: false,
+@@ -707,7 +709,10 @@
+        سايبه Monitoring مش Enforce لحد ما نتأكد إن كل الطلبات بتعدي. */
+     if (C.appCheckSiteKey && firebase.appCheck) {
+       try {
+-        firebase.appCheck().activate(C.appCheckSiteKey, true);
++        firebase.appCheck().activate(
++          new firebase.appCheck.ReCaptchaEnterpriseProvider(C.appCheckSiteKey),
++          true /* isTokenAutoRefreshEnabled */
++        );
+         window.APP_CHECK_ON = true;
+       } catch (e) { window.APP_CHECK_ON = false; }
+     }
