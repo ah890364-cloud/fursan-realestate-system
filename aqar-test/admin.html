@@ -1438,9 +1438,6 @@ window.APP_CONFIG = {
   function adminDeleteLead(id) {
     return db().collection(COL_LEADS).doc(id).delete();
   }
-  function adminDeleteOffice(officeId) {
-    return db().collection(COL_OFFICES).doc(officeId).delete();
-  }
 
   window.DB = {
     adminCreateCodes: adminCreateCodes,
@@ -1475,8 +1472,7 @@ window.APP_CONFIG = {
     createLead: createLead,
     adminListLeads: adminListLeads,
     adminSetLead: adminSetLead,
-    adminDeleteLead: adminDeleteLead,
-    adminDeleteOffice: adminDeleteOffice
+    adminDeleteLead: adminDeleteLead
   };
 })();
 
@@ -1698,7 +1694,6 @@ window.APP_CONFIG = {
       OFFICES.forEach(function (o) { if (o.id === id) Object.assign(o, patch); });
       return Promise.resolve();
     },
-    adminDeleteOffice: function () { return Promise.resolve(); },
     adminDeleteLead: function () { return Promise.resolve(); },
     bumpView: function (id) {
       MEM = MEM.map(function (p) { return p.id === id ? Object.assign({}, p, { views: (p.views || 0) + 1 }) : p; });
@@ -1837,8 +1832,7 @@ window.APP_CONFIG = {
               '<input class="sel" id="qr_' + o.id + '" placeholder="السبب (اختياري)" style="width:140px">' +
               '<button class="minibtn ok" onclick="A.addCredits(\'' + o.id + '\')">إضافة رصيد</button>' +
               '<button class="minibtn ok" onclick="A.setStatus(\'' + o.id + "','active')\">تفعيل</button>" +
-              '<button class="minibtn stop" onclick="A.setStatus(\'' + o.id + "','suspended')\">إيقاف</button>" +
-              '<button class="minibtn stop" style="border-color:#7a2f2f;color:#ff9c9c" onclick="A.delOffice(\'' + o.id + '\')">حذف</button>' +
+              '<button class="minibtn stop" onclick="A.setStatus(\'' + o.id + "','suspended')\">إيقاف المكتب</button>" +
               "</div></div>";
           }).join("") + "</div>"
         : '<div class="empty"><b>مفيش مكاتب لسه</b>أول مكتب يسجل هيتعمل «قيد التفعيل» وهيظهر هنا.</div>') +
@@ -2026,8 +2020,11 @@ window.APP_CONFIG = {
       });
     },
     setStatus: function (id, status) {
-      var label = status === "active" ? "تفعيل المكتب" : "إيقاف المكتب";
-      UI.confirmBox(label + "؟", status === "active" ? "تفعيل" : "إيقاف", status !== "active").then(function (ok) {
+      var o = (S.offices || []).filter(function (x) { return x.id === id; })[0] || {};
+      var msg = status === "active"
+        ? "تفعيل المكتب «" + (o.name || id) + "»؟\nإعلاناته هترجع تظهر في السوق."
+        : "إيقاف المكتب «" + (o.name || id) + "»؟\nإعلاناته هتختفي من السوق، والبيانات هتفضل موجودة زي ما هي.";
+      UI.confirmBox(msg, status === "active" ? "تفعيل" : "إيقاف", status !== "active").then(function (ok) {
         if (!ok) return;
         DB.adminSetOffice(id, { status: status }).then(loadAll)
           .then(function () { UI.toast(status === "active" ? "اتفعّل" : "اتوقف"); })
@@ -2077,15 +2074,6 @@ window.APP_CONFIG = {
   };
   A.migrateDry = migrateDry;
   A.migrateRun = migrateRun;
-  A.delOffice = function (id) {
-    var o = (S.offices || []).filter(function (x) { return x.id === id; })[0] || {};
-    UI.confirmBox("حذف المكتب «" + (o.name || id) + "» نهائيًا؟\nهيتشال من اللوحة خالص.", "حذف", true).then(function (ok) {
-      if (!ok) return;
-      DB.adminDeleteOffice(id).then(loadAll)
-        .then(function () { UI.toast("اتحذف المكتب"); })
-        .catch(function (e) { UI.toast((AUTH.arError && AUTH.arError(e)) || "مش مسموح بالحذف من غير قاعدة حذف للمكاتب"); });
-    });
-  };
   A.delLead = function (id) {
     UI.confirmBox("حذف الطلب نهائيًا؟", "حذف", true).then(function (ok) {
       if (!ok) return;
@@ -2141,7 +2129,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1350";
+  window.__BUILD = "20261231-1610";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
