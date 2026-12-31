@@ -3411,6 +3411,18 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function itemLabel(it) {
     return isBuyer(it) ? (it.name || "مشتري") : ((it.type || "عقار") + " — " + (it.district || ""));
   }
+  /* اسم العنصر بنفس صيغة نص التنبيه: «شقة بدر» */
+  function itemShortLabel(it) {
+    if (isBuyer(it)) return it.name || "مشتري";
+    return ((it.type || "عقار") + " " + (it.district || "")).replace(/\s+$/, "");
+  }
+  var AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  /* يوم وشهر بالعربي — اليوم بيتحسب من التاريخ نفسه (getDate) */
+  function dayMonth(v) {
+    var d = toDate(v);
+    if (!d) return "";
+    return UI.num(d.getDate()) + " " + AR_MONTHS[d.getMonth()];
+  }
   function shortDate(v) {
     var d = toDate(v);
     if (!d) return "";
@@ -3449,7 +3461,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       rows.push('<div class="ar" data-id="' + esc(x.it.id) + '" onclick="O.openItemEl(this)"><span class="dot red"></span><span>متابعة مستحقة: <b>' + esc(itemLabel(x.it)) + "</b> — " + esc(fmtFollow(x.at)) + "</span></div>");
     });
     a.stale.slice(0, 3).forEach(function (x) {
-      rows.push('<div class="ar" data-id="' + esc(x.it.id) + '" onclick="O.openItemEl(this)"><span class="dot"></span><span>من غير متابعة من <b>' + esc(shortDate(x.since)) + "</b> — " + esc(itemLabel(x.it)) + "</span></div>");
+      rows.push('<div class="ar" data-id="' + esc(x.it.id) + '" onclick="O.openItemEl(this)"><span class="dot"></span><span>ماتابعتش <b>' + esc(itemShortLabel(x.it)) + "</b> من <b>" + esc(dayMonth(x.since)) + "</b></span></div>");
     });
     a.soon.slice(0, 3).forEach(function (x) {
       rows.push('<div class="ar"><span class="dot"></span><span>إعلان بينتهي <b>' + esc(shortDate(x.at)) + "</b> — " + esc(x.p.title || "") + "</span></div>");
@@ -4358,7 +4370,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1540";
+  window.__BUILD = "20261231-1610";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
