@@ -532,6 +532,48 @@ html,body{background:var(--sbg)}
 .vactions{display:flex;gap:var(--sp2);justify-content:center;margin-top:var(--sp1)}
 .vactions .authlink{margin-top:0;width:auto}
 
+/* ================= توحيد باقي الشاشات على التوكنز ================= */
+:root{--bg:#0A0A0B;--card:#141416;--line:rgba(201,162,39,.22);--line2:rgba(201,162,39,.22);--gold:#C9A227;--gold2:#E8C766;--text:#F5F1E8;--muted:#9A958C;--dim:#9A958C}
+.top{background:rgba(10,10,11,.96);border-bottom:1px solid var(--sline)}
+.iconbtn{background:#141416;border:1px solid var(--sline);color:var(--sgold2);border-radius:14px}
+.card{background:var(--scard);border:1px solid var(--sline);border-radius:16px}
+.stat{background:var(--scard);border:1px solid var(--sline);border-radius:16px}
+.vlist{background:var(--scard);border:1px solid var(--sline);border-radius:16px}
+input.search,.srch{height:52px;background:var(--sfield);border:1px solid var(--sline);border-radius:14px;font-size:15px;color:var(--stext)}
+input.search:focus,.srch:focus{border-color:rgba(201,162,39,.55);background:#121214}
+input.search::placeholder,.srch::placeholder{color:var(--sph)}
+.filterbtn{height:52px;background:var(--sfield);border:1px solid var(--sline);border-radius:14px;color:var(--stext);font-size:15px;font-weight:700;padding:0 16px}
+.filterbtn.has{border-color:rgba(201,162,39,.55);color:var(--sgold2);background:#171308}
+.chip{background:var(--sfield);border:1px solid var(--sline);color:var(--stext);border-radius:14px;font-size:15px;font-weight:600;padding:10px 16px}
+.chip.on{background:var(--sgold);border-color:var(--sgold);color:#141416;font-weight:800}
+.btn-gold{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;border-radius:14px;height:52px;font-size:15px;font-weight:800}
+.undobtn{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;border-radius:14px}
+.fab{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416}
+.favbtn.on{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416}
+.sheet{background:var(--scard);border-top:1px solid var(--sline);border-radius:16px 16px 0 0}
+.flabel{color:var(--sgold2);font-size:13px;font-weight:700}
+.sugitem{background:var(--sfield);border:1px solid var(--sline);border-radius:14px;color:var(--stext);font-size:15px;font-weight:600;padding:12px 14px}
+.sugitem:active{background:#171308;border-color:rgba(201,162,39,.55);color:var(--sgold2)}
+.bnav{background:rgba(10,10,11,.97);border-top:1px solid var(--sline)}
+.bnav::before{background:linear-gradient(to top,rgba(10,10,11,.96),rgba(10,10,11,0))}
+.bnav .tab{color:var(--sdim)}
+.bnav .tab svg{color:#C9A227}
+.bnav .tab.on{color:var(--sgold2)}
+.bnav .tab.on svg{color:var(--sgold2)}
+.plan{background:var(--scard);border:1px solid var(--sline);border-radius:16px}
+.plan.on{border-color:rgba(201,162,39,.55);box-shadow:0 0 0 1px rgba(201,162,39,.55) inset}
+.plan .pname{color:var(--sgold2)}
+.plan .pprice{color:var(--sgold)}
+.plan li{color:var(--sdim)}
+.plan .pbtn{border:1px solid var(--sline);background:var(--sfield);color:var(--sgold2);border-radius:14px;height:52px}
+.plan .pbtn.cur{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;border:0}
+.planslink{border:1px solid var(--sline);color:var(--sgold2);border-radius:14px;background:var(--sfield)}
+.fursanbar{background:var(--scard);border:1px solid var(--sline);border-radius:16px}
+.empty b{color:var(--stext)}
+.empty span{color:var(--sdim)}
+.officebadge,.badge{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416}
+.ftag{color:var(--sgold2)}
+
 </style>
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
@@ -1923,16 +1965,16 @@ window.APP_CONFIG = {
 </script>
 
 <!-- sw-update-banner -->
-<div id="swUpd" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#141414;color:#e8c25a;border-top:1px solid #e8c25a;padding:12px 14px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:14px;direction:rtl">
+<div id="swUpd" style="display:none;position:fixed;left:0;right:0;top:0;z-index:99999;background:#141416;color:#E8C766;border-bottom:1px solid rgba(201,162,39,.22);padding:6px 12px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:12.5px;direction:rtl">
   <span>في نسخة جديدة من التطبيق.</span>
-  <button id="swUpdBtn" type="button" style="margin-right:10px;background:#e8c25a;color:#141414;border:0;border-radius:8px;padding:8px 16px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer">اضغط للتحديث</button>
+  <button id="swUpdBtn" type="button" style="margin-right:10px;background:linear-gradient(180deg,#E8C766,#C9A227);color:#141416;border:0;border-radius:10px;padding:4px 12px;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer">اضغط للتحديث</button>
 </div>
 <!-- /sw-update-banner -->
 
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0525";
+  window.__BUILD = "20261231-0532";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
@@ -1940,7 +1982,9 @@ window.APP_CONFIG = {
     if (shown) return;
     shown = true;
     var el = document.getElementById("swUpd");
-    if (el) el.style.display = "block";
+    if (!el) return;
+    el.style.display = "block";
+    setTimeout(function () { el.style.display = "none"; }, 5000);
   }
   function bindBtn() {
     var b = document.getElementById("swUpdBtn");
