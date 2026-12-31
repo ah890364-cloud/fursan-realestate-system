@@ -882,6 +882,7 @@ window.APP_CONFIG = {
   var COL_OFFICES = "offices";
   var COL_PROPS = "properties";
   var COL_SLUGS = "slugs";
+  var COL_LEADS = "leads";
 
   /* ---------- المكاتب ---------- */
   function getOffice(uid) {
@@ -1232,6 +1233,37 @@ window.APP_CONFIG = {
       });
   }
 
+
+  /* ================= طلبات «أنا مهتم» ================= */
+  function createLead(d) {
+    var phone = String(d.phone || "").replace(/[^0-9+]/g, "").slice(0, 20);
+    return db().collection(COL_LEADS).add({
+      name: String(d.name || "").slice(0, 60),
+      phone: phone,
+      budget: String(d.budget || "").slice(0, 40),
+      area: String(d.area || "").slice(0, 60),
+      viewAt: String(d.viewAt || "").slice(0, 60),
+      propId: String(d.propId || ""),
+      propRef: String(d.propRef || ""),
+      propTitle: String(d.propTitle || "").slice(0, 120),
+      officeId: String(d.officeId || ""),
+      officeName: String(d.officeName || "").slice(0, 80),
+      status: "جديد",
+      createdAt: window.FB.ts()
+    });
+  }
+
+  function adminListLeads(limit) {
+    return db().collection(COL_LEADS).orderBy("createdAt", "desc").limit(limit || 200).get()
+      .then(function (q) {
+        return q.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
+      });
+  }
+
+  function adminSetLead(id, patch) {
+    return db().collection(COL_LEADS).doc(id).update(patch);
+  }
+
   /* مسح الإعلانات المنتهية: أي إعلان منشور عدّى تاريخه بيتحوّل «منتهي» — بلا فهرس جديد */
   function sweepExpired(officeId) {
     var q = officeId
@@ -1271,6 +1303,9 @@ window.APP_CONFIG = {
     adminDeleteCode: adminDeleteCode,
     adminListOffices: adminListOffices,
     adminSetOffice: adminSetOffice,
+    createLead: createLead,
+    adminListLeads: adminListLeads,
+    adminSetLead: adminSetLead,
     sweepExpired: sweepExpired,
     makeCode: makeCode,
     claimCode: claimCode,
@@ -1731,7 +1766,7 @@ window.APP_CONFIG = {
     if (b) { b.textContent = msg; b.style.display = "block"; } else UI.toast(msg);
   }
   function finishSignup(p) {
-    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0900"); });
+    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0905"); });
   }
   function signupFailMsg(e) {
     if (e && e.message === "SLUG_TAKEN") return "لينك المكتب ده محجوز — جرّب اسم تاني من صفحة الحساب.";
@@ -1761,7 +1796,7 @@ window.APP_CONFIG = {
     };
     el("vlogout").onclick = function () {
       clearPending();
-      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0900"); });
+      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0905"); });
     };
     el("vresend").onclick = function () {
       AUTH.sendVerify(AUTH.current()).then(function () { UI.toast("بعتنالك لينك تاني على الإيميل"); })
@@ -1769,7 +1804,7 @@ window.APP_CONFIG = {
     };
     el("vcheck").onclick = function () {
       var u = AUTH.current();
-      if (!u) { location.replace("login.html?v=20261231-0900"); return; }
+      if (!u) { location.replace("login.html?v=20261231-0905"); return; }
       el("vcheck").disabled = true;
       u.reload().then(function () {
         if (!u.emailVerified) { el("vcheck").disabled = false; showErr2("الإيميل لسه مش مفعّل — افتح اللينك اللي بعتناه الأول."); return; }
@@ -1806,7 +1841,7 @@ window.APP_CONFIG = {
   function afterAuth(user) {
     /* حساب المالك مالوش مستند مكتب — بيدخل اللوحة على طول */
     var cfgUid = (window.APP_CONFIG && window.APP_CONFIG.adminUid) || "";
-    if (cfgUid && user.uid === cfgUid) { clearPending(); location.replace("admin.html?v=20261231-0900"); return Promise.resolve(); }
+    if (cfgUid && user.uid === cfgUid) { clearPending(); location.replace("admin.html?v=20261231-0905"); return Promise.resolve(); }
     return DB.getOffice(user.uid).then(function (office) {
       if (office) { clearPending(); location.replace(nextUrl()); return; }
       var pending = readPending(user.uid);
@@ -1966,7 +2001,7 @@ window.APP_CONFIG = {
       DB.slugAvailable(slug).then(function (ok) {
         if (!ok) throw new Error("SLUG_TAKEN");
         return DB.upgradeToOffice(u.uid, { code: code, name: name, slug: slug, whatsapp: wa });
-      }).then(function () { location.replace("office.html?v=20261231-0900"); })
+      }).then(function () { location.replace("office.html?v=20261231-0905"); })
         .catch(function (e) {
           busy(false, "تحويل الحساب لمكتب");
           if (e && e.message === "SLUG_TAKEN") showErr("لينك المكتب ده محجوز — جرّب اسم تاني.");
@@ -2024,7 +2059,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0900";
+  window.__BUILD = "20261231-0905";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

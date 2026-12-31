@@ -1571,6 +1571,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   var COL_OFFICES = "offices";
   var COL_PROPS = "properties";
   var COL_SLUGS = "slugs";
+  var COL_LEADS = "leads";
 
   /* ---------- المكاتب ---------- */
   function getOffice(uid) {
@@ -1921,6 +1922,37 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       });
   }
 
+
+  /* ================= طلبات «أنا مهتم» ================= */
+  function createLead(d) {
+    var phone = String(d.phone || "").replace(/[^0-9+]/g, "").slice(0, 20);
+    return db().collection(COL_LEADS).add({
+      name: String(d.name || "").slice(0, 60),
+      phone: phone,
+      budget: String(d.budget || "").slice(0, 40),
+      area: String(d.area || "").slice(0, 60),
+      viewAt: String(d.viewAt || "").slice(0, 60),
+      propId: String(d.propId || ""),
+      propRef: String(d.propRef || ""),
+      propTitle: String(d.propTitle || "").slice(0, 120),
+      officeId: String(d.officeId || ""),
+      officeName: String(d.officeName || "").slice(0, 80),
+      status: "جديد",
+      createdAt: window.FB.ts()
+    });
+  }
+
+  function adminListLeads(limit) {
+    return db().collection(COL_LEADS).orderBy("createdAt", "desc").limit(limit || 200).get()
+      .then(function (q) {
+        return q.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
+      });
+  }
+
+  function adminSetLead(id, patch) {
+    return db().collection(COL_LEADS).doc(id).update(patch);
+  }
+
   /* مسح الإعلانات المنتهية: أي إعلان منشور عدّى تاريخه بيتحوّل «منتهي» — بلا فهرس جديد */
   function sweepExpired(officeId) {
     var q = officeId
@@ -1960,6 +1992,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     adminDeleteCode: adminDeleteCode,
     adminListOffices: adminListOffices,
     adminSetOffice: adminSetOffice,
+    createLead: createLead,
+    adminListLeads: adminListLeads,
+    adminSetLead: adminSetLead,
     sweepExpired: sweepExpired,
     makeCode: makeCode,
     claimCode: claimCode,
@@ -3184,7 +3219,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0900"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0905"); });
       });
     }
   };
@@ -3236,7 +3271,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0900";
+  window.__BUILD = "20261231-0905";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

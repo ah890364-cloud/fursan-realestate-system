@@ -1580,6 +1580,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   var COL_OFFICES = "offices";
   var COL_PROPS = "properties";
   var COL_SLUGS = "slugs";
+  var COL_LEADS = "leads";
 
   /* ---------- المكاتب ---------- */
   function getOffice(uid) {
@@ -1930,6 +1931,37 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       });
   }
 
+
+  /* ================= طلبات «أنا مهتم» ================= */
+  function createLead(d) {
+    var phone = String(d.phone || "").replace(/[^0-9+]/g, "").slice(0, 20);
+    return db().collection(COL_LEADS).add({
+      name: String(d.name || "").slice(0, 60),
+      phone: phone,
+      budget: String(d.budget || "").slice(0, 40),
+      area: String(d.area || "").slice(0, 60),
+      viewAt: String(d.viewAt || "").slice(0, 60),
+      propId: String(d.propId || ""),
+      propRef: String(d.propRef || ""),
+      propTitle: String(d.propTitle || "").slice(0, 120),
+      officeId: String(d.officeId || ""),
+      officeName: String(d.officeName || "").slice(0, 80),
+      status: "جديد",
+      createdAt: window.FB.ts()
+    });
+  }
+
+  function adminListLeads(limit) {
+    return db().collection(COL_LEADS).orderBy("createdAt", "desc").limit(limit || 200).get()
+      .then(function (q) {
+        return q.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
+      });
+  }
+
+  function adminSetLead(id, patch) {
+    return db().collection(COL_LEADS).doc(id).update(patch);
+  }
+
   /* مسح الإعلانات المنتهية: أي إعلان منشور عدّى تاريخه بيتحوّل «منتهي» — بلا فهرس جديد */
   function sweepExpired(officeId) {
     var q = officeId
@@ -1969,6 +2001,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     adminDeleteCode: adminDeleteCode,
     adminListOffices: adminListOffices,
     adminSetOffice: adminSetOffice,
+    createLead: createLead,
+    adminListLeads: adminListLeads,
+    adminSetLead: adminSetLead,
     sweepExpired: sweepExpired,
     makeCode: makeCode,
     claimCode: claimCode,
@@ -2508,7 +2543,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0900">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0905">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -3093,7 +3128,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0900";
+  window.__BUILD = "20261231-0905";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
