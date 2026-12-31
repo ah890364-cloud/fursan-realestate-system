@@ -1131,6 +1131,9 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* الأسعار: ذهبي صلب نضيف بدون تدرّج/قصّ نص */
 .pprice{color:#f0d69a !important;-webkit-text-fill-color:#f0d69a;background:none !important;animation:none !important;text-shadow:0 0 12px rgba(240,214,154,.28)}
 .pprice small{color:#c9a961;-webkit-text-fill-color:#c9a961;background:none !important}
+/* سطر طلب الموقع فوق الخريطة */
+.locnote{position:absolute;top:10px;inset-inline:12px;z-index:901;background:rgba(20,17,11,.96);border:1px solid #6b5527;color:#f0d69a;font-size:13px;font-weight:800;line-height:1.5;padding:9px 12px;border-radius:12px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.locnote.hide{display:none}
 
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -2782,6 +2785,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var rows = filtered().filter(function (l) { return typeof l.lat === "number" && typeof l.lng === "number"; });
     el("app").innerHTML = header(S.office ? S.office.name : "خريطة السوق", UI.num(rows.length) + " عقار على الخريطة") +
       '<div class="mapwrap"><div id="map"></div>' +
+      '<div class="locnote" id="locnote">بنطلب موقعك عشان نعرضلك العقارات القريبة منك</div>' +
       '<button class="locatebtn" onclick="M.locateMe()" aria-label="حدد موقعي">' +
       '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>حدد موقعي</span></button>' +
       '<div class="mapcard" id="mapcard"></div></div>' +
@@ -2802,12 +2806,16 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       });
       if (pts.length === 1) { S.map.setView(pts[0], 13); }
       else if (pts.length > 1) { S.map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 }); }
-      if (!pts.length && navigator.geolocation) {
-        /* الخريطة تفتح على موقع الزائر، ولو رفض الإذن تفضل على القاهرة الجديدة */
+      var note = document.getElementById("locnote");
+      function hideNote() { if (note) note.className = "locnote hide"; }
+      if (navigator.geolocation) {
+        /* الخريطة تفتح على موقع الزائر دايمًا، والقاهرة الجديدة احتياطي بس */
         navigator.geolocation.getCurrentPosition(function (p) {
+          hideNote();
           if (S.map) S.map.setView([p.coords.latitude, p.coords.longitude], 14);
-        }, function () {}, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
-      }
+        }, function () { hideNote(); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+        setTimeout(hideNote, 14000);
+      } else { hideNote(); }
     });
   }
   function showMapCard(l) {
@@ -2993,7 +3001,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0422";
+  window.__BUILD = "20261231-0424";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
