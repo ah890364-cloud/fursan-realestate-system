@@ -786,9 +786,12 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 .hasnav .wrap{padding-bottom:126px}
 .bnav{position:fixed;inset-inline:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;background:rgba(9,9,14,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;padding:5px 2px calc(5px + env(safe-area-inset-bottom));min-height:78px}
 .bnav::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:22px;background:linear-gradient(to top,rgba(7,7,11,.96),rgba(7,7,11,0));pointer-events:none}
-.bnav .tab{background:none;border:0;color:#8d8679;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 1px;min-height:58px;min-width:0;border-radius:12px}
-.bnav .tab.on{color:var(--gold2)}
-.bnav .tab svg{width:23px;height:23px;flex:0 0 auto}
+.bnav .tab{background:none;border:0;color:#d8b876;font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 1px;min-height:58px;min-width:0;border-radius:12px;transition:color .2s}
+.bnav .tab i{font-style:normal;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 8s linear infinite}
+.bnav .tab svg{width:23px;height:23px;flex:0 0 auto;color:#c9a961;filter:drop-shadow(0 0 5px rgba(230,192,114,.28));transition:color .2s,filter .2s}
+.bnav .tab.on{color:#ffe6a8;background:radial-gradient(120% 90% at 50% 120%,rgba(230,192,114,.16),rgba(230,192,114,0) 70%)}
+.bnav .tab.on svg{color:#ffe6a8;filter:drop-shadow(0 0 9px rgba(255,214,120,.6))}
+.bnav .tab.on i{background:linear-gradient(100deg,#f4dda6,#fff3cf 40%,#e6c072 70%,#f4dda6);background-size:220% 100%}
 .bnav .fslot{display:grid;place-items:center;min-height:58px}
 .fab{width:56px;height:56px;transform:translateY(-6px);border-radius:999px;border:0;background:linear-gradient(180deg,#f0d59b,#c79d47);color:#171207;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 5px #07070b;padding:0}
 .fab:active{transform:translateY(-6px) scale(.94)}
@@ -866,7 +869,9 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 .leaflet-control-zoom a{background:rgba(9,9,14,.95)!important;color:#e6dfd2!important;border:1px solid #4a3f28!important;width:40px!important;height:40px!important;line-height:38px!important;font-size:20px!important}
 .leaflet-control-zoom a:first-child{border-radius:12px 12px 0 0!important}
 .leaflet-control-zoom a:last-child{border-radius:0 0 12px 12px!important;border-top:0!important}
-.locatebtn{position:absolute;top:12px;left:12px;z-index:900;width:46px;height:46px;border-radius:13px;background:rgba(9,9,14,.95);border:1px solid #4a3f28;color:var(--gold2);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.55);padding:0}
+.locatebtn{position:absolute;left:12px;bottom:18px;z-index:900;height:44px;padding:0 15px;border-radius:22px;background:rgba(9,9,14,.96);border:1px solid #6b5527;color:#ffe6a8;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 14px rgba(230,192,114,.14);font-family:inherit;font-size:13.5px;font-weight:800;white-space:nowrap}
+.locatebtn span{background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 8s linear infinite}
+.locatebtn svg{color:#ffe6a8;flex:0 0 auto}
 .locatebtn:active{transform:scale(.96)}
 .locatebtn.busy{color:var(--dim)}
 .mapnote{position:absolute;inset-inline:14px;top:68px;z-index:900;display:none;background:rgba(20,17,11,.96);border:1px solid #4a3f28;color:#e8cf95;font-size:13.5px;font-weight:700;padding:10px 14px;border-radius:12px;text-align:center}
@@ -2395,9 +2400,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
   function bottomNav(active) {
     return '<nav class="bnav">' +
-      '<button class="tab' + (active === "market" ? " on" : "") + '" onclick="M.go(\'#/\')">' + ICONS.market + 'السوق</button>' +
-      '<button class="tab' + (active === "map" ? " on" : "") + '" onclick="M.go(\'#/map\')">' + ICONS.pin + 'الخريطة</button>' +
-      '<button class="tab' + (active === "favs" ? " on" : "") + '" onclick="M.go(\'#/favs\')">' + ICONS.heart + 'المفضلة</button>' +
+      '<button class="tab' + (active === "market" ? " on" : "") + '" onclick="M.go(\'#/\')">' + ICONS.market + '<i>السوق</i></button>' +
+      '<button class="tab' + (active === "map" ? " on" : "") + '" onclick="M.go(\'#/map\')">' + ICONS.pin + '<i>الخريطة</i></button>' +
+      '<button class="tab' + (active === "favs" ? " on" : "") + '" onclick="M.go(\'#/favs\')">' + ICONS.heart + '<i>المفضلة</i></button>' +
       '</nav>';
   }
 
@@ -2774,19 +2779,24 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var rows = filtered().filter(function (l) { return typeof l.lat === "number" && typeof l.lng === "number"; });
     el("app").innerHTML = header(S.office ? S.office.name : "خريطة السوق", UI.num(rows.length) + " عقار على الخريطة") +
       '<div class="mapwrap"><div id="map"></div>' +
-      '<div class="locatebtn" onclick="M.locateMe()" role="button" aria-label="موقعي">' +
-      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>' +
+      '<button class="locatebtn" onclick="M.locateMe()" aria-label="حدد موقعي">' +
+      '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>حدد موقعي</span></button>' +
       '<div class="mapcard" id="mapcard"></div></div>' +
       '<div class="mapnote">دوس على أي دبوس تشوف العقار</div>' + bottomNav("map");
     requestAnimationFrame(function () {
       destroyMap();
-      var center = rows.length ? [rows[0].lat, rows[0].lng] : [30.0444, 31.2357];
-      S.map = LF.map("map", { zoomControl: true }).setView(center, rows.length ? 10 : 9);
+      var EAST = [30.0600, 31.4300];   /* القاهرة الجديدة / النهضة */
+      S.map = LF.map("map", { zoomControl: false }).setView(EAST, 11);
+      LF.control.zoom({ position: "topright" }).addTo(S.map);
       LF.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(S.map);
+      var pts = [];
       rows.forEach(function (l) {
         var m = LF.marker([l.lat, l.lng], { icon: pinIcon() }).addTo(S.map);
+        pts.push([l.lat, l.lng]);
         m.on("click", function () { showMapCard(l); });
       });
+      if (pts.length === 1) { S.map.setView(pts[0], 13); }
+      else if (pts.length > 1) { S.map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 }); }
     });
   }
   function showMapCard(l) {
@@ -2972,7 +2982,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0415";
+  window.__BUILD = "20261231-0420";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
