@@ -1038,8 +1038,8 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* ===== هوية اللوجو ===== */
 .logo.hlogo{width:46px;height:46px;border-radius:12px;background:#0a0a0f;border:1px solid #3a3122;padding:3px;overflow:hidden}
 .logo.hlogo img{width:100%;height:100%;object-fit:contain}
-.authlogo{background:none;border:none;width:150px;height:150px;padding:0}
-.authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
+.authlogo{background:none;border:none;width:min(66vw,240px);height:min(66vw,240px);padding:0;position:relative;margin:0 auto 8px}
+.authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.14) brightness(1.1) contrast(1.04)}
 .authwrap{position:relative;overflow:hidden;min-height:100vh}
 .authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
 .authwm img{width:125%;max-width:none;opacity:.13;filter:blur(1.5px)}
@@ -1124,7 +1124,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
   100%{background-position:220% 50%}
 }
 @media (prefers-reduced-motion: reduce){
-  .brand b,.plan .pname,.pprice,.flabel,h3.sec,.planslink,.btn-gold,.officebadge,.badge{animation:none}
+  .brand b,.plan .pname,.pprice,.flabel,h3.sec,.planslink,.btn-gold,.officebadge,.badge
 }
 
 /* الأسعار: ذهبي صلب نضيف بدون تدرّج/قصّ نص */
@@ -2510,7 +2510,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (isIndividual() && S.props.length >= 1
         ? '<div class="upsell"><b>حساب الأفراد بيسمح بعقار واحد.</b><span>عايز تضيف أكتر؟ اشترك كمكتب.</span>' +
           '<button class="btn-gold" onclick="location.href=\'login.html?upgrade=1\'">عندك كود تفعيل؟ حوّل لمكتب</button></div>' : "") +
-      '<footer class="pf"><b>' + esc(office.name) + " — تطبيق العقارات</b><br>الفرسان سيستم</footer>" +
+      '<footer class="pf"><b>' + esc(office.name) + "</b><br>الفرسان سيستم</footer>" +
       "</div>";
     el("app").innerHTML = html + bottomNav("home") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -2972,7 +2972,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/hidden\')">العقارات المخفية</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.openMarket()">افتح صفحة السوق</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-del" onclick="O.logout()">تسجيل الخروج</button></div>' +
-      '<footer class="pf"><b>الفرسان سيستم — تطبيق العقارات</b><br>v1.0</footer>' +
+      '<footer class="pf"><b>الفرسان سيستم</b><br>v1.0</footer>' +
       "</div>" + bottomNav("account");
   }
 
@@ -3184,7 +3184,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0454"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0458"); });
       });
     }
   };
@@ -3230,7 +3230,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0454";
+  window.__BUILD = "20261231-0458";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
