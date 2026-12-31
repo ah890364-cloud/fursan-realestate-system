@@ -1039,7 +1039,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .logo.hlogo{width:46px;height:46px;border-radius:0;background:none;border:0;padding:0;overflow:visible}
 .logo.hlogo img{width:100%;height:100%;object-fit:contain}
 .authlogo{background:none;border:none;width:min(66vw,240px);height:min(66vw,240px);padding:0;position:relative;margin:0 auto 8px}
-.authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.14) brightness(1.1) contrast(1.04)}
+.authlogo img{width:100%;height:100%;object-fit:contain;filter:saturate(1.14) brightness(1.1) contrast(1.04)}
 .authwrap{position:relative;overflow:hidden;min-height:100vh}
 .authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
 .authwm img{width:125%;max-width:none;opacity:.18;filter:blur(.7px)}
@@ -1100,7 +1100,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 
 /* ===== لوجو الهيدر أكبر ===== */
 .logo.hlogo{width:auto;height:100px;background:none;border:0;border-radius:0;padding:0;overflow:visible;position:relative}
-.logo.hlogo img{height:100px;width:auto;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.12) brightness(1.06)}
+.logo.hlogo img{height:100px;width:auto;object-fit:contain;filter:saturate(1.12) brightness(1.06)}
 @media (prefers-reduced-motion: reduce){}
 .top .topin{min-height:74px;align-items:center}
 .brand b{font-size:18px}
@@ -1136,7 +1136,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* شاشة الفتح */
 #splash{position:fixed;inset:0;z-index:9999;background:#08080c;display:grid;place-items:center;text-align:center;animation:splashOut .45s ease 1.9s forwards}
 .splinner{display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 26px}
-.splogo{width:min(42vw,155px);height:auto;mix-blend-mode:screen;filter:saturate(1.1) brightness(1.06)}
+.splogo{width:min(42vw,155px);height:auto;filter:saturate(1.1) brightness(1.06)}
 .sptag{font-size:14.5px;font-weight:800;line-height:1.7;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 8s linear infinite}
 @keyframes splashIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
@@ -1282,7 +1282,7 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 <body class="hasnav">
 <div id="splash" aria-hidden="true">
   <div class="splinner">
-    <img class="splogo" src="assets/img/logo-blend.png" alt="الفرسان">
+    <img class="splogo" src="assets/img/logo-clear.png" alt="الفرسان">
     <div class="sptag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</div>
   </div>
 </div>
@@ -2540,7 +2540,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     return '<div class="top"><div class="topin">' +
       (back
         ? '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="M.back()" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
-        : '<div class="logo hlogo"><img src="assets/img/logo-blend.png" alt="الفرسان"></div>') +
+        : '<div class="logo hlogo"><img src="assets/img/logo-clear.png" alt="الفرسان"></div>') +
       '<div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div></div></div>";
   }
   function bottomNav(active) {
@@ -2661,7 +2661,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0830">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0835">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -3246,7 +3246,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0830";
+  window.__BUILD = "20261231-0835";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

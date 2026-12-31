@@ -375,7 +375,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .logo.hlogo{width:46px;height:46px;border-radius:0;background:none;border:0;padding:0;overflow:visible}
 .logo.hlogo img{width:100%;height:100%;object-fit:contain}
 .authlogo{background:none;border:none;width:min(66vw,240px);height:min(66vw,240px);padding:0;position:relative;margin:0 auto 8px}
-.authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.14) brightness(1.1) contrast(1.04)}
+.authlogo img{width:100%;height:100%;object-fit:contain;filter:saturate(1.14) brightness(1.1) contrast(1.04)}
 .authwrap{position:relative;overflow:hidden;min-height:100vh}
 .authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
 .authwm img{width:125%;max-width:none;opacity:.18;filter:blur(.7px)}
@@ -436,7 +436,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 
 /* ===== لوجو الهيدر أكبر ===== */
 .logo.hlogo{width:auto;height:100px;background:none;border:0;border-radius:0;padding:0;overflow:visible;position:relative}
-.logo.hlogo img{height:100px;width:auto;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.12) brightness(1.06)}
+.logo.hlogo img{height:100px;width:auto;object-fit:contain;filter:saturate(1.12) brightness(1.06)}
 @media (prefers-reduced-motion: reduce){}
 .top .topin{min-height:74px;align-items:center}
 .brand b{font-size:18px}
@@ -472,7 +472,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* شاشة الفتح */
 #splash{position:fixed;inset:0;z-index:9999;background:#08080c;display:grid;place-items:center;text-align:center;animation:splashOut .45s ease 1.9s forwards}
 .splinner{display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 26px}
-.splogo{width:min(42vw,155px);height:auto;mix-blend-mode:screen;filter:saturate(1.1) brightness(1.06)}
+.splogo{width:min(42vw,155px);height:auto;filter:saturate(1.1) brightness(1.06)}
 .sptag{font-size:14.5px;font-weight:800;line-height:1.7;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 8s linear infinite}
 @keyframes splashIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
@@ -2082,7 +2082,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0830";
+  window.__BUILD = "20261231-0835";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
