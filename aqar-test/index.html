@@ -1148,6 +1148,16 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 
 .fursanbar .av{background:none;border:0}
 .avatar{background:none;border:0}
+/* بحث المحافظة والحي */
+.srch{width:100%;height:46px;border-radius:12px;background:#12121a;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:14.5px;padding:0 14px;margin-top:2px}
+.srch::placeholder{color:#6d675c}
+.sug{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sug:empty{display:none}
+.sugitem{width:100%;text-align:start;background:#15151d;border:1px solid #2a2a36;border-radius:11px;color:#e9e2d2;font-family:inherit;font-size:14px;font-weight:700;padding:11px 13px}
+.sugitem:active{background:#1d1a14;border-color:#6b5527;color:#ffe6a8}
+/* الحالة الفاضية */
+.empty span{display:block;font-size:13.5px;line-height:1.7;margin-bottom:16px;color:var(--dim)}
+.empty .btn-gold{display:inline-block;text-decoration:none;padding:12px 22px;border-radius:12px;font-size:14.5px;font-weight:900;color:#1a1408}
 
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -1393,35 +1403,7 @@ window.APP_CONFIG = {
 <script>
 /* بيانات المحافظات والمناطق — مصر */
 (function(){
-var EG = {
-  "القاهرة": ["مدينتي", "الرحاب", "الشروق", "جسر السويس", "النهضة", "العبور", "التجمع الخامس", "التجمع الأول", "التجمع الثالث", "القاهرة الجديدة", "العاصمة الإدارية", "بدر", "المعادي", "حدائق المعادي", "مصر الجديدة", "الزمالك", "مدينة نصر", "وسط البلد", "جاردن سيتي", "المنيل", "الروضة", "دار السلام", "المقطم", "القطامية", "النزهة", "مصر الجديدة - الميرغني", "شبرا", "شبرا مصر", "الساحل", "روض الفرج", "الشرابية", "الزاوية الحمراء", "حدائق القبة", "الوايلي", "الظاهر", "الأزبكية", "الموسكي", "الجمالية", "الدرب الأحمر", "السيدة زينب", "مصر القديمة", "الخليفة", "بولاق", "بولاق أبو العلا", "منشية ناصر", "التبين", "طرة", "المعصرة", "حلوان", "عين شمس", "المرج", "المرج الجديدة", "الزيتون", "حلمية الزيتون", "الأميرية", "السلام", "الخصوص", "قباء", "مدينة الشروق - الحي الأول", "مدينة بدر - الحي الأول", "أرض اللواء", "كرداسة - القاهرة", "15 مايو"],
-  "الجيزة": ["الشيخ زايد", "6 أكتوبر", "حدائق أكتوبر", "المهندسين", "الدقي", "العجوزة", "الهرم", "فيصل", "الطالبية", "العمرانية", "الوراق", "إمبابة", "بولاق الدكرور", "المنيب", "الجيزة", "سفنكس", "كرداسة", "أوسيم", "منشأة القناطر", "أبو النمرس", "البدرشين", "العياط", "الصف", "أطفيح", "الواحات البحرية", "الحوامدية", "بشتيل", "ناهيا", "كوم الأخضر", "ترسا", "الرماية", "زنين", "ميت رهينة", "سقارة", "دهشور"],
-  "القليوبية": ["العبور", "النهضة", "السلام", "بنها", "شبرا الخيمة", "القناطر الخيرية", "الخانكة", "قليوب", "كفر شكر", "طوخ", "شبين القناطر", "الخصوص", "القلج", "بهتيم", "الشرقاوية", "منشية ناصر - القليوبية", "أبو زعبل", "الخانكة - الجبل الأصفر", "قها", "القلزم", "سنديون", "ميت حلفا", "كفر شبين", "بطا", "دملو", "نامول", "الجديدة", "الخصوص - الحرفيين"],
-  "الإسكندرية": ["سموحة", "سيدي جابر", "كليوباترا", "سبورتنج", "لوران", "جليم", "الرمل الأول", "الرمل الثاني", "الرمل الثالث", "سابا باشا", "سان ستيفانو", "العجمي", "البيطاش", "الهانوفيل", "المنتزه", "المعمورة", "أبو قير", "السيوف", "المندرة", "العصافرة", "المظلات", "الظاهرية", "محرم بك", "كرموز", "غبور", "باب شرقي", "العطارين", "المنشية", "اللبان", "العامرية", "برج العرب", "الدخيلة", "المكس", "الورديان", "القبارى", "الابراهيمية", "الشاطبي", "الأزاريطة", "محطة مصر"],
-  "الدقهلية": ["المنصورة", "طلخا", "ميت غمر", "دكرنس", "بلقاس", "شربين", "المنزلة", "ميت سلسيل", "الجمالية", "الكردي", "بني عبيد", "تمي الأمديد", "أجا", "نبروه", "السنبلاوين", "منية النصر", "جمصة", "محلة دمنة", "المطرية", "الستاموني"],
-  "الشرقية": ["الزقازيق", "العاشر من رمضان", "بلبيس", "أبو حماد", "فاقوس", "الأحساء", "كفر صقر", "أولاد صقر", "منيا القمح", "مشتول السوق", "ديرب نجم", "ههيا", "أبو كبير", "الإبراهيمية", "صان الحجر", "الحسينية", "القرين", "أبو حماد - القطاوية", "الزقازيق - القومية", "العاشر - الحي الأول"],
-  "المنوفية": ["شبين الكوم", "منوف", "السادات", "قويسنا", "الباجور", "أشمون", "تلا", "الشهداء", "بركة السبع", "الباجور - سبك الأحد", "سرس الليان", "الشيخ رفعت", "زاوية الناعورة"],
-  "الغربية": ["طنطا", "المحلة الكبرى", "كفر الزيات", "زفتى", "السنطة", "قطور", "بسيون", "سمنود", "الغربية - سمنود", "الفرستق", "شبرا بابل", "صفط تراب", "نواج", "كفر الزيات - الدلجمون"],
-  "البحيرة": ["دمنهور", "كفر الدوار", "رشيد", "إيتاي البارود", "أبو حمص", "الدلنجات", "شبراخيت", "حوش عيسى", "الرحمانية", "محمودية", "المحمودية", "إدكو", "الوقف", "أبو المطامير", "الطود", "بدر", "النوبارية", "وادي النطرون", "كوم حمادة", "العلوية"],
-  "كفر الشيخ": ["كفر الشيخ", "دسوق", "فوه", "مطوبس", "بلطيم", "الحامول", "بيلا", "قلين", "سيدي سالم", "الرياض", "برج البرلس", "مصيف بلطيم", "سيدي غازي"],
-  "دمياط": ["دمياط", "رأس البر", "كفر سعد", "فارسكور", "الزرقا", "كفر البطيخ", "عزبة البرج", "دمياط الجديدة", "الروضة - دمياط", "ميت أبو غالب", "السرو"],
-  "بورسعيد": ["الشرق", "المناخ", "العرب", "الزهور", "الجنوب", "الضواحي", "بورفؤاد", "حي الشرق - الشاطئ", "الغربية", "حي المناخ - الجولف", "المنطقة الحرة", "السلام"],
-  "الإسماعيلية": ["الإسماعيلية", "فايد", "أبو صوير", "القنطرة غرب", "القنطرة شرق", "التل الكبير", "القصاصين", "الشيخ زايد - الإسماعيلية", "حي السلام", "عرايشية مصر", "نفيشة", "سرابيوم"],
-  "السويس": ["الأربعين", "فيصل", "عتاقة", "الجناين", "السويس - السلام", "الأربعين - الشهداء", "حي المستقبل", "فيصل - الغريب", "عتاقة - الصفا", "أدبية", "السبع"],
-  "شمال سيناء": ["العريش", "بئر العبد", "الشيخ زويد", "رفح", "نخل", "الحسنة", "وسط سيناء", "القويسيمة", "المساعيد"],
-  "جنوب سيناء": ["شرم الشيخ", "دهب", "نويبع", "سانت كاترين", "طور سيناء", "أبو زنيمة", "أبو رديس", "رأس سدر", "الطور", "نبق"],
-  "بني سويف": ["بني سويف", "الواسطى", "ناصر", "إهناسيا", "ببا", "الفشن", "سمسطا", "بني سويف الجديدة", "أهناسيا المدينة", "شنرا", "دلاص"],
-  "الفيوم": ["الفيوم", "الفيوم الجديدة", "سنورس", "إطسا", "طامية", "يوسف الصديق", "أبشواي", "شكشوك", "قارون", "تونس", "سيلا", "الفيوم - الحادقة"],
-  "المنيا": ["المنيا", "المنيا الجديدة", "ملوي", "سمالوط", "أبو قرقاص", "بني مزار", "مغاغة", "مطاي", "العدوة", "دير مواس", "المنيا - شلبي", "تلة", "جريس"],
-  "أسيوط": ["أسيوط", "أسيوط الجديدة", "ديروط", "منفلوط", "القوصية", "أبنوب", "الغنايم", "ساحل سليم", "صدفا", "أبوتيج", "البداري", "منقباد", "دير ريفا"],
-  "سوهاج": ["سوهاج", "سوهاج الجديدة", "أخميم", "جرجا", "طهطا", "المراغة", "المنشاة", "العسيرات", "جهينة", "شطب", "ساقلته", "دار السلام - سوهاج", "بلصفورة"],
-  "قنا": ["قنا", "قنا الجديدة", "نجع حمادي", "دشنا", "أبو تشت", "فرشوط", "قوص", "قفط", "نقادة", "الوقف - قنا", "دندرة", "الترامسة"],
-  "الأقصر": ["الأقصر", "الأقصر الجديدة", "إسنا", "أرمنت", "البياضية", "القرنة", "طيبة", "الزينية", "الطود - الأقصر", "العديسات", "الحبيل"],
-  "أسوان": ["أسوان", "أسوان الجديدة", "كوم أمبو", "إدفو", "دراو", "نصر النوبة", "السباعية", "الرديسية", "البصيلية", "أبو سمبل", "كلابشة", "الشلال"],
-  "البحر الأحمر": ["الغردقة", "سفاجا", "القصير", "مرسى علم", "رأس غارب", "شلاتين", "حلايب", "الجونة", "سهل حشيش", "مكادي باي", "سوما باي"],
-  "الوادي الجديد": ["الخارجة", "الداخلة", "الفرافرة", "باريس", "بلاط", "موط", "الخارجة الجديدة", "غرب الموهوب", "النهضة - الوادي الجديد"],
-  "مطروح": ["مرسى مطروح", "العلمين", "سيدي عبد الرحمن", "الضبعة", "الحمام", "سيوة", "السلوم", "النجيلة", "براني", "العميد", "فوكا", "رأس الحكمة", "عجيبة", "مرسى مطروح - الغرام", "الكيلو 21"]
-};
+var EG = {"القاهرة": ["مدينتي", "الرحاب", "الشروق", "جسر السويس", "النهضة", "التجمع الخامس", "التجمع الأول", "التجمع الثالث", "القاهرة الجديدة", "العاصمة الإدارية", "بدر", "المعادي", "حدائق المعادي", "مصر الجديدة", "الزمالك", "مدينة نصر", "وسط البلد", "جاردن سيتي", "المنيل", "الروضة", "دار السلام", "المقطم", "القطامية", "النزهة", "شبرا", "الساحل", "روض الفرج", "الشرابية", "الزاوية الحمراء", "حدائق القبة", "الوايلي", "الظاهر", "الأزبكية", "الموسكي", "الجمالية", "الدرب الأحمر", "السيدة زينب", "مصر القديمة", "الخليفة", "بولاق", "بولاق أبو العلا", "منشية ناصر", "التبين", "طرة", "المعصرة", "حلوان", "عين شمس", "المرج", "المرج الجديدة", "الزيتون", "حلمية الزيتون", "الأميرية", "السلام", "قباء", "أرض اللواء", "15 مايو"], "الجيزة": ["الشيخ زايد", "6 أكتوبر", "حدائق أكتوبر", "المهندسين", "الدقي", "العجوزة", "الهرم", "فيصل", "الطالبية", "العمرانية", "الوراق", "إمبابة", "بولاق الدكرور", "المنيب", "الجيزة", "سفنكس", "كرداسة", "أوسيم", "منشأة القناطر", "أبو النمرس", "البدرشين", "العياط", "الصف", "أطفيح", "الواحات البحرية", "الحوامدية", "بشتيل", "ناهيا", "كوم الأخضر", "ترسا", "الرماية", "زنين", "ميت رهينة", "سقارة", "دهشور"], "القليوبية": ["العبور", "بنها", "شبرا الخيمة", "القناطر الخيرية", "الخانكة", "قليوب", "كفر شكر", "طوخ", "شبين القناطر", "الخصوص", "القلج", "بهتيم", "الشرقاوية", "أبو زعبل", "قها", "القلزم", "سنديون", "ميت حلفا", "كفر شبين", "بطا", "دملو", "نامول", "الجديدة"], "الإسكندرية": ["سموحة", "سيدي جابر", "كليوباترا", "سبورتنج", "لوران", "جليم", "الرمل الأول", "الرمل الثاني", "الرمل الثالث", "سابا باشا", "سان ستيفانو", "العجمي", "البيطاش", "الهانوفيل", "المنتزه", "المعمورة", "أبو قير", "السيوف", "المندرة", "العصافرة", "المظلات", "الظاهرية", "محرم بك", "كرموز", "غبور", "باب شرقي", "العطارين", "المنشية", "اللبان", "العامرية", "برج العرب", "الدخيلة", "المكس", "الورديان", "القبارى", "الابراهيمية", "الشاطبي", "الأزاريطة", "محطة مصر"], "الدقهلية": ["المنصورة", "طلخا", "ميت غمر", "دكرنس", "بلقاس", "شربين", "المنزلة", "ميت سلسيل", "الجمالية", "الكردي", "بني عبيد", "تمي الأمديد", "أجا", "نبروه", "السنبلاوين", "منية النصر", "جمصة", "محلة دمنة", "المطرية", "الستاموني"], "الشرقية": ["الزقازيق", "العاشر من رمضان", "بلبيس", "أبو حماد", "فاقوس", "الأحساء", "كفر صقر", "أولاد صقر", "منيا القمح", "مشتول السوق", "ديرب نجم", "ههيا", "أبو كبير", "الإبراهيمية", "صان الحجر", "الحسينية", "القرين"], "المنوفية": ["شبين الكوم", "منوف", "السادات", "قويسنا", "الباجور", "أشمون", "تلا", "الشهداء", "بركة السبع", "سرس الليان", "الشيخ رفعت", "زاوية الناعورة"], "الغربية": ["طنطا", "المحلة الكبرى", "كفر الزيات", "زفتى", "السنطة", "قطور", "بسيون", "سمنود", "الفرستق", "شبرا بابل", "صفط تراب", "نواج"], "البحيرة": ["دمنهور", "كفر الدوار", "رشيد", "إيتاي البارود", "أبو حمص", "الدلنجات", "شبراخيت", "حوش عيسى", "الرحمانية", "محمودية", "المحمودية", "إدكو", "الوقف", "أبو المطامير", "الطود", "بدر", "النوبارية", "وادي النطرون", "كوم حمادة", "العلوية"], "كفر الشيخ": ["كفر الشيخ", "دسوق", "فوه", "مطوبس", "بلطيم", "الحامول", "بيلا", "قلين", "سيدي سالم", "الرياض", "برج البرلس", "مصيف بلطيم", "سيدي غازي"], "دمياط": ["دمياط", "رأس البر", "كفر سعد", "فارسكور", "الزرقا", "كفر البطيخ", "عزبة البرج", "دمياط الجديدة", "ميت أبو غالب", "السرو"], "بورسعيد": ["الشرق", "المناخ", "العرب", "الزهور", "الجنوب", "الضواحي", "بورفؤاد", "الغربية", "المنطقة الحرة", "السلام"], "الإسماعيلية": ["الإسماعيلية", "فايد", "أبو صوير", "القنطرة غرب", "القنطرة شرق", "التل الكبير", "القصاصين", "حي السلام", "عرايشية مصر", "نفيشة", "سرابيوم"], "السويس": ["الأربعين", "فيصل", "عتاقة", "الجناين", "حي المستقبل", "أدبية", "السبع"], "شمال سيناء": ["العريش", "بئر العبد", "الشيخ زويد", "رفح", "نخل", "الحسنة", "وسط سيناء", "القويسيمة", "المساعيد"], "جنوب سيناء": ["شرم الشيخ", "دهب", "نويبع", "سانت كاترين", "طور سيناء", "أبو زنيمة", "أبو رديس", "رأس سدر", "الطور", "نبق"], "بني سويف": ["بني سويف", "الواسطى", "ناصر", "إهناسيا", "ببا", "الفشن", "سمسطا", "بني سويف الجديدة", "أهناسيا المدينة", "شنرا", "دلاص"], "الفيوم": ["الفيوم", "الفيوم الجديدة", "سنورس", "إطسا", "طامية", "يوسف الصديق", "أبشواي", "شكشوك", "قارون", "تونس", "سيلا"], "المنيا": ["المنيا", "المنيا الجديدة", "ملوي", "سمالوط", "أبو قرقاص", "بني مزار", "مغاغة", "مطاي", "العدوة", "دير مواس", "تلة", "جريس"], "أسيوط": ["أسيوط", "أسيوط الجديدة", "ديروط", "منفلوط", "القوصية", "أبنوب", "الغنايم", "ساحل سليم", "صدفا", "أبوتيج", "البداري", "منقباد", "دير ريفا"], "سوهاج": ["سوهاج", "سوهاج الجديدة", "أخميم", "جرجا", "طهطا", "المراغة", "المنشاة", "العسيرات", "جهينة", "شطب", "ساقلته", "بلصفورة"], "قنا": ["قنا", "قنا الجديدة", "نجع حمادي", "دشنا", "أبو تشت", "فرشوط", "قوص", "قفط", "نقادة", "دندرة", "الترامسة"], "الأقصر": ["الأقصر", "الأقصر الجديدة", "إسنا", "أرمنت", "البياضية", "القرنة", "طيبة", "الزينية", "العديسات", "الحبيل"], "أسوان": ["أسوان", "أسوان الجديدة", "كوم أمبو", "إدفو", "دراو", "نصر النوبة", "السباعية", "الرديسية", "البصيلية", "أبو سمبل", "كلابشة", "الشلال"], "البحر الأحمر": ["الغردقة", "سفاجا", "القصير", "مرسى علم", "رأس غارب", "شلاتين", "حلايب", "الجونة", "سهل حشيش", "مكادي باي", "سوما باي"], "الوادي الجديد": ["الخارجة", "الداخلة", "الفرافرة", "باريس", "بلاط", "موط", "الخارجة الجديدة", "غرب الموهوب"], "مطروح": ["مرسى مطروح", "العلمين", "سيدي عبد الرحمن", "الضبعة", "الحمام", "سيوة", "السلوم", "النجيلة", "براني", "العميد", "فوكا", "رأس الحكمة", "عجيبة", "الكيلو 21"]};
 var POST_TYPES = ["فيلا","شقة","دوبلكس","تاون هاوس","توين هاوس","شالية","شقة مفروشة","مكتب","محل تجاري","مخزن","مبنى اداري","عيادة","صيدلية","غرفة","كابينة"];
 window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES;
 })();
@@ -2397,11 +2379,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 (function () {
   var esc = UI.esc, money = UI.money, el = UI.el;
   var FAV_KEY = "fursan_favs_v1";
-  var S = {
+  var S = { govq: "", disq: "",
     props: [],
     officeSlug: UI.param("office") || "",
     office: null,
-    state: { q: "", type: "الكل", gov: "الكل", pmin: "", pmax: "", amin: "", amax: "", sort: "new" },
+    state: { q: "", type: "الكل", gov: "الكل", district: "", pmin: "", pmax: "", amin: "", amax: "", sort: "new" },
     favs: [],
     onlyFavs: false,
     map: null
@@ -2458,6 +2440,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       if (S.onlyFavs && !isFav(l.id)) return false;
       if (s.type !== "الكل" && l.type !== s.type) return false;
       if (s.gov !== "الكل" && l.gov !== s.gov) return false;
+      if (s.district && norm(l.district || "") !== norm(s.district)) return false;
       if (l.price < pmin || l.price > pmax) return false;
       if (l.area < amin || l.area > amax) return false;
       if (q) {
@@ -2475,6 +2458,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var s = S.state, n = 0;
     if (s.type !== "الكل") n++;
     if (s.gov !== "الكل") n++;
+    if (s.district) n++;
     if (s.pmin) n++; if (s.pmax) n++; if (s.amin) n++; if (s.amax) n++;
     return n;
   }
@@ -2484,6 +2468,23 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     return out;
   }
 
+
+  /* ---------- بحث المحافظة والحي ---------- */
+  function norm(t) { return (t || "").toString().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, "").toLowerCase(); }
+  function govList() { return (window.EG_GOVS || []); }
+  function govSug() {
+    var q = norm(S.govq);
+    if (!q) return "";
+    var out = govList().filter(function (g) { return norm(g).indexOf(q) > -1; }).slice(0, 8);
+    return out.map(function (g) { return '<button type="button" class="sugitem" onclick="M.pickGov(\'' + esc(g) + '\')">' + esc(g) + "</button>"; }).join("");
+  }
+  function disSug() {
+    var q = norm(S.disq), g = S.state.gov;
+    if (g === "الكل" || !q) return "";
+    var list = (window.EG && window.EG[g]) || [];
+    var out = list.filter(function (d) { return norm(d).indexOf(q) > -1; }).slice(0, 8);
+    return out.map(function (d) { return '<button type="button" class="sugitem" onclick="M.pickDistrict(\'' + esc(d) + '\')">' + esc(d) + "</button>"; }).join("");
+  }
   function card(l) {
     var meta = "<span>" + UI.num(l.area) + " م²</span>";
     if (l.rooms) meta += "<span>" + UI.num(l.rooms) + " غرف</span>";
@@ -2516,16 +2517,14 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       fursanBar() +
       '<div class="searchwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
       '<input class="search" id="q" type="search" placeholder="ابحث بالمنطقة أو النوع…" value="' + esc(S.state.q) + '" oninput="M.onSearch(this.value)"></div>' +
-      '<div class="chips">' + chips.map(function (t) {
-        return '<button class="chip' + (S.state.type === t ? " on" : "") + '" data-t="' + esc(t) + '" onclick="M.setType(this.getAttribute(\'data-t\'))">' + esc(t) + "</button>";
-      }).join("") + "</div>" +
-      '<div class="toolbar"><button class="filterbtn' + (af ? " has" : "") + '" onclick="M.go(\'#/filter\')">' +
+      '<div class="toolbar"><button class="chip' + (S.state.type === "الكل" && S.state.gov === "الكل" && !S.state.district ? " on" : "") + '" onclick="M.clearAll()">الكل</button>' +
+      '<button class="filterbtn' + (af ? " has" : "") + '" onclick="M.go(\'#/filter\')">' +
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg> فلترة' +
       (af ? '<span class="badge">' + af + "</span>" : "") + "</button>" +
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : '<div class="empty">' + (S.onlyFavs ? "لسه مضفتش حاجة للمفضلة." : "") + "</div>") +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0442">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -2717,21 +2716,31 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
 
   function sheetView() {
+    var types = ["الكل", "شقة", "فيلا", "تاون هاوس", "دوبلكس", "أرض", "محل", "مكتب", "عيادة", "مصنع", "مزرعة"];
+    var quick = ["القاهرة", "الجيزة", "الإسكندرية"];
     return '<div class="backdrop" onclick="M.closeSheet()"></div>' +
       '<div class="sheet"><div class="sheethead"><b>فلترة النتائج</b><button onclick="M.closeSheet()">إغلاق</button></div>' +
       '<div class="sheetbody">' +
-      '<span class="flabel">النوع</span><div class="chips" style="padding-top:0">' + typesPresent().map(function (t) {
-        return '<button class="chip' + (S.state.type === t ? " on" : "") + '" data-t="' + esc(t) + '" onclick="M.setType(this.getAttribute(\'data-t\'),true)">' + esc(t) + "</button>";
+      '<span class="flabel">المحافظة</span>' +
+      '<input class="num srch" id="govq" placeholder="اكتب المحافظة…" value="' + esc(S.state.gov === "الكل" ? (S.govq || "") : S.state.gov) + '" oninput="M.govInput(this.value)">' +
+      '<div class="sug" id="govsug">' + govSug() + "</div>" +
+      '<div class="chips" style="padding-top:8px">' + quick.map(function (g) {
+        return '<button class="chip' + (S.state.gov === g ? " on" : "") + '" onclick="M.pickGov(\'' + esc(g) + '\')">' + esc(g) + "</button>";
       }).join("") + "</div>" +
-      '<span class="flabel">المحافظة</span><select class="sel" onchange="M.state.gov=this.value">' +
-      ["الكل"].concat(govsOf()).map(function (g) { return '<option' + (S.state.gov === g ? " selected" : "") + ">" + esc(g) + "</option>"; }).join("") +
-      "</select>" +
-      '<span class="flabel">السعر (جنيه)</span><div class="two">' +
-      '<input class="num" inputmode="numeric" placeholder="من" value="' + esc(S.state.pmin) + '" oninput="M.state.pmin=this.value">' +
-      '<input class="num" inputmode="numeric" placeholder="إلى" value="' + esc(S.state.pmax) + '" oninput="M.state.pmax=this.value"></div>' +
+      (S.state.gov !== "الكل"
+        ? '<span class="flabel">الحي في ' + esc(S.state.gov) + '</span>' +
+          '<input class="num srch" id="disq" placeholder="اكتب الحي…" value="' + esc(S.state.district || S.disq || "") + '" oninput="M.disInput(this.value)">' +
+          '<div class="sug" id="dissug">' + disSug() + "</div>"
+        : "") +
+      '<span class="flabel">النوع</span><div class="chips" style="padding-top:0">' + types.map(function (t) {
+        return '<button class="chip' + (S.state.type === t ? " on" : "") + '" onclick="M.setType(\'' + esc(t) + '\',true)">' + esc(t) + "</button>";
+      }).join("") + "</div>" +
       '<span class="flabel">المساحة (م²)</span><div class="two">' +
-      '<input class="num" inputmode="numeric" placeholder="من" value="' + esc(S.state.amin) + '" oninput="M.state.amin=this.value">' +
-      '<input class="num" inputmode="numeric" placeholder="إلى" value="' + esc(S.state.amax) + '" oninput="M.state.amax=this.value"></div>' +
+      '<input class="num" inputmode="numeric" placeholder="من — مثال ١٠٠" value="' + esc(S.state.amin) + '" oninput="M.state.amin=this.value">' +
+      '<input class="num" inputmode="numeric" placeholder="إلى — مثال ٣٠٠" value="' + esc(S.state.amax) + '" oninput="M.state.amax=this.value"></div>' +
+      '<span class="flabel">السعر (جنيه)</span><div class="two">' +
+      '<input class="num" inputmode="numeric" placeholder="من — مثال ٥٠٠٠٠٠" value="' + esc(S.state.pmin) + '" oninput="M.state.pmin=this.value">' +
+      '<input class="num" inputmode="numeric" placeholder="إلى — مثال ٥٠٠٠٠٠٠" value="' + esc(S.state.pmax) + '" oninput="M.state.pmax=this.value"></div>' +
       '<span class="flabel">الترتيب</span><select class="sel" onchange="M.state.sort=this.value">' +
       [["new", "الأحدث"], ["cheap", "الأرخص أولًا"], ["expensive", "الأغلى أولًا"], ["big", "الأكبر مساحة"]].map(function (o) {
         return '<option value="' + o[0] + '"' + (S.state.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
@@ -2935,8 +2944,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       var q2 = el("q");
       if (q2) { q2.focus(); if (pos != null) q2.setSelectionRange(pos, pos); }
     },
-    setType: function (t) { S.state.type = t; listView(); },
-    resetFilters: function () { S.state = { q: "", type: "الكل", gov: "الكل", pmin: "", pmax: "", amin: "", amax: "", sort: "new" }; M.state = S.state; M.closeSheet(); },
+    setType: function (t, inSheet) { S.state.type = t; if (inSheet) M.go('#/filter'); else listView(); },
+    govInput: function (v) { S.govq = v; var b = el("govsug"); if (b) b.innerHTML = govSug(); },
+    disInput: function (v) { S.disq = v; var b = el("dissug"); if (b) b.innerHTML = disSug(); },
+    pickGov: function (g) { S.state.gov = g; S.state.district = ""; S.govq = ""; S.disq = ""; M.go('#/filter'); },
+    pickDistrict: function (d) { S.state.district = d; S.disq = d; M.go('#/filter'); },
+    clearAll: function () { S.state = { q: "", type: "الكل", gov: "الكل", district: "", pmin: "", pmax: "", amin: "", amax: "", sort: "new" }; M.state = S.state; S.govq = ""; S.disq = ""; listView(); },
+    resetFilters: function () { S.state = { q: "", type: "الكل", gov: "الكل", district: "", pmin: "", pmax: "", amin: "", amax: "", sort: "new" }; M.state = S.state; S.govq = ""; S.disq = ""; M.closeSheet(); },
     closeSheet: function () { location.hash = "#/"; },
     toggleFav: toggleFav,
     share: function (url, title) { UI.shareLink(url, title); },
@@ -3021,7 +3035,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0440";
+  window.__BUILD = "20261231-0442";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
