@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>لوحة المالك — أكواد التفعيل</title>
 <meta name="theme-color" content="#07070b" />
-<link rel="manifest" href="./manifest.webmanifest" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
-<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
 <meta name="robots" content="noindex" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -425,7 +421,9 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .topin{padding-top:max(9px,env(safe-area-inset-top,0px))}
 
 </style>
-
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png" />
 </head>
 <body>
 <div id="app"><div class="wrap" style="padding-top:60px"><div class="empty"><b>لحظة…</b>بيحمّل</div></div></div>
@@ -750,8 +748,6 @@ window.APP_CONFIG = {
       plan: type === "individual" ? "personal" : "basic",
       propCount: 0,
       featuredCount: 0,
-      monthlyPosts: 0,
-      monthKey: 0,
       createdAt: window.FB.ts(),
       updatedAt: window.FB.ts()
     };
@@ -861,50 +857,81 @@ window.APP_CONFIG = {
     });
   }
 
-  /* سقف النشر الشهري حسب نوع الحساب (نفس أرقام القواعد) */
-  function maxMonthly(type) {
-    return type === "individual" ? 5 : (type === "company" ? 100 : 30);
+  /* ===== رصيد الإعلانات: دفعات، كل شراء دفعة، والخصم من أقدم دفعة صالحة ===== */
+  var COL_CREDITS = "creditBatches";
+  var CREDIT_VALID_DAYS = 90; /* الرصيد نفسه صالح ٣ شهور من الشراء */
+
+  function creditsCol(officeId) {
+    return db().collection(COL_OFFICES).doc(officeId).collection(COL_CREDITS);
   }
-  /* مفتاح الشهر: year*100 + month (نفس حساب القواعد) */
-  function monthKeyNow() {
-    var d = new Date();
-    return d.getFullYear() * 100 + (d.getMonth() + 1);
+  function tsToMs(v) {
+    if (!v) return 0;
+    if (typeof v.toMillis === "function") return v.toMillis();
+    if (v instanceof Date) return v.getTime();
+    var n = Number(v);
+    return isNaN(n) ? 0 : n;
   }
-  /* نفس أرقام الباقات اللي في القواعد */
-  function maxProps(plan) {
-    return plan === "pro" ? 100000 : (plan === "plus" || plan === "gift") ? 50 : (plan === "basic" ? 20 : 1);
+  /* الدفعات اللي فيها رصيد ولسه صالحة، الأقدم صلاحية الأول */
+  function listCredits(officeId) {
+    return creditsCol(officeId).orderBy("exp", "asc").limit(100).get().then(function (q) {
+      var now = Date.now();
+      return q.docs.map(function (d) {
+        var v = d.data() || {};
+        return { id: d.id, n: Number(v.n) || 0, days: Number(v.days) || 0, exp: tsToMs(v.exp), note: v.note || "" };
+      }).filter(function (b) { return b.n > 0 && b.exp > now; });
+    });
+  }
+  function creditTotal(officeId) {
+    return listCredits(officeId).then(function (bs) {
+      return bs.reduce(function (a, b) { return a + b.n; }, 0);
+    });
   }
   function maxFeatured(plan) {
     return plan === "pro" ? 10 : (plan === "plus" || plan === "gift") ? 3 : 0;
   }
+  /* تاريخ الانتهاء = وقت النشر + مدة الباقة (القواعد بتسمح بفارق ١٢ ساعة بس) */
+  function expiryFor(days) {
+    return new Date(Date.now() + Number(days) * 86400000);
+  }
+  /* خصم دفعة واحدة جوه الترنزاكشن — القراءة قبل أي كتابة */
+  function deductCredit(tx, officeId) {
+    return listCredits(officeId).then(function (bs) {
+      if (!bs.length) throw new Error("NO_CREDIT");
+      var pick = bs[0];
+      var batchRef = creditsCol(officeId).doc(pick.id);
+      return tx.get(batchRef).then(function (snap) {
+        var v = (snap.exists && snap.data()) || {};
+        if ((Number(v.n) || 0) < 1) throw new Error("NO_CREDIT");
+        if (tsToMs(v.exp) <= Date.now()) throw new Error("CREDIT_EXPIRED");
+        tx.update(batchRef, { n: (Number(v.n) || 0) - 1 });
+        return { id: pick.id, days: Number(v.days) || 0 };
+      });
+    });
+  }
 
   function createProperty(uid, office, data) {
+    var publishing = (data.status !== "draft");
     var propsCol = db().collection(COL_PROPS);
     var officeRef = db().collection(COL_OFFICES).doc(uid);
     var newRef = propsCol.doc();
     return db().runTransaction(function (tx) {
       return tx.get(officeRef).then(function (snap) {
+        if (!snap.exists) throw new Error("NOT_FOUND");
         var o = snap.data() || {};
-        var n = (Number(o.propCount) || 0) + 1;
-        if (n > maxProps(o.plan)) throw new Error("LIMIT_REACHED");
+        if (publishing && o.status !== "active") throw new Error("NOT_ACTIVE");
         var featured = data.featured === true;
         var fc = Number(o.featuredCount) || 0;
         if (featured && fc + 1 > maxFeatured(o.plan)) throw new Error("FEATURED_LIMIT");
-        /* counter = عدّاد العمر (بيزيد ١ كل عقار ولو اتحذف) — propCount = العدّاد الحالي للباقة */
         var lifetime = (Number(o.counter) || 0) + 1;
-        var publishing = (data.status !== "draft");
-        var mk = monthKeyNow();
-        var monthlyPosts = null;
-        if (publishing) {
-          monthlyPosts = (Number(o.monthKey) === mk) ? (Number(o.monthlyPosts) || 0) + 1 : 1;
-          if (monthlyPosts > maxMonthly(o.type)) throw new Error("MONTHLY_LIMIT");
-        }
         var refCode = (o.prefix || "FR") + "-" + (100 + lifetime);
-        var counterPatch = { counter: lifetime, propCount: n, lastPropId: newRef.id };
-        if (publishing) { counterPatch.monthlyPosts = monthlyPosts; counterPatch.monthKey = mk; }
+        var counterPatch = {
+          counter: lifetime,
+          propCount: (Number(o.propCount) || 0) + 1,
+          lastPropId: newRef.id,
+          updatedAt: window.FB.ts()
+        };
         if (featured) counterPatch.featuredCount = fc + 1;
-        tx.update(officeRef, counterPatch);
-        tx.set(newRef, Object.assign({}, data, {
+        var doc = Object.assign({}, data, {
           officeId: uid,
           officeName: o.name || office.name,
           officeSlug: o.slug || office.slug,
@@ -914,19 +941,35 @@ window.APP_CONFIG = {
           ownerType: o.type || "office",
           ref: refCode,
           featured: featured,
-          visibleUntil: o.planExpiresAt || null,
-          status: (data.status === "draft" ? "draft" : "published"),
+          status: publishing ? "published" : "draft",
           views: 0,
           createdAt: window.FB.ts(),
           updatedAt: window.FB.ts()
-        }));
-        return refCode;
+        });
+        if (!publishing) {
+          tx.update(officeRef, counterPatch);
+          tx.set(newRef, doc);
+          return refCode;
+        }
+        return deductCredit(tx, uid).then(function (c) {
+          counterPatch.lastPublishId = newRef.id;
+          counterPatch.lastCreditBatchId = c.id;
+          doc.publishedAt = window.FB.ts();
+          doc.expiresAt = expiryFor(c.days);
+          doc.pkgDays = c.days;
+          doc.creditBatchId = c.id;
+          tx.update(officeRef, counterPatch);
+          tx.set(newRef, doc);
+          return refCode;
+        });
       });
     }).then(function (refCode) { return { id: newRef.id, ref: refCode }; });
   }
 
+  /* حقول ممنوعة على الواجهة: بتتغيّر بس من دوال النشر/التجديد/الحذف */
   var PROP_LOCKED = ["officeId", "officeName", "officeSlug", "officeWhatsapp", "officePhone",
-    "officeStatus", "ownerType", "views", "ref", "visibleUntil", "createdAt", "id"];
+    "officeStatus", "ownerType", "views", "ref", "createdAt", "id",
+    "publishedAt", "expiresAt", "pkgDays", "creditBatchId", "soldAt", "deletedAt"];
 
   function updateProperty(id, patch) {
     var clean = {};
@@ -936,9 +979,8 @@ window.APP_CONFIG = {
     clean.updatedAt = window.FB.ts();
     return db().collection(COL_PROPS).doc(id).update(clean);
   }
-  /* حذف ناعم: المستند بيفضل مكانه (التراجع بيرجّعه، والعداد ماينقصش) */
-  /* حذف ناعم: الحالة بتبقى 'deleted' والمستند بيفضل مكانه — والتراجع تحديث عادي */
-  /* الحذف الناعم: العقار يفضل في الحساب، والعداد ينقص ١ في نفس العملية */
+
+  /* الحذف الناعم: العقار يفضل في الحساب بحالة deleted، والعداد ينقص ١ في نفس العملية */
   function deleteProperty(id) {
     var propRef = db().collection(COL_PROPS).doc(id);
     return propRef.get().then(function (snap) {
@@ -962,31 +1004,51 @@ window.APP_CONFIG = {
       });
     });
   }
-  /* نشر مسودة: عدّاد الشهر +1 بس، وpropCount ما بيتغيّرش */
+
+  /* نشر مسودة: بخصم دفعة، ومدة جديدة من وقت النشر */
   function publishProperty(id) {
+    return publishFlow(id, "draft");
+  }
+  /* تجديد إعلان منشور: بخصم دفعة، والمدة تبدأ من وقت التجديد */
+  function renewProperty(id) {
+    return publishFlow(id, "published");
+  }
+  function publishFlow(id, fromStatus) {
     var propRef = db().collection(COL_PROPS).doc(id);
     return propRef.get().then(function (snap) {
       if (!snap.exists) throw new Error("NOT_FOUND");
       var p = snap.data() || {};
-      if (p.status !== "draft") throw new Error("NOT_DRAFT");
+      if (p.status !== fromStatus) throw new Error(fromStatus === "draft" ? "NOT_DRAFT" : "NOT_PUBLISHED");
       var offRef = db().collection(COL_OFFICES).doc(p.officeId);
       return db().runTransaction(function (tx) {
         return tx.get(offRef).then(function (o) {
           if (!o.exists) throw new Error("NOT_FOUND");
           var od = o.data() || {};
           if (od.status !== "active") throw new Error("NOT_ACTIVE");
-          var mk = monthKeyNow();
-          var mp = (Number(od.monthKey) === mk) ? (Number(od.monthlyPosts) || 0) + 1 : 1;
-          if (mp > maxMonthly(od.type)) throw new Error("MONTHLY_LIMIT");
-          tx.update(offRef, { monthlyPosts: mp, monthKey: mk, updatedAt: window.FB.ts() });
-          tx.update(propRef, { status: "published", updatedAt: window.FB.ts() });
-          return true;
+          return deductCredit(tx, p.officeId).then(function (c) {
+            tx.update(offRef, {
+              lastPublishId: id,
+              lastCreditBatchId: c.id,
+              updatedAt: window.FB.ts()
+            });
+            tx.update(propRef, {
+              status: "published",
+              publishedAt: window.FB.ts(),
+              expiresAt: expiryFor(c.days),
+              pkgDays: c.days,
+              creditBatchId: c.id,
+              updatedAt: window.FB.ts()
+            });
+            return true;
+          });
         });
       });
     });
   }
-  /* الاسترجاع: يتأكد من حد الباقة الأول، والعداد يزيد ١ */
+
+  /* الاسترجاع: كمسودة (بلا رصيد) أو منشور (بخصم دفعة) */
   function restoreProperty(id, status) {
+    var toPublished = (status !== "draft");
     var propRef = db().collection(COL_PROPS).doc(id);
     return propRef.get().then(function (snap) {
       if (!snap.exists) throw new Error("NOT_FOUND");
@@ -996,21 +1058,41 @@ window.APP_CONFIG = {
         return tx.get(offRef).then(function (o) {
           if (!o.exists) throw new Error("NOT_FOUND");
           var od = o.data() || {};
-          var next = (Number(od.propCount) || 0) + 1;
-          if (next > maxProps(od.plan)) throw new Error("LIMIT_REACHED");
-          var patch = { propCount: next, lastDeletedId: id, updatedAt: window.FB.ts() };
+          var patch = {
+            propCount: (Number(od.propCount) || 0) + 1,
+            lastDeletedId: id,
+            updatedAt: window.FB.ts()
+          };
           if (p.featured) {
             var fc = (Number(od.featuredCount) || 0) + 1;
             if (fc > maxFeatured(od.plan)) throw new Error("FEATURED_LIMIT");
             patch.featuredCount = fc;
           }
-          tx.update(propRef, { status: (status === "draft" ? "draft" : "published"), updatedAt: window.FB.ts() });
-          tx.update(offRef, patch);
-          return true;
+          if (!toPublished) {
+            tx.update(propRef, { status: "draft", updatedAt: window.FB.ts() });
+            tx.update(offRef, patch);
+            return true;
+          }
+          if (od.status !== "active") throw new Error("NOT_ACTIVE");
+          return deductCredit(tx, p.officeId).then(function (c) {
+            patch.lastPublishId = id;
+            patch.lastCreditBatchId = c.id;
+            tx.update(propRef, {
+              status: "published",
+              publishedAt: window.FB.ts(),
+              expiresAt: expiryFor(c.days),
+              pkgDays: c.days,
+              creditBatchId: c.id,
+              updatedAt: window.FB.ts()
+            });
+            tx.update(offRef, patch);
+            return true;
+          });
         });
       });
     });
   }
+
   function bumpView(id) {
     return db().collection(COL_PROPS).doc(id)
       .update({ views: window.FB.inc(1) })
@@ -1074,6 +1156,21 @@ window.APP_CONFIG = {
       .then(function () { return db().collection("codeNotes").doc(code).delete().catch(function () {}); });
   }
 
+  /* الأدمن: إضافة رصيد (دفعة) لمكتب */
+  function adminAddCredits(officeId, days, count, imgs, note) {
+    var n = Math.max(1, Number(count) || 1);
+    var d = Math.max(1, Number(days) || 1);
+    return creditsCol(officeId).add({
+      n: n,
+      days: d,
+      imgs: Math.max(1, Number(imgs) || 5),
+      exp: new Date(Date.now() + CREDIT_VALID_DAYS * 86400000),
+      note: note || "",
+      by: (window.FB.auth && window.FB.auth.currentUser ? window.FB.auth.currentUser.uid : ""),
+      createdAt: window.FB.ts()
+    }).then(function (ref) { return ref.id; });
+  }
+
   function adminListOffices() {
     return db().collection(COL_OFFICES).orderBy("createdAt", "desc").limit(200).get()
       .then(function (q) {
@@ -1101,8 +1198,6 @@ window.APP_CONFIG = {
     return officeRef.update(patch).then(function () {
       var sync = {};
       if (patch.status !== undefined) sync.officeStatus = patch.status;
-      if (patch.planExpiresAt !== undefined) sync.visibleUntil = patch.planExpiresAt;
-      if (patch.plan === "basic" || patch.plan === "plus" || patch.plan === "pro") sync.visibleUntil = null;
       if (!Object.keys(sync).length) return true;
       return syncAllProps(officeId, sync);
     });
@@ -1131,10 +1226,11 @@ window.APP_CONFIG = {
     updateProperty: updateProperty,
     deleteProperty: deleteProperty,
     publishProperty: publishProperty,
+    renewProperty: renewProperty,
     restoreProperty: restoreProperty,
-    maxProps: maxProps,
-    maxMonthly: maxMonthly,
-    monthKeyNow: monthKeyNow,
+    listCredits: listCredits,
+    creditTotal: creditTotal,
+    adminAddCredits: adminAddCredits,
     bumpView: bumpView
   };
 })();
@@ -1387,7 +1483,16 @@ window.APP_CONFIG = {
 /* لوحة المالك — توليد أكواد التفعيل وإدارة المكاتب */
 (function () {
   var esc = UI.esc, el = UI.el, money = UI.money;
-  var S = { tab: "codes", codes: [], offices: [], lastBatch: [], me: null };
+  var S = { tab: "codes", codes: [], offices: [], lastBatch: [], me: null, credits: {} };
+
+  /* الباقات المعتمدة — الرصيد بيتضاف كدفعة لكل شراء */
+  var PKGS = [
+    { k: "small", label: "الصغيرة — ٣ إعلانات × ٧ أيام — ٤٥٠", n: 3, days: 7, imgs: 5 },
+    { k: "medium", label: "المتوسطة — ٦ × ١٥ يوم — ٧٥٠", n: 6, days: 15, imgs: 10 },
+    { k: "large", label: "الكبيرة — ٩ × ٢٣ يوم — ١٠٠٠", n: 9, days: 23, imgs: 15 },
+    { k: "xl", label: "الأكبر — ١٢ × ٣٠ يوم — ١٢٠٠", n: 12, days: 30, imgs: 20 },
+    { k: "ind", label: "الفرد — ٣ إعلانات × ٣٠ يوم — ٣٠٠", n: 3, days: 30, imgs: 5 }
+  ];
 
   function isAdmin() {
     var cfgUid = (window.APP_CONFIG && window.APP_CONFIG.adminUid) || "";
@@ -1404,7 +1509,8 @@ window.APP_CONFIG = {
   function tabs() {
     return '<div class="tabs" style="margin:14px 0 4px">' +
       '<button class="' + (S.tab === "codes" ? "on" : "") + '" onclick="A.tab(\'codes\')">أكواد التفعيل</button>' +
-      '<button class="' + (S.tab === "offices" ? "on" : "") + '" onclick="A.tab(\'offices\')">المكاتب</button></div>';
+      '<button class="' + (S.tab === "offices" ? "on" : "") + '" onclick="A.tab(\'offices\')">المكاتب</button>' +
+      '<button class="' + (S.tab === "migrate" ? "on" : "") + '" onclick="A.tab(\'migrate\')">ترحيل الانتهاء</button></div>';
   }
 
   function statusChip(st) {
@@ -1469,6 +1575,7 @@ window.APP_CONFIG = {
               (gift ? '<span class="chipstatus ' + (expired ? "stop" : "gift") + '">' + (expired ? "منتهي" : "مجاني") + "</span>" : "") +
               '<span class="chipstatus ' + (st === "active" ? "ok" : (st === "suspended" ? "stop" : "used")) + '">' + stTxt + "</span></span></div>" +
               '<div class="ometa">' + esc(o.slug || "") + " · " + esc(o.whatsapp || "") + " · " + (o.propCount || 0) + " عقار</div>" +
+              '<div class="ometa">الرصيد: ' + (S.credits[o.id] === undefined ? "…" : (UI.num(S.credits[o.id]) + " إعلان")) + "</div>" +
               (gift ? '<div class="oexpiry">باقة مجانية — ' + (expired ? "انتهت في " : "تنتهي في ") + esc(UI.fmtDate(o.planExpiresAt) || "—") + "</div>" : "") +
               '<div class="orow">' +
               (o.type === "individual"
@@ -1478,6 +1585,10 @@ window.APP_CONFIG = {
                     return '<option value="' + p[0] + '"' + ((o.plan || "basic") === p[0] ? " selected" : "") + ">" + p[1] + "</option>";
                   }).join("") + "</select>") +
               (gift ? '<button class="minibtn ok" onclick="A.extend(\'' + o.id + '\')">مدّ ٣ شهور</button>' : "") +
+              '<select class="sel" id="pk_' + o.id + '">' + PKGS.map(function (p) {
+                return '<option value="' + p.k + '">' + p.label + "</option>";
+              }).join("") + "</select>" +
+              '<button class="minibtn ok" onclick="A.addCredits(\'' + o.id + '\')">إضافة رصيد</button>' +
               '<button class="minibtn ok" onclick="A.setStatus(\'' + o.id + "','active')\">تفعيل</button>" +
               '<button class="minibtn stop" onclick="A.setStatus(\'' + o.id + "','suspended')\">إيقاف</button>" +
               "</div></div>";
@@ -1487,13 +1598,115 @@ window.APP_CONFIG = {
     el("app").innerHTML = html;
   }
 
-  function render() { S.tab === "codes" ? codesView() : officesView(); }
+  /* ===== ترحيل: كل إعلان قديم ياخد expiresAt (هدية تأسيس ٣٠ يوم) ===== */
+  var MIG_DAYS = 30;
+  var MIG_TAG = "founding-30d";
+
+  function migrateView() {
+    var h = header("لوحة المالك", "ترحيل الانتهاء") + '<div class="wrap">' + tabs() +
+      '<div class="card-panel">' +
+      '<div class="note" style="margin-bottom:10px">كل إعلان <b>منشور</b> مفيهوش <code>expiresAt</code> هياخد:<br>' +
+      '• <b>publishedAt</b> = تاريخ إنشائه الأصلي (أو الآن لو مش موجود)<br>' +
+      '• <b>expiresAt</b> = الآن + ' + UI.num(MIG_DAYS) + ' يوم<br>' +
+      '• <b>pkgDays</b> = ' + UI.num(MIG_DAYS) + ' و<b>migrationTag</b> = ' + esc(MIG_TAG) + '</div>' +
+      '<div class="stats"><div class="stat"><b id="migCount">—</b><span>إعلان محتاج ترحيل</span></div>' +
+      '<div class="stat"><b id="migTotal">—</b><span>إجمالي الإعلانات</span></div></div>' +
+      '<button class="btn-gold" style="width:100%;margin-top:10px" onclick="A.migrateDry()">فحص (من غير كتابة)</button>' +
+      '<button class="btn-del" style="width:100%;margin-top:8px" onclick="A.migrateRun()">تشغيل الترحيل</button>' +
+      '<div id="migLog" class="note" style="margin-top:10px"></div>' +
+      "</div></div>";
+    el("app").innerHTML = h;
+  }
+
+  function allProperties() {
+    var db = window.FB.db, out = [], last = null;
+    function page() {
+      var q = db.collection("properties").orderBy("createdAt", "desc").limit(200);
+      if (last) q = q.startAfter(last);
+      return q.get().then(function (snap) {
+        if (!snap.size) return out;
+        snap.forEach(function (d) { out.push({ id: d.id, data: d.data() }); });
+        last = snap.docs[snap.docs.length - 1];
+        return snap.size < 200 ? out : page();
+      });
+    }
+    return page();
+  }
+
+  function needsMig(p) {
+    return p.data.status === "published" && !p.data.expiresAt;
+  }
+
+  function migLog(msg) { var l = el("migLog"); if (l) l.innerHTML = msg; }
+
+  function migrateDry() {
+    migLog("بيفحص…");
+    allProperties().then(function (all) {
+      var need = all.filter(needsMig);
+      if (el("migCount")) el("migCount").textContent = UI.num(need.length);
+      if (el("migTotal")) el("migTotal").textContent = UI.num(all.length);
+      migLog("فحص بس، مفيش أي كتابة. محتاج ترحيل: <b>" + UI.num(need.length) + "</b> من " + UI.num(all.length) + " إعلان.");
+    }).catch(function (e) { migLog("فشل الفحص: " + esc(e && e.message ? e.message : e)); });
+  }
+
+  function migrateRun() {
+    UI.confirmBox("تشغيل الترحيل؟ هيتكتب expiresAt على كل إعلان منشور مفيهوش تاريخ انتهاء.", "تشغيل", true).then(function (ok) {
+      if (!ok) return;
+      migLog("بيشتغل…");
+      allProperties().then(function (all) {
+        var need = all.filter(needsMig);
+        var now = Date.now();
+        var exp = new Date(now + MIG_DAYS * 86400000);
+        var done = 0, failed = 0, chunk = [];
+        function flush() {
+          if (!chunk.length) return Promise.resolve();
+          var b = window.FB.db.batch();
+          chunk.forEach(function (p) {
+            var created = p.data.createdAt && p.data.createdAt.toDate ? p.data.createdAt.toDate() : new Date(now);
+            b.update(window.FB.db.collection("properties").doc(p.id), {
+              publishedAt: created,
+              expiresAt: exp,
+              pkgDays: MIG_DAYS,
+              migrationTag: MIG_TAG,
+              migratedAt: window.FB.ts(),
+              updatedAt: window.FB.ts()
+            });
+          });
+          var cur = chunk; chunk = [];
+          return b.commit().then(function () { done += cur.length; }).catch(function () { failed += cur.length; });
+        }
+        var chain = Promise.resolve();
+        need.forEach(function (p) { chunk.push(p); if (chunk.length >= 400) chain = chain.then(flush); });
+        chain.then(flush).then(function () {
+          return window.FB.db.collection("meta").doc("migrations").set({
+            lastRun: window.FB.ts(), tag: MIG_TAG, days: MIG_DAYS,
+            candidates: need.length, written: done, failed: failed, by: S.me ? S.me.uid : null
+          }, { merge: true });
+        }).then(function () {
+          migLog("خلص. اتكتب: <b>" + UI.num(done) + "</b> · فشل: <b>" + UI.num(failed) + "</b> · الإجمالي: " + UI.num(need.length));
+          migrateDry();
+        }).catch(function (e) { migLog("وقف بسبب خطأ: " + esc(e && e.message ? e.message : e)); });
+      }).catch(function (e) { migLog("فشل: " + esc(e && e.message ? e.message : e)); });
+    });
+  }
+
+  function render() { S.tab === "codes" ? codesView() : (S.tab === "offices" ? officesView() : migrateView()); }
   var tabParam = UI.param("tab");
   if (tabParam === "offices" || tabParam === "codes") S.tab = tabParam;
+
+  /* رصيد كل مكتب — أول ٤٠ مكتب بس عشان مفيش قرف على القراءة */
+  function loadCredits() {
+    var list = S.offices.slice(0, 40);
+    return Promise.all(list.map(function (o) {
+      return DB.creditTotal(o.id).then(function (n) { S.credits[o.id] = n; })
+        .catch(function () { S.credits[o.id] = 0; });
+    })).then(function () { render(); });
+  }
 
   function loadAll() {
     return Promise.all([DB.adminListCodes(200), DB.adminListOffices()]).then(function (r) {
       S.codes = r[0]; S.offices = r[1]; render();
+      loadCredits();
     }).catch(function (e) {
       el("app").innerHTML = header("لوحة المالك", "مش مسموح") +
         '<div class="wrap"><div class="empty"><b>مش مسموح</b>' + esc(AUTH.arError(e)) + "</div></div>";
@@ -1548,6 +1761,20 @@ window.APP_CONFIG = {
         .then(function () { UI.toast("اتمدّت ٣ شهور"); })
         .catch(function (e) { UI.toast(AUTH.arError(e)); });
     },
+    addCredits: function (id) {
+      var sel = el("pk_" + id);
+      var key = sel ? sel.value : "small";
+      var p = null;
+      PKGS.forEach(function (x) { if (x.k === key) p = x; });
+      if (!p) return;
+      UI.confirmBox("إضافة رصيد: " + p.label + "؟\nهيتضاف " + UI.num(p.n) + " إعلان، كل إعلان " + UI.num(p.days) + " يوم، والرصيد صالح ٣ شهور.", "إضافة", false).then(function (ok) {
+        if (!ok) return;
+        DB.adminAddCredits(id, p.days, p.n, p.imgs, p.k).then(function () {
+          return loadCredits();
+        }).then(function () { UI.toast("اتضاف الرصيد"); })
+          .catch(function (e) { UI.toast(AUTH.arError(e)); });
+      });
+    },
     setPlan: function (id, plan) {
       var patch = { plan: plan };
       if (plan === "gift") patch.planExpiresAt = new Date(Date.now() + 90 * 86400000);
@@ -1557,6 +1784,8 @@ window.APP_CONFIG = {
         .catch(function (e) { UI.toast(AUTH.arError(e)); });
     }
   };
+  A.migrateDry = migrateDry;
+  A.migrateRun = migrateRun;
   window.A = A;
 
   function boot() {
@@ -1580,16 +1809,6 @@ window.APP_CONFIG = {
 
 </script>
 
-
-
-
-
-
-
-
-
-
-
 <!-- sw-update-banner -->
 <div id="swUpd" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#141414;color:#e8c25a;border-top:1px solid #e8c25a;padding:12px 14px;text-align:center;font-family:Cairo,Tahoma,sans-serif;font-size:14px;direction:rtl">
   <span>في نسخة جديدة من التطبيق.</span>
@@ -1600,7 +1819,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0215";
+  window.__BUILD = "20261231-0302";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
