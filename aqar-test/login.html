@@ -503,10 +503,10 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 }
 html,body{background:var(--sbg)}
 /* --- شاشات الدخول / التسجيل --- */
-.authwrap{background:#0A0A0B url(assets/img/logo-wm.png) center/min(150%,820px) no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 16px 40px;position:relative;overflow:hidden;min-height:100vh}
-.authwm{display:none}
+.authwrap{background:#0A0A0B;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 16px 40px;position:relative;overflow:hidden;min-height:100vh}
+.authwmimg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(150%,820px);max-width:none;mix-blend-mode:screen;opacity:.10;z-index:-1;pointer-events:none;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,rgba(0,0,0,.55) 70%,transparent 82%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,rgba(0,0,0,.55) 70%,transparent 82%)}
 .authhead{width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center}
-.authlogo{width:200px;height:200px;margin:0 auto;padding:0;border:0;background:none;border-radius:0;display:block}
+.authlogo{width:120px;height:120px;margin:0 auto;padding:0;border:0;background:none;border-radius:0;display:block}
 .authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:none}
 .authh1{font-size:36px;line-height:1.15;font-weight:700;color:var(--sgold);text-align:center;margin:28px 0 0}
 .authsub{font-size:16px;line-height:1.7;font-weight:400;color:var(--sdim);text-align:center;margin:8px 0 0}
@@ -1653,8 +1653,8 @@ window.APP_CONFIG = {
   }
   function isOfficeLike(t) { return t === "office" || t === "company"; }
   function nameLabel(t) { return t === "company" ? "اسم الشركة" : "اسم المكتب"; }
-  var LOGO = '<img src="assets/img/logo-blend.png" alt="الفرسان">';
-  var WM = '';
+  var LOGO = '<img src="assets/img/faris-blend.png" alt="فارس">';
+  var WM = '<img class="authwmimg" src="assets/img/logo-blend.png" alt="">';
 
   /* مسارات داخلية بس: ممنوع http(s):// ولا // ولا javascript: ولا أي حاجة مش صفحة في التطبيق */
   var ALLOWED_PAGES = ["office.html", "index.html", "login.html", "admin.html"];
@@ -1826,7 +1826,7 @@ window.APP_CONFIG = {
     if (b) { b.textContent = msg; b.style.display = "block"; } else UI.toast(msg);
   }
   function finishSignup(p) {
-    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0532"); });
+    return DB.createOffice(p.uid, p.payload).then(function () { clearPending(); location.replace("office.html?v=20261231-0538"); });
   }
   function signupFailMsg(e) {
     if (e && e.message === "SLUG_TAKEN") return "لينك المكتب ده محجوز — جرّب اسم تاني من صفحة الحساب.";
@@ -1857,7 +1857,7 @@ window.APP_CONFIG = {
     };
     el("vlogout").onclick = function () {
       clearPending();
-      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0532"); });
+      AUTH.signOut().catch(function () {}).then(function () { location.replace("login.html?v=20261231-0538"); });
     };
     el("vresend").onclick = function () {
       AUTH.sendVerify(AUTH.current()).then(function () { UI.toast("بعتنالك لينك تاني على الإيميل"); })
@@ -1865,7 +1865,7 @@ window.APP_CONFIG = {
     };
     el("vcheck").onclick = function () {
       var u = AUTH.current();
-      if (!u) { location.replace("login.html?v=20261231-0532"); return; }
+      if (!u) { location.replace("login.html?v=20261231-0538"); return; }
       el("vcheck").disabled = true;
       u.reload().then(function () {
         if (!u.emailVerified) { el("vcheck").disabled = false; showErr2("الإيميل لسه مش مفعّل — افتح اللينك اللي بعتناه الأول."); return; }
@@ -2060,7 +2060,7 @@ window.APP_CONFIG = {
       DB.slugAvailable(slug).then(function (ok) {
         if (!ok) throw new Error("SLUG_TAKEN");
         return DB.upgradeToOffice(u.uid, { code: code, name: name, slug: slug, whatsapp: wa });
-      }).then(function () { location.replace("office.html?v=20261231-0532"); })
+      }).then(function () { location.replace("office.html?v=20261231-0538"); })
         .catch(function (e) {
           busy(false, "تحويل الحساب لمكتب");
           if (e && e.message === "SLUG_TAKEN") showErr("لينك المكتب ده محجوز — جرّب اسم تاني.");
@@ -2118,7 +2118,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0532";
+  window.__BUILD = "20261231-0538";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
