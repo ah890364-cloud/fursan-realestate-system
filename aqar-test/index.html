@@ -791,7 +791,7 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 .bnav .tab svg{width:23px;height:23px;flex:0 0 auto;color:#c9a961;filter:drop-shadow(0 0 5px rgba(230,192,114,.28));transition:color .2s,filter .2s}
 .bnav .tab.on{color:#ffe6a8;background:radial-gradient(120% 90% at 50% 120%,rgba(230,192,114,.16),rgba(230,192,114,0) 70%)}
 .bnav .tab.on svg{color:#ffe6a8;filter:drop-shadow(0 0 9px rgba(255,214,120,.6))}
-.bnav .tab.on i{background:linear-gradient(100deg,#f4dda6,#fff3cf 40%,#e6c072 70%,#f4dda6);background-size:220% 100%}
+.bnav .tab.on i{filter:brightness(1.12)}
 .bnav .fslot{display:grid;place-items:center;min-height:58px}
 .fab{width:56px;height:56px;transform:translateY(-6px);border-radius:999px;border:0;background:linear-gradient(180deg,#f0d59b,#c79d47);color:#171207;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 5px #07070b;padding:0}
 .fab:active{transform:translateY(-6px) scale(.94)}
@@ -856,7 +856,7 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 /* ===== map ===== */
 .mapwrap{position:fixed;left:0;right:0;top:58px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:1}
 #map{position:absolute;inset:0;background:#0b0b11}
-#map .leaflet-tile-pane{filter:saturate(.85) brightness(1.02)}
+#map .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 #pickmap .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 #map .leaflet-control-attribution{background:rgba(7,7,11,.75);color:#8b8478;font-size:10px;font-family:inherit;direction:ltr}
 #map .leaflet-control-attribution a{color:#a8a195}
@@ -1144,6 +1144,10 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* سطر الفوتر الدهبي */
 .ftag{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 9s linear infinite}
 @media (prefers-reduced-motion: reduce){#splash,.splinner,.sptag,.ftag{animation:none}#splash{display:none}}
+/* الشعار من غير أي صندوق: الخلفية السودة بتتشال بـscreen */
+.logo.hlogo img,.fursanbar .av img,.avatar img,.splogo{mix-blend-mode:screen}
+.fursanbar .av{background:none;border:0}
+.avatar{background:none;border:0}
 
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -2813,7 +2817,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       if (wrap && top) wrap.style.top = top.offsetHeight + "px";
       S.map = LF.map("map", { zoomControl: false }).setView(EAST, 11);
       LF.control.zoom({ position: "topright" }).addTo(S.map);
-      LF.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", detectRetina: true, attribution: "© OpenStreetMap · © CARTO" }).addTo(S.map);
+      LF.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(S.map);
       var pts = [];
       rows.forEach(function (l) {
         var m = LF.marker([l.lat, l.lng], { icon: pinIcon() }).addTo(S.map);
@@ -3017,7 +3021,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0432";
+  window.__BUILD = "20261231-0434";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
