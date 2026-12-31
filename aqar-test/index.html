@@ -767,7 +767,7 @@ h3.sec{font-size:14px;color:var(--gold);margin:18px 0 6px;font-weight:700}
 .btn-call{width:52px;height:52px;border-radius:15px;border:1px solid var(--line2);background:#12121a;color:var(--gold2);display:grid;place-items:center}
 
 /* ===== sheet ===== */
-.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:39}
 .sheet{position:fixed;inset-inline:0;bottom:0;z-index:61;background:#0b0b11;border-top:1px solid #2c2620;border-radius:20px 20px 0 0;max-width:520px;margin:0 auto;max-height:88vh;display:flex;flex-direction:column}
 .sheethead{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 .sheethead b{font-size:16px;font-weight:800}
@@ -2523,7 +2523,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0452">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0454">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -2947,7 +2947,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     govInput: function (v) { S.govq = v; var b = el("govsug"); if (b) b.innerHTML = govSug(); },
     disInput: function (v) { S.disq = v; var b = el("dissug"); if (b) b.innerHTML = disSug(); },
     pickGov: function (g) { S.state.gov = g; S.state.district = ""; S.govq = ""; S.disq = ""; M.go('#/filter'); },
-    pickDistrict: function (d) { S.state.district = d; S.disq = d; M.go('#/filter'); },
+    pickDistrict: function (d) { S.state.district = d; S.disq = ""; M.go('#/filter'); },
     clearAll: function () { S.state = { q: "", type: "الكل", gov: "الكل", district: "", pmin: "", pmax: "", amin: "", amax: "", sort: "new" }; M.state = S.state; S.govq = ""; S.disq = ""; listView(); },
     resetFilters: function () { S.state = { q: "", type: "الكل", gov: "الكل", district: "", pmin: "", pmax: "", amin: "", amax: "", sort: "new" }; M.state = S.state; S.govq = ""; S.disq = ""; M.closeSheet(); },
     closeSheet: function () { location.hash = "#/"; },
@@ -3034,7 +3034,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0452";
+  window.__BUILD = "20261231-0454";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
