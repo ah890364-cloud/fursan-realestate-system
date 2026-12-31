@@ -600,6 +600,10 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 .leadrow .lacts .wa{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;border:0}
 .lstatus{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(201,162,39,.16);color:var(--sgold2);margin-inline-start:8px}
 
+/* دبوس موقع الزائر على الخريطة */
+.umarkwrap{background:none;border:0}
+.umark{width:20px;height:20px;border-radius:50%;background:#E8C766;border:3px solid #141416;box-shadow:0 0 0 6px rgba(232,199,102,.22),0 0 14px rgba(232,199,102,.75)}
+
 </style>
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
@@ -2078,7 +2082,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0708";
+  window.__BUILD = "20261231-0712";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

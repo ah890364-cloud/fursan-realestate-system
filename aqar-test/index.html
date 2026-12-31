@@ -1264,6 +1264,10 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 .leadrow .lacts .wa{background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416;border:0}
 .lstatus{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(201,162,39,.16);color:var(--sgold2);margin-inline-start:8px}
 
+/* دبوس موقع الزائر على الخريطة */
+.umarkwrap{background:none;border:0}
+.umark{width:20px;height:20px;border-radius:50%;background:#E8C766;border:3px solid #141416;box-shadow:0 0 0 6px rgba(232,199,102,.22),0 0 14px rgba(232,199,102,.75)}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -2657,7 +2661,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0708">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0712">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -2938,7 +2942,27 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
 
   /* ---------- الخريطة ---------- */
-  function destroyMap() { if (S.map) { try { S.map.remove(); } catch (e) {} S.map = null; } }
+  function destroyMap() {
+    if (S.watchId && navigator.geolocation) { try { navigator.geolocation.clearWatch(S.watchId); } catch (e) {} }
+    S.watchId = null; S.userMark = null;
+    if (S.map) { try { S.map.remove(); } catch (e) {} S.map = null; }
+  }
+  /* دبوس موقع الزائر */
+  function userIcon() {
+    return LF.divIcon({ className: "umarkwrap", html: '<div class="umark"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+  }
+  function setUserPos(p, zoom) {
+    if (!S.map || !p || !p.coords) return;
+    var ll = [p.coords.latitude, p.coords.longitude];
+    if (!S.userMark) {
+      S.userMark = LF.marker(ll, { icon: userIcon(), zIndexOffset: 1200, keyboard: false, interactive: false }).addTo(S.map);
+    } else { S.userMark.setLatLng(ll); }
+    if (zoom) S.map.setView(ll, zoom);
+  }
+  function watchMe() {
+    if (!navigator.geolocation || S.watchId) return;
+    S.watchId = navigator.geolocation.watchPosition(function (p) { setUserPos(p, 0); }, function () {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  }
   function pinIcon() {
     return LF.divIcon({ className: "pindiv", html: '<div class="pinbody"><span class="pintip"></span></div>', iconSize: [30, 38], iconAnchor: [15, 38] });
   }
@@ -2973,7 +2997,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         /* الخريطة تفتح على موقع الزائر دايمًا، والقاهرة الجديدة احتياطي بس */
         navigator.geolocation.getCurrentPosition(function (p) {
           hideNote();
-          if (S.map) S.map.setView([p.coords.latitude, p.coords.longitude], 14);
+          setUserPos(p, 14);
+          watchMe();
         }, function () { hideNote(); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
         setTimeout(hideNote, 14000);
       } else { hideNote(); }
@@ -2989,8 +3014,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function locateMe() {
     if (!navigator.geolocation) return UI.toast("الجهاز مش بيدعم تحديد الموقع");
     navigator.geolocation.getCurrentPosition(function (p) {
-      if (S.map) S.map.setView([p.coords.latitude, p.coords.longitude], 15);
-      UI.toast("دي منطقتك دلوقتي");
+      setUserPos(p, 15);
+      watchMe();
     }, function () { UI.toast("تعذر تحديد موقعك"); });
   }
 
@@ -3221,7 +3246,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0708";
+  window.__BUILD = "20261231-0712";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
