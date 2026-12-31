@@ -1145,7 +1145,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .ftag{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 9s linear infinite}
 @media (prefers-reduced-motion: reduce){#splash,.splinner,.sptag,.ftag{animation:none}#splash{display:none}}
 /* الشعار من غير أي صندوق: الخلفية السودة بتتشال بـscreen */
-.logo.hlogo img,.fursanbar .av img,.avatar img,.splogo{mix-blend-mode:screen}
+.logo.hlogo img,.splogo{mix-blend-mode:screen}
 .fursanbar .av{background:none;border:0}
 .avatar{background:none;border:0}
 
@@ -3203,7 +3203,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     logout: function () {
       UI.confirmBox("تسجيل الخروج من الحساب؟", "خروج", false).then(function (ok) {
-        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0434"); });
+        if (ok) AUTH.signOut().then(function () { location.replace("login.html?v=20261231-0436"); });
       });
     }
   };
@@ -3249,7 +3249,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0434";
+  window.__BUILD = "20261231-0436";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
