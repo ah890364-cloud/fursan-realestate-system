@@ -1046,10 +1046,10 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .authcard{position:relative;z-index:1}
 
 /* ===== شريط فارس ===== */
-.fursanbar{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:linear-gradient(160deg,#1a1409,#0e0e14);border:1px solid #3a3122;border-radius:16px;padding:10px 12px;margin:12px 0 0;cursor:pointer;color:inherit}
+.fursanbar{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:linear-gradient(160deg,#1a1409,#0e0e14);border:1px solid #3a3122;border-radius:16px;padding:8px 12px;min-height:108px;margin:12px 0 0;cursor:pointer;color:inherit}
 .fursanbar:active{transform:scale(.995)}
-.fursanbar .av{width:52px;height:52px;border-radius:50%;background:#0a0a0f;border:1px solid #3a3122;display:grid;place-items:center;flex:0 0 auto}
-.fursanbar .av img{width:40px;height:40px;object-fit:contain}
+.fursanbar .av{width:92px;height:92px;border-radius:0;background:none;border:0;display:grid;place-items:center;flex:0 0 auto}
+.fursanbar .av img{width:90px;height:90px;object-fit:contain;mix-blend-mode:screen}
 .fursanbar .txt{display:flex;flex-direction:column;min-width:0}
 .fursanbar .txt b{color:var(--gold2);font-size:15px;line-height:1.3}
 .fursanbar .txt span{color:var(--muted);font-size:12px;line-height:1.4}
@@ -1060,7 +1060,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .msgrow{display:flex;gap:8px;align-items:flex-start}
 .msgrow.me{flex-direction:row-reverse}
 .avatar{width:38px;height:38px;border-radius:50%;background:#0a0a0f;border:1px solid #3a3122;display:grid;place-items:center;flex:0 0 auto}
-.avatar img{width:28px;height:28px;object-fit:contain}
+.avatar img{width:44px;height:44px;object-fit:contain;mix-blend-mode:screen}
 .msg{max-width:86%;border-radius:16px;padding:10px 13px;font-size:14.5px;line-height:1.65}
 .msg.bot{background:#12121a;border:1px solid var(--line2);color:var(--text)}
 .msg.me{background:linear-gradient(160deg,#2a2110,#1b1609);border:1px solid #4a3c1f;color:var(--gold2)}
@@ -1100,9 +1100,8 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 
 /* ===== لوجو الهيدر أكبر ===== */
 .logo.hlogo{width:auto;height:100px;background:none;border:0;border-radius:0;padding:0;overflow:visible;position:relative}
-.logo.hlogo img{height:100px;width:auto;object-fit:contain;filter:drop-shadow(0 0 10px rgba(240,214,154,.30)) saturate(1.12) brightness(1.04)}
-.logo.hlogo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 32%,rgba(255,244,214,.85) 50%,rgba(255,255,255,0) 68%);background-size:260% 100%;animation:goldshine 7s linear infinite;-webkit-mask-image:url(../img/logo-official.png);mask-image:url(../img/logo-official.png);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;mix-blend-mode:screen;pointer-events:none;opacity:.85}
-@media (prefers-reduced-motion: reduce){.logo.hlogo::after{animation:none;opacity:0}}
+.logo.hlogo img{height:100px;width:auto;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.12) brightness(1.06)}
+@media (prefers-reduced-motion: reduce){}
 .top .topin{min-height:74px;align-items:center}
 .brand b{font-size:18px}
 
@@ -1137,7 +1136,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* شاشة الفتح */
 #splash{position:fixed;inset:0;z-index:9999;background:#08080c;display:grid;place-items:center;text-align:center;animation:splashOut .45s ease 1.9s forwards}
 .splinner{display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 26px;animation:splashIn .6s ease both}
-.splogo{width:min(60vw,250px);height:auto;filter:drop-shadow(0 0 18px rgba(240,214,154,.35)) saturate(1.1)}
+.splogo{width:min(60vw,250px);height:auto;mix-blend-mode:screen;filter:saturate(1.1) brightness(1.06)}
 .sptag{font-size:14.5px;font-weight:800;line-height:1.7;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 8s linear infinite}
 @keyframes splashIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
@@ -1173,7 +1172,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 <body class="hasnav">
 <div id="splash" aria-hidden="true">
   <div class="splinner">
-    <img class="splogo" src="assets/img/logo-official.png" alt="الفرسان">
+    <img class="splogo" src="assets/img/logo-blend.png" alt="الفرسان">
     <div class="sptag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</div>
   </div>
 </div>
@@ -2403,7 +2402,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     return '<div class="top"><div class="topin">' +
       (back
         ? '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="M.back()" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
-        : '<div class="logo hlogo"><img src="assets/img/logo-official.png" alt="الفرسان"></div>') +
+        : '<div class="logo hlogo"><img src="assets/img/logo-blend.png" alt="الفرسان"></div>') +
       '<div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div></div></div>";
   }
   function bottomNav(active) {
@@ -2524,7 +2523,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0442">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0447">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -2534,7 +2533,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   function fursanBar() {
     return '<button class="fursanbar" onclick="M.go(\'#/fursan\')">' +
-      '<span class="av"><img src="assets/img/faris-helmet.png" alt=""></span>' +
+      '<span class="av"><img src="assets/img/faris-blend.png" alt=""></span>' +
       '<span class="txt"><b>فارس</b><span>مساعدك في العقارات — اسألني بالكلام</span></span>' +
       '<span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span>' +
       '</button>';
@@ -2700,7 +2699,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="top"><div class="topin">' +
       '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="M.go(\'#/\')" aria-label="إغلاق">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      '<div class="avatar"><img src="assets/img/faris-helmet.png" alt=""></div>' +
+      '<div class="avatar"><img src="assets/img/faris-blend.png" alt=""></div>' +
       '<div class="brand"><b>فارس</b><span>مساعد سوق الفرسان · متاح دلوقتي</span></div></div></div>' +
       '<div class="chatbody" id="chatbody">' + F.msgs.map(bubble).join("") + "</div>" +
       '<div class="chatinput"><button onclick="M.fursanSend()" aria-label="إرسال">' +
@@ -2711,7 +2710,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
 
   function bubble(m) {
-    var av = m.who === "bot" ? '<div class="avatar"><img src="assets/img/faris-helmet.png" alt=""></div>' : "";
+    var av = m.who === "bot" ? '<div class="avatar"><img src="assets/img/faris-blend.png" alt=""></div>' : "";
     return '<div class="msgrow' + (m.who === "me" ? " me" : "") + '">' + av + '<div class="msg ' + m.who + '">' + m.html + "</div></div>";
   }
 
@@ -3035,7 +3034,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0442";
+  window.__BUILD = "20261231-0447";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
