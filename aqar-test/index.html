@@ -1038,8 +1038,8 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* ===== هوية اللوجو ===== */
 .logo.hlogo{width:46px;height:46px;border-radius:12px;background:#0a0a0f;border:1px solid #3a3122;padding:3px;overflow:hidden}
 .logo.hlogo img{width:100%;height:100%;object-fit:contain}
-.authlogo{background:none;border:none;width:64px;height:64px;padding:0}
-.authlogo img{width:100%;height:100%;object-fit:contain}
+.authlogo{background:none;border:none;width:150px;height:150px;padding:0}
+.authlogo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
 .authwrap{position:relative;overflow:hidden;min-height:100vh}
 .authwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
 .authwm img{width:125%;max-width:none;opacity:.13;filter:blur(1.5px)}
@@ -1136,7 +1136,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 /* شاشة الفتح */
 #splash{position:fixed;inset:0;z-index:9999;background:#08080c;display:grid;place-items:center;text-align:center;animation:splashOut .45s ease 1.9s forwards}
 .splinner{display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 26px}
-.splogo{width:min(60vw,250px);height:auto;mix-blend-mode:screen;filter:saturate(1.1) brightness(1.06)}
+.splogo{width:min(42vw,155px);height:auto;mix-blend-mode:screen;filter:saturate(1.1) brightness(1.06)}
 .sptag{font-size:14.5px;font-weight:800;line-height:1.7;background:var(--goldgrad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:goldshine 8s linear infinite}
 @keyframes splashIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
@@ -1172,7 +1172,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 <body class="hasnav">
 <div id="splash" aria-hidden="true">
   <div class="splinner">
-    <img class="splogo" src="assets/img/logo-blend.png" alt="الفرسان">
+    <img class="splogo" src="assets/img/faris-blend.png" alt="الفرسان">
     <div class="sptag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</div>
   </div>
 </div>
@@ -2523,7 +2523,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? '<span class="count">' + UI.num(rows.length) + " عقار</span>" : "") +
       '<button class="planslink" onclick="M.go(\'#/plans\')">الباقات</button></div>' +
       (rows.length ? rows.map(card).join("")
-        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0450">أضف عقارك</a></div>')) +
+        : (S.onlyFavs ? '<div class="empty"><b>لسه مضفتش حاجة للمفضلة</b><span>دوس ♡ على أي عقار يتحفظ هنا</span></div>' : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html?v=20261231-0452">أضف عقارك</a></div>')) +
       '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -3034,7 +3034,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-0450";
+  window.__BUILD = "20261231-0452";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
