@@ -899,6 +899,19 @@ window.APP_CONFIG = {
   function slugAvailable(slug) {
     return db().collection(COL_SLUGS).doc(slug).get().then(function (s) { return !s.exists; });
   }
+  /* فحص الكود قبل إرسال إيميل التفعيل — من غير ما يتحرق */
+  function checkCode(code) {
+    var c = String(code || "").trim().toUpperCase();
+    if (!c) return Promise.resolve("missing");
+    return db().collection("codes").doc(c).get().then(function (s) {
+      if (!s.exists) return "invalid";
+      var d = s.data() || {};
+      if (d.status === "used" || d.usedBy) return "used";
+      if (d.status !== "active") return "invalid";
+      return "ok";
+    }).catch(function () { return "unknown"; });
+  }
+
   function claimCode(code, uid) {
     var ref = db().collection("codes").doc(code);
     return db().runTransaction(function (tx) {
@@ -1452,6 +1465,7 @@ window.APP_CONFIG = {
     sweepExpired: sweepExpired,
     makeCode: makeCode,
     claimCode: claimCode,
+    checkCode: checkCode,
     getOffice: getOffice,
     getOfficeBySlug: getOfficeBySlug,
     slugAvailable: slugAvailable,
@@ -2128,14 +2142,22 @@ window.APP_CONFIG = {
         if (!ok) throw new Error("SLUG_TAKEN");
         return AUTH.signUp(email, pass);
       }).then(function (cred) {
-        var payload = {
-          type: company ? "company" : "office", name: name, slug: slug2, whatsapp: wa, phone: tel, code: code,
-          prefix: (slug2.replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "FR")
-        };
-        savePending(cred.user.uid, email, payload);
-        return AUTH.sendVerify(cred.user).catch(function () { return null; }).then(function () {
-          busy(false, officeLabel);
-          verifyView(cred.user, { uid: cred.user.uid, email: email, payload: payload });
+        /* الكود بيتفحص قبل أي إيميل أو بيانات — لو غلط بنمسح الحساب فورًا */
+        return DB.checkCode(code).then(function (st) {
+          if (st === "invalid" || st === "used" || st === "missing") {
+            return cred.user.delete().catch(function () {}).then(function () {
+              throw new Error(st === "used" ? "CODE_USED" : "CODE_INVALID");
+            });
+          }
+          var payload = {
+            type: company ? "company" : "office", name: name, slug: slug2, whatsapp: wa, phone: tel, code: code,
+            prefix: (slug2.replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "FR")
+          };
+          savePending(cred.user.uid, email, payload);
+          return AUTH.sendVerify(cred.user).catch(function () { return null; }).then(function () {
+            busy(false, officeLabel);
+            verifyView(cred.user, { uid: cred.user.uid, email: email, payload: payload });
+          });
         });
       })
         .catch(function (e) {
@@ -2223,7 +2245,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1350";
+  window.__BUILD = "20270101-2130";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

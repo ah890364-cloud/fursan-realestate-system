@@ -727,6 +727,7 @@ input.search:focus{border-color:#4a3f28;background:#15151e}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,7,11,.82);border:1px solid #3d3423;color:#e9d29e;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999;backdrop-filter:blur(4px)}
 .fhint{font-size:12px;color:var(--gold2);font-weight:700;margin-top:6px;line-height:1.5}
 .pcount{position:absolute;bottom:9px;inset-inline-end:9px;background:rgba(7,7,11,.78);color:#d9d2c4;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999;display:flex;align-items:center;gap:5px}
+.rsvd{position:absolute;top:9px;inset-inline-start:9px;background:#7a5b12;color:#ffe6a8;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999;border:1px solid #b08a2a}
 .bd{padding:11px 14px 13px}
 .price{color:#eccd8b;font-weight:900;font-size:20px;line-height:1.3;display:flex;align-items:baseline;gap:6px}
 .price small{font-size:12.5px;font-weight:600;color:#a89771}
@@ -1801,14 +1802,19 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
 
   function updateOffice(uid, patch) {
-    return db().collection(COL_OFFICES).doc(uid).update(patch).then(function () {
+    var clean = {};
+    ["name", "phone", "whatsapp", "about", "logo"].forEach(function (k) {
+      if (patch && patch[k] !== undefined) clean[k] = patch[k];
+    });
+    clean.updatedAt = window.FB.ts();
+    return db().collection(COL_OFFICES).doc(uid).update(clean).then(function () {
       /* لو الاسم أو الواتساب اتغيّر، بنزامنه على عقارات المكتب (القواعد بترفض أي قيمة مش مطابقة) */
-      var keys = Object.keys(patch || {});
+      var keys = Object.keys(clean);
       if (keys.indexOf("name") === -1 && keys.indexOf("whatsapp") === -1 && keys.indexOf("phone") === -1) return true;
       return getOffice(uid).then(function (o) {
         if (!o) return true;
         return syncAllProps(uid, { officeName: o.name, officeWhatsapp: o.whatsapp || "", officePhone: o.phone || "" });
-      });
+      }).catch(function () { return true; });
     });
   }
 
@@ -2328,6 +2334,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     makeCode: makeCode,
     claimCode: claimCode,
     getOffice: getOffice,
+    updateOffice: updateOffice,
     getOfficeBySlug: getOfficeBySlug,
     slugAvailable: slugAvailable,
     createOffice: createOffice,
@@ -2857,7 +2864,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         ? '<img src="' + esc(IMAGES.src(first, 800)) + '" alt="' + esc(l.title) + '" loading="lazy" onerror="this.style.display=\'none\'">'
         : '<div class="noimg">' + ICONS.logo + "</div>") +
       '<span class="tag">' + esc(l.type) + (l.purpose ? " · " + esc(UI.purpose(l.purpose)) : "") + "</span>" +
-      (l.images && l.images.length > 1 ? '<span class="pcount">' + UI.num(l.images.length) + " صور</span>" : "") +
+      (l.images && l.images.length ? '<span class="pcount">' + UI.num(l.images.length) + (l.images.length === 1 ? " صورة" : " صور") + "</span>" : "") +
+      (l.reserved ? '<span class="rsvd">محجوز</span>' : "") +
       "</div>" +
       '<div class="bd"><div class="price">' + money(l.price) + " <small>جنيه</small></div>" +
       '<div class="title">' + esc(l.title) + "</div>" +
@@ -2971,6 +2979,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         : "") +
       (mine ? '<div class="actions"><button class="btn-edit" data-id="' + esc(l.id) + '" onclick="O.startEditEl(this)">تعديل</button>' +
       (l.status === "published" ? '<button class="btn-sold" data-id="' + esc(l.id) + '" onclick="O.askSoldEl(this)">متباع</button>' : "") +
+      (l.status === "published" ? '<button class="btn-sold" data-id="' + esc(l.id) + '" data-r="' + (l.reserved ? "0" : "1") + '" onclick="O.askReservedEl(this)" style="border-color:#6b5a37;background:#241d0c;color:#e8cf95">' + (l.reserved ? "إلغاء الحجز" : "محجوز") + "</button>" : "") +
       '<button class="btn-del" data-id="' + esc(l.id) + '" onclick="O.askDeleteEl(this)">حذف</button></div>' : "") +
       '<div class="specs">' + specs.map(function (s) { return '<div class="spec"><span>' + s[0] + "</span><b>" + esc(s[1]) + "</b></div>"; }).join("") + "</div>" +
       '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc || "—") + "</p>" +
@@ -3037,6 +3046,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (!(UI.cleanNum(d.area) > 0)) problems.push("المساحة");
     if (!d.gov) problems.push("المحافظة");
     if (!d.district) problems.push("المنطقة");
+    if (!(typeof d.lat === "number" && typeof d.lng === "number")) problems.push("الموقع على الخريطة");
     var box = el("perr");
     if (problems.length) { box.innerHTML = "ناقص: " + problems.join(" · "); box.className = "err show"; return; }
     location.hash = "#/new/2";
@@ -3057,7 +3067,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="err" id="ierr"></div>' +
       '<span class="flabel">عنوان العقار</span><input class="tin" id="ftitle" placeholder="' + esc(genTitle()) + '" value="' + esc(d.title || "") + '" oninput="O.draft.title=this.value">' +
       '<span class="flabel">الوصف</span><textarea class="tin" id="fdesc" placeholder="اكتب تفاصيل العقار…" oninput="O.draft.desc=this.value">' + esc(d.desc || "") + "</textarea>" +
-      '<div class="nextwrap"><button class="btn-gold" id="pubbtn" onclick="O.publish()">' + (S.editingId ? "حفظ التعديلات" : "نشر العقار") + "</button></div>" +
+      '<div class="nextwrap"><button class="btn-gold" id="pubbtn" onclick="O.publish()">' + (S.editingId ? "حفظ التعديلات" : "نشر العقار") + "</button>" +
+      (S.editingId ? "" : '<button class="btn-ghost" id="draftbtn" style="margin-top:10px;width:100%;height:48px;border-radius:14px;border:1px solid var(--line2);background:transparent;color:var(--gold2);font-family:inherit;font-weight:800;font-size:14.5px" onclick="O.saveDraft()">حفظ كمسودة (من غير نشر)</button>') +
+      "</div>" +
       "</div></div>";
     el("app").innerHTML = html;
   }
@@ -3162,6 +3174,24 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       title: l.title || "", desc: l.desc || ""
     };
     location.hash = "#/new";
+  }
+
+  function askReserved(id, on) {
+    var l = null;
+    S.props.forEach(function (p) { if (p.id === id) l = p; });
+    if (!l) return;
+    UI.confirmBox(on
+      ? ("تحويل العقار لـ«محجوز»؟\n" + l.title + "\nهيفضل ظاهر في السوق وعليه علامة محجوز، وتقدر تلغيها في أي وقت.")
+      : ("إلغاء علامة «محجوز» عن العقار؟\n" + l.title),
+      on ? "محجوز" : "إلغاء", false).then(function (ok) {
+      if (!ok) return;
+      DB.updateProperty(id, { reserved: !!on }).then(function () {
+        return DB.listMine(S.uid);
+      }).then(function (list) {
+        S.props = list; rebuildDistricts(); render();
+        UI.toast(on ? "اتسجل محجوز" : "اتشالت علامة محجوز");
+      }).catch(function (e) { UI.toast(AUTH.arError(e)); });
+    });
   }
 
   function askSold(id) {
@@ -3527,6 +3557,23 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     return { one: one, forBuyer: forBuyer, forProp: forProp, BUDGET_TOL: BUDGET_TOL, AREA_TOL: AREA_TOL };
   })();
 
+  /* العقارات المنشورة بتدخل المطابقة زي عناصر بياناتي بالظبط — من غير ما المكتب يكررها */
+  function propAsItem(p) {
+    return { id: p.id, kind: "property", __prop: true, type: p.type, purpose: p.purpose,
+      price: p.price, area: p.area, rooms: p.rooms, baths: p.baths, gov: p.gov, district: p.district,
+      title: p.title, desc: p.desc, images: p.images || [], status: p.status, publishedPropId: p.id,
+      floor: p.floor, finish: p.finish, lat: p.lat, lng: p.lng };
+  }
+  function matchPool() {
+    var out = (S.items || []).slice(), seen = {};
+    out.forEach(function (i) { if (i.kind === "property" && i.publishedPropId) seen[i.publishedPropId] = 1; });
+    (S.props || []).forEach(function (p) {
+      if (!p || p.status !== "published" || seen[p.id]) return;
+      out.push(propAsItem(p));
+    });
+    return out;
+  }
+
   /* لينك العقار: بيتولد بس لو العقار منشور في السوق (بياخد رقم الإعلان المنشور) */
   function marketLinkFor(it) {
     if (!it || it.status !== "published" || !it.publishedPropId) return "";
@@ -3547,13 +3594,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       : ICONS.logo;
     var meta = [(p.area ? UI.num(p.area) + " م²" : ""), (p.rooms ? UI.num(p.rooms) + " غرف" : ""), mTxt(p.floor)].filter(Boolean).join(" · ");
     var link = marketLinkFor(p);
-    return '<div class="m-srow" data-id="' + esc(p.id) + '" onclick="O.openItemEl(this)">' +
+    return '<div class="m-srow" data-id="' + esc(p.id) + '" data-prop="' + (p.__prop ? "1" : "0") + '" onclick="O.openItemEl(this)">' +
       '<div class="th">' + img + "</div>" +
       '<div class="b">' +
       '<div class="line1"><div class="t">' + esc(propTitle(p)) + "</div>" +
       '<span class="m-pill ' + (m.exact ? "full" : "near") + '">' + (m.exact ? "مطابق" : "قريب") + "</span></div>" +
       '<div class="p">' + (p.price ? money(p.price) + " جنيه" : "السعر مش متحدد") + "</div>" +
-      '<div class="m">' + esc(meta || "—") +
+      '<div class="m">' + esc(meta || "—") + " " +
       (link ? '<span class="m-tag on">ليه لينك</span>' : '<span class="m-tag off">مش منشور</span>') + "</div>" +
       "</div>" +
       '<div class="chev">' + M_CHEV + "</div>" +
@@ -3631,7 +3678,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   function dueBlockHTML(due) {
     var rows = due.slice(0, 4).map(function (x) {
-      var ms = MATCH.forBuyer(x.it, S.items);
+      var ms = MATCH.forBuyer(x.it, matchPool());
       var exactN = ms.filter(function (m) { return m.exact; }).length;
       var pill = ms.length
         ? '<span class="m-pill ' + (exactN ? "full" : "near") + '" style="margin-inline-start:auto">' + UI.num(ms.length) + " " + (ms.length === 1 ? "عقار" : "عقارات") + "</span>"
@@ -3648,7 +3695,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var o = S.office || {};
     var buyers = (S.items || []).filter(function (it) { return isBuyer(it) && !isClosedReq(it); });
     var rows = buyers.map(function (b) {
-      var ms = MATCH.forBuyer(b, S.items);
+      var ms = MATCH.forBuyer(b, matchPool());
       return { b: b, m: ms, exact: ms.filter(function (x) { return x.exact; }).length };
     });
     rows.sort(function (x, y) {
@@ -4014,7 +4061,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<div class="spec"><span>المساحة</span><b>' + (it.area ? (UI.num(it.area) + " م²") : "—") + "</b></div>" +
         '<div class="spec"><span>الغرف</span><b>' + (it.rooms ? (UI.num(it.rooms) + " غرف") : "—") + "</b></div>" +
         '<div class="spec"><span>متابعة</span><b style="font-size:11.5px">' + (toDate(it.followAt) ? esc(dayMonth(it.followAt)) : "—") + "</b></div></div>" +
-        suggestBoxHTML(it, MATCH.forBuyer(it, S.items)) +
+        suggestBoxHTML(it, MATCH.forBuyer(it, matchPool())) +
         '<div class="contact" style="margin:12px 0 0"><div class="metarow" style="border-bottom:0"><span>ميعاد المتابعة</span><b>' +
         '<input class="followinp" type="datetime-local" value="' + dtLocal(it.followAt) + '" data-id="' + esc(it.id) + '" onchange="O.setFollowEl(this)"></b></div></div>' +
         '<h3 class="sec" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">ملاحظات</h3>' +
@@ -4044,7 +4091,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         : '<button class="btn-gold" data-id="' + esc(it.id) + '" onclick="O.publishItemEl(this)">نشر</button>') +
       '<button class="btnwa" data-id="' + esc(it.id) + '" onclick="O.waEl(this)">' + WA_SVG + "واتساب</button>" +
       '<button class="btn-edit" data-id="' + esc(it.id) + '" onclick="O.shareCardEl(this)">مشاركة كصورة</button></div>' +
-      matchReqBoxHTML(it, MATCH.forProp(it, S.items)) +
+      matchReqBoxHTML(it, MATCH.forProp(it, matchPool())) +
       '<div class="contact" style="margin:12px 0" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">' +
       '<div class="metarow"><span>صاحب العقار</span><b>' + esc(it.ownerName || "—") + "</b></div>" +
       '<div class="metarow"><span>رقمه</span><b>' + esc(it.ownerPhone || "—") + "</b></div>" +
@@ -4225,7 +4272,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       return loadItems().then(function () {
         if (!wasEdit && isProp) {
           var fresh = findItem(backId);
-          var hits = fresh ? MATCH.forProp(fresh, S.items).length : 0;
+          var hits = fresh ? MATCH.forProp(fresh, matchPool()).length : 0;
           if (hits) setTimeout(function () { UI.toast("العقار ده يطابق " + UI.num(hits) + " " + (hits === 1 ? "طلب" : "طلبات") + " عندك"); }, 900);
         }
         if (backId) { location.hash = "#/data/item?id=" + backId; itemScreen(backId); }
@@ -4297,10 +4344,25 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           (first ? '<img src="' + esc(IMAGES.src(first, 300)) + '" alt="">' : '<div class="ph"></div>') +
           '<div class="mc-b"><div class="t">' + esc(l.title || l.type) + "</div>" +
           '<div class="m">' + esc(l.type) + " · " + UI.num(l.area) + "م · " + esc(l.district || "") + " · " + UI.money(l.price) + " جنيه</div>" +
-          '<div class="mc-a"><button class="btn-gold sm" data-id="' + esc(l.id) + '" onclick="O.restoreHidden(this)">استرجاع</button></div>' +
+          '<div class="mc-a"><button class="btn-gold sm" data-id="' + esc(l.id) + '" data-mode="draft" onclick="O.restoreHidden(this)">استرجاع كمسودة</button></div>' +
+          '<div class="mc-a" style="margin-top:6px"><button class="btn-edit sm" data-id="' + esc(l.id) + '" data-mode="published" onclick="O.restoreHidden(this)">استرجاع ونشر (بخصم إعلان)</button></div>' +
           "</div></div>";
       }).join("");
     }).catch(function (e) { var b = el("hlist"); if (b) b.innerHTML = '<div class="empty">' + esc(AUTH.arError(e)) + "</div>"; });
+  }
+
+  function profileEditView() {
+    var o = S.office || {};
+    el("app").innerHTML = header("تعديل البيانات", "اسم " + orgWord() + " وأرقام التواصل") +
+      '<div class="wrap"><div class="pform">' +
+      '<span class="flabel">اسم ' + orgWord() + '</span><input class="tin" id="pf_name" value="' + esc(o.name || "") + '" maxlength="80">' +
+      '<span class="flabel">واتساب ' + orgWord() + ' (بصيغة دولية من غير +)</span><input class="tin" id="pf_wa" inputmode="numeric" placeholder="201012345678" value="' + esc(o.whatsapp || "") + '">' +
+      '<span class="flabel">تليفون ' + orgWord() + ' (اختياري)</span><input class="tin" id="pf_ph" inputmode="numeric" placeholder="01012345678" value="' + esc(o.phone || "") + '">' +
+      '<div class="err" id="pf_err"></div>' +
+      '<p class="note">الاسم الجديد بيظهر على الإعلانات اللي هتتنشر من بعد كده. الإعلانات القديمة بتفضل باسمها القديم.</p>' +
+      '<div class="nextwrap"><button class="btn-gold" onclick="O.saveProfile()">حفظ البيانات</button></div>' +
+      "</div></div>" + bottomNav("account");
+    document.body.className = "hasnav";
   }
 
   function accountView() {
@@ -4328,6 +4390,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="metarow"><span>لينك ' + orgWord() + '</span><b style="font-size:12px;word-break:break-all">' + esc(link) + "</b></div>" +
       '<div class="metarow"><span>واتساب</span><b>' + esc(o.whatsapp || "—") + "</b></div>" +
       '<div class="metarow"><span>تليفون</span><b>' + esc(o.phone || "—") + "</b></div></div>" +
+      '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/profile\')">تعديل الاسم والواتساب والتليفون</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.copyLink(\'' + link + '\')">انسخ لينك ' + orgWord() + '</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/data\')">بياناتي</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
@@ -4394,6 +4457,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* ---------------- التنقل ---------------- */
   function render() {
+    var tt = document.getElementById("toast"); if (tt) { tt.className = "toast"; }
     var h = location.hash || "#/";
     if (h.indexOf("#/map") !== 0 && h.indexOf("#/data/map") !== 0) destroyMap();
     document.body.className = "";
@@ -4420,6 +4484,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (h.indexOf("#/market") === 0) { marketView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/stats") === 0) { statsView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/account") === 0) { accountView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/profile") === 0) { profileEditView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/plans") === 0) { plansView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/hidden") === 0) { hiddenView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/filter") === 0) { document.body.className = "hasnav"; listView(); return; }
@@ -4461,6 +4526,25 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     state: S.state,
     draft: null,
     go: function (h) { if (location.hash === h) render(); else location.hash = h; },
+    saveProfile: function () {
+      var n = el("pf_name"), w = el("pf_wa"), p = el("pf_ph"), err = el("pf_err");
+      var name = (n && n.value || "").trim();
+      var wa = (w && w.value || "").replace(/[^0-9]/g, "");
+      var ph = (p && p.value || "").replace(/[^0-9]/g, "");
+      var probs = [];
+      if (!name) probs.push("اسم " + orgWord());
+      if (name.length > 80) probs.push("الاسم أطول من ٨٠ حرف");
+      if (wa && (wa.length < 10 || wa.length > 15)) probs.push("رقم واتساب صح");
+      if (ph && (ph.length < 8 || ph.length > 15)) probs.push("رقم تليفون صح");
+      if (probs.length) { if (err) { err.innerHTML = "ناقص: " + probs.join(" · "); err.className = "err show"; } return; }
+      DB.updateOffice(S.uid, { name: name, whatsapp: wa, phone: ph }).then(function () {
+        return DB.getOffice(S.uid);
+      }).then(function (o) {
+        if (o) { S.office = o; O.office = o; }
+        UI.toast("اتحفظت البيانات");
+        location.hash = "#/account";
+      }).catch(function (e) { UI.toast(AUTH.arError(e)); });
+    },
     billing: function (b) { S.billing = b; plansView(); },
     back: function () { goBack(); },
     newView: function () { newView(); },
@@ -4535,6 +4619,26 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     startEditEl: function (btn) { startEdit(btn.getAttribute("data-id") || ""); },
     askDeleteEl: function (btn) { askDelete(btn.getAttribute("data-id") || ""); },
     askSoldEl: function (btn) { askSold(btn.getAttribute("data-id") || ""); },
+    askReservedEl: function (btn) { askReserved(btn.getAttribute("data-id") || "", btn.getAttribute("data-r") === "1"); },
+    saveDraft: function () {
+      if (!S.draft) return;
+      var btn = el("draftbtn");
+      if (btn) { btn.disabled = true; btn.textContent = "بيحفظ…"; }
+      var data = payloadFromDraft();
+      data.status = "draft";
+      var refCode = "";
+      DB.createProperty(S.uid, S.office, data).then(function (r) {
+        refCode = r && r.ref ? r.ref : "";
+        return DB.listMine(S.uid);
+      }).then(function (list) {
+        S.props = list; rebuildDistricts(); S.draft = null;
+        UI.toast("اتحفظت كمسودة — كود " + refCode + " · مش ظاهرة في السوق");
+        location.hash = "#/";
+      }).catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = "حفظ كمسودة (من غير نشر)"; }
+        UI.toast(AUTH.arError(e));
+      });
+    },
     publishDraftEl: function (btn) {
       var id = btn.getAttribute("data-id") || "";
       btn.disabled = true; btn.textContent = "بينشر…";
@@ -4593,7 +4697,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     sendMatchesEl: function (btn) {
       var it = findItem(btn.getAttribute("data-id") || "");
       if (!it) return;
-      var ms = MATCH.forBuyer(it, S.items);
+      var ms = MATCH.forBuyer(it, matchPool());
       if (!ms.length) { UI.toast("مفيش عقار مطابق تبعته للعميل"); return; }
       openWaSheet(it, ms);
     },
@@ -4624,7 +4728,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     itemPickType: function (t) { S.itemDraft[isBuyer(S.itemDraft) ? "wantType" : "type"] = t; itemFormView(); },
     itemPickPurpose: function (p) { S.itemDraft.purpose = p; itemFormView(); },
     saveItem: saveItem,
-    openItemEl: function (btn) { location.hash = "#/data/item?id=" + (btn.getAttribute("data-id") || ""); },
+    openItemEl: function (btn) {
+      var id = btn.getAttribute("data-id") || "";
+      if (btn.getAttribute("data-prop") === "1") { location.hash = "#/aqar/" + id; return; }
+      location.hash = "#/data/item?id=" + id;
+    },
     editItemEl: function (btn) {
       var id = btn.getAttribute("data-id") || "";
       var it = null;
@@ -4735,12 +4843,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     openMarket: function () { window.open(location.pathname.replace(/office\.html$/, "index.html"), "_blank"); },
     restoreHidden: function (btn) {
       var id = btn.getAttribute("data-id") || "";
+      var mode = btn.getAttribute("data-mode") === "published" ? "published" : "draft";
       btn.disabled = true;
-      DB.restoreProperty(id, "published").then(function () {
+      DB.restoreProperty(id, mode).then(function () {
         return DB.listMine(S.uid);
       }).then(function (list) {
         S.props = list; rebuildDistricts();
-        UI.toast("رجع العقار للسوق تاني");
+        UI.toast(mode === "published" ? "رجع العقار للسوق تاني" : "رجع كمسودة — مش ظاهر في السوق");
         hiddenView();
       }).catch(function (e) {
         btn.disabled = false;
@@ -4814,7 +4923,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20270101-2030";
+  window.__BUILD = "20270101-2130";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
