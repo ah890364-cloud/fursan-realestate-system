@@ -2913,11 +2913,43 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function mT(v) { return String(v == null ? "" : v).trim(); }
   function mNum(v) { var x = parseFloat(String(v == null ? "" : v).replace(/[^0-9.]/g, "")); return isNaN(x) ? 0 : x; }
 
+  /* فلاتر شاشة المطابقة: منطقة / نوع / ميزانية */
+  var FILTERS = { district: "", type: "", budget: "" };
+  function filters() { return FILTERS; }
+  function setFilter(k, v) {
+    FILTERS[k] = String(v || "");
+    try { window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) { location.hash = location.hash; }
+  }
+  function filterBarHTML() {
+    var ds = [], ts = [];
+    ITEMS.forEach(function (it) {
+      if (it.kind !== "buyer") return;
+      if (it.district && ds.indexOf(it.district) < 0) ds.push(it.district);
+      if (it.wantType && ts.indexOf(it.wantType) < 0) ts.push(it.wantType);
+    });
+    function opts(list, cur, all) {
+      return '<option value="">' + all + "</option>" + list.map(function (x) {
+        return '<option value="' + x + '"' + (x === cur ? " selected" : "") + ">" + x + "</option>";
+      }).join("");
+    }
+    var budgets = [["2000000", "لحد ٢ مليون"], ["3000000", "لحد ٣ مليون"], ["5000000", "لحد ٥ مليون"], ["9000000", "لحد ٩ مليون"], ["999999999", "أكثر من ٩ مليون"]];
+    return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px">' +
+      '<select class="sel" style="height:42px;border-radius:12px;background:#121814;color:#e8e3d5;border:1px solid #2b3a2c;font-family:inherit;font-size:13px;padding:0 10px" onchange="window.DEMO.setFilter(\'district\',this.value)">' + opts(ds, FILTERS.district, "كل المناطق") + "</select>" +
+      '<select class="sel" style="height:42px;border-radius:12px;background:#121814;color:#e8e3d5;border:1px solid #2b3a2c;font-family:inherit;font-size:13px;padding:0 10px" onchange="window.DEMO.setFilter(\'type\',this.value)">' + opts(ts, FILTERS.type, "كل الأنواع") + "</select>" +
+      '<select class="sel" style="grid-column:1 / -1;height:42px;border-radius:12px;background:#121814;color:#e8e3d5;border:1px solid #2b3a2c;font-family:inherit;font-size:13px;padding:0 10px" onchange="window.DEMO.setFilter(\'budget\',this.value)">' +
+      '<option value="">كل الميزانيات</option>' + budgets.map(function (b) {
+        return '<option value="' + b[0] + '"' + (b[0] === FILTERS.budget ? " selected" : "") + ">" + b[1] + "</option>";
+      }).join("") + "</select></div>";
+  }
+
   window.DEMO = {
     offices: OFFICES,
     props: PROPS,
     pool: pool,
     reason: reason,
+    filters: filters,
+    setFilter: setFilter,
+    filterBarHTML: filterBarHTML,
     items: ITEMS,
     leads: LEADS,
     credits: CREDITS,
@@ -3165,6 +3197,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (l.status === "published" ? '<button class="btn-sold" data-id="' + esc(l.id) + '" onclick="O.askSoldEl(this)">متباع</button>' : "") +
       '<button class="btn-del" data-id="' + esc(l.id) + '" onclick="O.askDeleteEl(this)">حذف</button></div>' : "") +
       '<div class="specs">' + specs.map(function (s) { return '<div class="spec"><span>' + s[0] + "</span><b>" + esc(s[1]) + "</b></div>"; }).join("") + "</div>" +
+      ((typeof l.lat === "number" && typeof l.lng === "number")
+        ? '<h3 class="sec">الموقع على الخريطة</h3><div class="dmapbox"><div id="dmap"></div></div>'
+        : "") +
       '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc || "—") + "</p>" +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" data-url="' + esc(shareUrl) + '" data-title="' + esc(l.title) + '" onclick="O.shareEl(this)">مشاركة العقار</button></div>' +
       "</div></div>";
@@ -3844,6 +3879,16 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       var ms = MATCH.forBuyer(b, window.DEMO.pool(S.items));
       return { b: b, m: ms, exact: ms.filter(function (x) { return x.exact; }).length };
     });
+    if (window.DEMO_MODE) {
+      var F = window.DEMO.filters();
+      rows = rows.filter(function (r) {
+        var b = r.b;
+        if (F.district && mTxt(b.district) !== F.district) return false;
+        if (F.type && mTxt(b.wantType) !== F.type) return false;
+        if (F.budget && mNum(b.budget) > Number(F.budget)) return false;
+        return true;
+      });
+    }
     rows.sort(function (x, y) {
       if ((y.exact > 0 ? 1 : 0) !== (x.exact > 0 ? 1 : 0)) return (y.exact > 0 ? 1 : 0) - (x.exact > 0 ? 1 : 0);
       if (y.exact !== x.exact) return y.exact - x.exact;
@@ -3870,7 +3915,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         "</div>";
     }).join("");
     el("app").innerHTML = dataHeader(o.name || "بياناتي", "طلبات المشتريين وعقاراتك — تظهر لك أنت بس", false) +
-      '<div class="wrap">' + tabsHTML("match") +
+      '<div class="wrap">' + tabsHTML("match") + (window.DEMO_MODE ? window.DEMO.filterBarHTML() : "") +
       (due.length ? dueBlockHTML(due) : "") +
       '<div class="m-strip"><span><b>' + UI.num(rows.length) + "</b> " + (rows.length === 1 ? "طلب مفتوح" : "طلبات مفتوحة") + "</span><span><b>" + UI.num(withMatch) + "</b> منهم ليهم عقارات</span></div>" +
       (rows.length ? list : '<div class="empty"><b>مفيش طلبات مفتوحة</b>سجّل طلب مشتري من تبويب «مشتريين».</div>') +
@@ -5538,6 +5583,29 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startObs);
   else startObs();
 })();
+
+  /* خريطة الموقع في صفحة العقار */
+  (function () {
+    function initDetailMap() {
+      var box = document.getElementById("dmap");
+      if (!box || box.getAttribute("data-ready")) return;
+      var m = (location.hash || "").match(/#\/aqar\/([A-Za-z0-9_-]+)/);
+      if (!m) return;
+      var p = (window.DEMO && window.DEMO.props || []).filter(function (x) { return x.id === m[1]; })[0];
+      if (!p || typeof p.lat !== "number" || typeof p.lng !== "number") return;
+      if (!window.L) return;
+      box.setAttribute("data-ready", "1");
+      try {
+        var map = window.L.map(box, { zoomControl: false, attributionControl: false }).setView([p.lat, p.lng], 14);
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+        window.L.marker([p.lat, p.lng]).addTo(map);
+        setTimeout(function () { map.invalidateSize(); }, 250);
+      } catch (e) {}
+    }
+    window.addEventListener("hashchange", function () { setTimeout(initDetailMap, 120); });
+    document.addEventListener("click", function () { setTimeout(initDetailMap, 150); }, true);
+    setTimeout(initDetailMap, 300);
+  })();
 
 </script>
 </body>
