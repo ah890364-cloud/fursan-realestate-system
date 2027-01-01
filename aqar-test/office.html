@@ -1390,6 +1390,7 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 .m-tag.on{color:#8FD6A2;background:rgba(70,190,120,.12);border:1px solid rgba(70,190,120,.3)}
 .m-tag.off{color:#9a8f78;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
 .m-srow .chev{flex:0 0 auto;color:#6b5c3d;display:grid;place-items:center}
+.m-mkt{flex:0 0 auto;margin-inline-start:8px;border:1px solid #6b5a37;background:#241d0c;color:#e8cf95;font-family:inherit;font-size:11.5px;font-weight:800;border-radius:10px;padding:7px 9px;cursor:pointer}
 .m-actbar{position:fixed;inset-inline:0;bottom:78px;z-index:45;max-width:520px;margin:0 auto;padding:8px 14px 10px;background:linear-gradient(to top,#07070b 55%,rgba(7,7,11,0))}
 .wrap.withbar{padding-bottom:150px}
 .m-who{display:flex;align-items:center;gap:12px;padding:2px 0 0}
@@ -3363,10 +3364,20 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     (S.market || []).forEach(function (p) { if (p.type && !seen[p.type]) { seen[p.type] = 1; out.push(p.type); } });
     return out;
   }
+  /* «عميلك ما بيضيعش»: نوديه السوق المفتوح بنفس نوع الطلب ومنطقته وميزانيته */
+  function marketForBuyer(b) {
+    if (!b) return;
+    S.mtype = mTxt(b.wantType) || "الكل";
+    S.mq = mTxt(b.district) || "";
+    S.mmax = Number(b.budget) || 0;
+    if (location.hash.indexOf("#/market") === 0) marketView(); else location.hash = "#/market";
+  }
+
   function marketFiltered() {
     var q = (S.mq || "").trim().toLowerCase();
     return (S.market || []).filter(function (l) {
       if (S.mtype !== "الكل" && l.type !== S.mtype) return false;
+      if (S.mmax && Number(l.price || 0) > S.mmax) return false;
       if (!q) return true;
       var hay = ((l.title || "") + " " + (l.district || "") + " " + (l.type || "") + " " + (l.ref || "") + " " + (l.officeName || "")).toLowerCase();
       return hay.indexOf(q) > -1;
@@ -3381,6 +3392,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="chips">' + marketTypes().map(function (t) {
         return '<button class="chip' + (S.mtype === t ? " on" : "") + '" data-t="' + esc(t) + '" onclick="O.marketType(this.getAttribute(\'data-t\'))">' + esc(t) + "</button>";
       }).join("") + "</div>" +
+      (S.mmax ? '<div class="chips"><button class="chip on" onclick="O.marketClearMax()">ميزانية لحد ' + money(S.mmax) + ' جنيه ✕</button></div>' : "") +
       '<div class="toolbar"><button class="filterbtn" onclick="O.go(\'#/market/map\')">' + ICONS.pin + ' خريطة السوق</button>' +
       '<span class="count" id="mcount">' + UI.num(marketFiltered().length) + " عقار</span></div>" +
       '<div id="mlist">' + (S.market ? "" : '<div class="empty">جاري التحميل…</div>') + "</div>" +
@@ -3404,7 +3416,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (c) c.textContent = UI.num(rows.length) + " عقار";
     box.innerHTML = rows.length
       ? rows.map(marketCard).join("")
-      : '<div class="empty"><b>مفيش نتايج</b>جرّب بحث تاني.</div>';
+      : '<div class="empty"><b>مفيش نتايج</b>جرّب بحث تاني.' +
+        (S.mmax ? '<div style="margin-top:10px"><button class="btn-edit sm" onclick="O.marketClearMax()">شيل حد الميزانية</button></div>' : "") + "</div>";
   }
   function marketCard(l) {
     var first = l.images && l.images.length ? l.images[0] : null;
@@ -3640,7 +3653,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     }
     return '<div class="m-sugbox">' +
       '<div class="m-sugh"><div class="sp">' + M_STAR + "</div><div><b>" + esc(head) + "</b><span>" + esc(sub) + "</span></div></div>" +
-      (matches.length ? matches.map(sugRowHTML).join("") : "") +
+      (matches.length ? matches.map(sugRowHTML).join("")
+        : '<div style="margin-top:10px"><button class="btn-gold sm" style="width:100%" data-id="' + esc(buyer.id) + '" onclick="O.marketForBuyerEl(this)">دوّر في السوق المفتوح</button></div>') +
       "</div>";
   }
 
@@ -3723,6 +3737,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         (reqState(b) === "talking" ? ' <span class="m-pill talk">بيتكلم</span>' : "") + "</div>" +
         '<div class="m">' + esc(meta || "بيدور على عقار") + "</div>" +
         '<div class="m f">' + esc(fTxt) + "</div></div>" + pill +
+        (r.m.length ? "" : '<button class="m-mkt" data-id="' + esc(b.id) + '" onclick="event.stopPropagation();O.marketForBuyerEl(this)">السوق المفتوح</button>') +
         '<div class="chev" style="flex:0 0 auto;color:#6b5c3d;display:grid;place-items:center">' + M_CHEV + "</div>" +
         "</div>";
     }).join("");
@@ -4679,6 +4694,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     },
     marketSearch: function (v) { S.mq = v; renderMarketList(); },
     marketType: function (t) { S.mtype = t || "الكل"; marketView(); },
+    marketClearMax: function () { S.mmax = 0; marketView(); },
+    marketForBuyerEl: function (btn) {
+      var id = btn.getAttribute("data-id") || "", b = null;
+      (S.items || []).forEach(function (x) { if (x.id === id) b = x; });
+      if (!b) return;
+      marketForBuyer(b);
+    },
     waOfficeEl: function (btn) {
       var n = btn.getAttribute("data-wa") || "";
       var nm = btn.getAttribute("data-name") || "";
