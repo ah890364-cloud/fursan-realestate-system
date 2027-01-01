@@ -1327,7 +1327,19 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 .mapcard.full .fx{position:absolute;top:8px;inset-inline-start:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(6,6,10,.78);color:#e8cf95;font-size:16px;line-height:1}
 
 </style>
-</head>
+<style>
+	@media (min-width:1280px) {
+		  #app > .top > .topin { max-width:none; padding-inline:24px; }
+		  #app > .wrap { max-width:none; margin-inline:0; padding-inline:24px; }
+		  #app > .wrap:has(> .cardwrap) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+		  #app > .wrap:has(> .cardwrap) > :not(.cardwrap) { grid-column:1/-1; }
+		  #app > .wrap:has(> .cardwrap) > .cardwrap { min-width:0; margin:0; }
+		  #app > .bnav { max-width:none; padding-inline:24px; }
+		  #app .cta { max-width:none; }
+		  #app .detailbody { padding-inline:0; }
+	}
+	</style>
+</style></head>
 <body class="hasnav">
 <div id="splash" aria-hidden="true">
   <div class="splinner">
