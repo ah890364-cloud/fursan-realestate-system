@@ -3483,9 +3483,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* لينك العقار: بيتولد بس لو العقار منشور في السوق (بياخد رقم الإعلان المنشور) */
   function marketLinkFor(it) {
-    if (!it || it.status !== "published" || !it.publishedPropId) return "";
-    var dir = location.origin + location.pathname.replace(/[^/]*$/, "");
-    return dir + "index.html#/aqar/" + it.publishedPropId;
+    if (!it || !it.id || it.status !== "published") return "";
+    return "https://aqar-og.netlify.app/p/" + encodeURIComponent(it.id);
   }
   var M_CHEV = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
   var M_STAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.1L20.5 10l-6.3 1.9L12 18l-2.2-6.1L3.5 10l6.3-1.9z"/></svg>';
@@ -4759,7 +4758,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20270101-1800";
+  window.__BUILD = "20270101-1830";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
