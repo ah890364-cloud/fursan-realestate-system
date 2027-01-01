@@ -3673,7 +3673,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="m-washeet">' +
       '<div class="wh">' + WA_SVG + "<b>الرسالة اللي هتتبعت لـ" + esc(buyer.name || "العميل") + "</b>" +
       '<div class="x" onclick="O.closeWa()">✕</div></div>' +
-      (noLink ? '<div class="hint">' + UI.num(noLink) + " " + (noLink === 1 ? "عقار" : "عقارات") + " مش منشور في السوق، فهيتبعت ببياناته من غير لينك.</div>" : "") +
+      (noLink ? '<div class="hint">' + (noLink === 1
+        ? "عقار واحد مش منشور في السوق، فهيتبعت ببياناته من غير لينك."
+        : UI.num(noLink) + " عقارات مش منشورة في السوق، فهتتبعت ببياناتها من غير لينك.") + "</div>" : "") +
       '<div class="m-wabubble">' + esc(S.waText) + "</div>" +
       '<div class="foot"><button class="btn-gold" onclick="O.waSendMatches()">ابعت على واتساب</button>' +
       '<button class="ghost" onclick="O.copyMatchMsg()">نسخ</button></div>' +
