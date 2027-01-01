@@ -912,6 +912,7 @@ footer.pf b{color:#a9a294;font-weight:700}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
 .btn-edit{height:52px;border-radius:14px;border:0;background:linear-gradient(180deg,#e9c987,#c79d47);color:#171207;font-family:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-del{height:52px;border-radius:14px;border:1px solid #7a2f2f;background:#2a1111;color:#ff9c9c;font-family:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-sold{height:52px;border-radius:14px;border:1px solid #2f6b3a;background:#0f2415;color:#9cf2b0;font-family:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
 .confirm{position:fixed;inset:0;z-index:95;display:none;place-items:center;background:rgba(0,0,0,.74);padding:18px}
 .confirm.show{display:grid}
 .cfbox{width:100%;max-width:340px;background:#12121a;border:1px solid #4a3f28;border-radius:18px;padding:20px 16px 14px;text-align:center}
@@ -2019,6 +2020,17 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
 
   /* الحذف الناعم: العقار يفضل في الحساب بحالة deleted، والعداد ينقص ١ في نفس العملية */
+  /* «متباع»: العقار بيخرج من السوق نهائي (القواعد بتسمح بالتحويل من منشور بس) */
+  function markSold(id) {
+    var propRef = db().collection(COL_PROPS).doc(id);
+    return propRef.get().then(function (snap) {
+      if (!snap.exists) throw new Error("NOT_FOUND");
+      var p = snap.data() || {};
+      if (p.status !== "published") throw new Error("NOT_PUBLISHED");
+      return propRef.update({ status: "sold", soldAt: window.FB.ts(), updatedAt: window.FB.ts() });
+    });
+  }
+
   function deleteProperty(id) {
     var propRef = db().collection(COL_PROPS).doc(id);
     return propRef.get().then(function (snap) {
@@ -2326,6 +2338,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     createProperty: createProperty,
     updateProperty: updateProperty,
     deleteProperty: deleteProperty,
+    markSold: markSold,
     publishProperty: publishProperty,
     renewProperty: renewProperty,
     restoreProperty: restoreProperty,
@@ -2942,6 +2955,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         ? '<div class="actions" style="grid-template-columns:1fr"><button class="btnwa" data-wa="' + esc(l.officeWhatsapp || l.officePhone || "") + '" data-name="' + esc(l.officeName || "") + '" onclick="O.waOfficeEl(this)">' + WA_SVG + 'واتساب ' + esc(l.officeName || "المكتب") + "</button></div>"
         : "") +
       (mine ? '<div class="actions"><button class="btn-edit" data-id="' + esc(l.id) + '" onclick="O.startEditEl(this)">تعديل</button>' +
+      (l.status === "published" ? '<button class="btn-sold" data-id="' + esc(l.id) + '" onclick="O.askSoldEl(this)">متباع</button>' : "") +
       '<button class="btn-del" data-id="' + esc(l.id) + '" onclick="O.askDeleteEl(this)">حذف</button></div>' : "") +
       '<div class="specs">' + specs.map(function (s) { return '<div class="spec"><span>' + s[0] + "</span><b>" + esc(s[1]) + "</b></div>"; }).join("") + "</div>" +
       '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc || "—") + "</p>" +
@@ -3133,6 +3147,23 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       title: l.title || "", desc: l.desc || ""
     };
     location.hash = "#/new";
+  }
+
+  function askSold(id) {
+    var l = null;
+    S.props.forEach(function (p) { if (p.id === id) l = p; });
+    if (!l) return;
+    UI.confirmBox("تحويل العقار لـ«متباع»؟\n" + l.title + "\nالعقار هيخرج من السوق نهائي ومش هيرجع.", "متباع", true).then(function (ok) {
+      if (!ok) return;
+      DB.markSold(id).then(function () {
+        return DB.listMine(S.uid);
+      }).then(function (list) {
+        S.props = list; rebuildDistricts(); render();
+        UI.toast("اتسجل متباع — خرج من السوق");
+      }).catch(function (e) {
+        UI.toast(AUTH.arError(e));
+      });
+    });
   }
 
   function askDelete(id) {
@@ -4482,6 +4513,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     shareEl: shareEl,
     startEditEl: function (btn) { startEdit(btn.getAttribute("data-id") || ""); },
     askDeleteEl: function (btn) { askDelete(btn.getAttribute("data-id") || ""); },
+    askSoldEl: function (btn) { askSold(btn.getAttribute("data-id") || ""); },
     publishDraftEl: function (btn) {
       var id = btn.getAttribute("data-id") || "";
       btn.disabled = true; btn.textContent = "بينشر…";
