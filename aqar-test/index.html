@@ -2995,7 +2995,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var wa = (l.officeWhatsapp || "").replace(/[^0-9]/g, "");
     var msg = "السلام عليكم، أنا مهتم بالعقار: " + l.title + " — كود " + l.ref + " — " + l.district + " — " + money(l.price) + " جنيه. (من تطبيق الفرسان)";
     /* لينك الكارت: صفحة ثابتة فيها صورة العقار وسعره (بتتبني تلقائي في aqar-test/p/) */
-    var pageUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "p/" + l.id + ".html";
+    var pageUrl = "https://aqar-og.netlify.app/p/" + encodeURIComponent(l.id);
 
     return header("تفاصيل العقار", (l.officeName || "") + " — " + l.type, true) +
       '<div class="wrap" style="padding:0">' +
