@@ -1918,7 +1918,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       var now = Date.now();
       return q.docs.map(function (d) {
         var v = d.data() || {};
-        return { id: d.id, n: Number(v.n) || 0, days: Number(v.days) || 0, exp: tsToMs(v.exp), note: v.note || "" };
+        return { id: d.id, n: Number(v.n) || 0, days: Number(v.days) || 0, imgs: Math.min(Math.max(Number(v.imgs) || 5, 1), 20), exp: tsToMs(v.exp), note: v.note || "" };
       }).filter(function (b) { return b.n > 0 && b.exp > now; });
     });
   }
@@ -1929,6 +1929,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
   function maxFeatured(plan) {
     return plan === "pro" ? 10 : (plan === "plus" || plan === "gift") ? 3 : 0;
+  }
+  /* حد الصور للإعلان = صور الباقة اللي الرصيد هيتخصم منها (أقدم دفعة صالحة) */
+  function creditImgLimit(officeId) {
+    return listCredits(officeId).then(function (bs) {
+      if (!bs.length) return 5;
+      return Math.min(Math.max(Number(bs[0].imgs) || 5, 1), 20);
+    }).catch(function () { return 5; });
   }
   /* تاريخ الانتهاء = وقت النشر + مدة الباقة (القواعد بتسمح بفارق ١٢ ساعة بس) */
   function expiryFor(days) {
@@ -2345,6 +2352,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     listCredits: listCredits,
     creditTotal: creditTotal,
     adminAddCredits: adminAddCredits,
+    creditImgLimit: creditImgLimit,
     bumpView: bumpView,
     createLead: createLead,
     adminListLeads: adminListLeads,
@@ -2745,8 +2753,15 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     map: null,
     pickMap: null,
     pickMarker: null,
+    imgLimit: 5,
     loc: { level: "", q: "" }
   };
+
+  /* حد الصور للعقار الواحد حسب الباقة الحالية */
+  function imgLimit() {
+    var v = Number(S.imgLimit) || 5;
+    return Math.min(Math.max(v, 1), IMAGES.maxCount);
+  }
 
   var ICONS = {
     home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>',
@@ -3033,11 +3048,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var d = S.draft, imgs = d.images || [];
     var html = header("صور العقار", "خطوة 2 من 2 — صور ونشر", true) +
       '<div class="wrap"><div class="pform">' +
-      '<span class="flabel">الصور (' + imgs.length + "/" + IMAGES.maxCount + ")</span>" +
+      '<span class="flabel">الصور (' + imgs.length + "/" + UI.num(imgLimit()) + ")</span>" +
       '<div class="thumbs" id="thumbs">' + imgs.map(function (im, i) {
         return '<div class="thumb"><img src="' + esc(IMAGES.src(im, 400)) + '" alt=""><button class="x" onclick="O.removeImg(' + i + ')" aria-label="حذف الصورة">×</button></div>';
       }).join("") +
-      (imgs.length < IMAGES.maxCount ? '<label class="upload" id="upl"><input type="file" accept="image/*" multiple hidden onchange="O.addImages(this)"><span>+</span><small>أضف صور</small></label>' : "") +
+      (imgs.length < imgLimit() ? '<label class="upload" id="upl"><input type="file" accept="image/*" multiple hidden onchange="O.addImages(this)"><span>+</span><small>أضف صور</small></label>' : "") +
       "</div>" +
       '<div class="err" id="ierr"></div>' +
       '<span class="flabel">عنوان العقار</span><input class="tin" id="ftitle" placeholder="' + esc(genTitle()) + '" value="' + esc(d.title || "") + '" oninput="O.draft.title=this.value">' +
@@ -3070,7 +3085,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       lat: (typeof d.lat === "number" ? d.lat : null), lng: (typeof d.lng === "number" ? d.lng : null),
       title: (d.title && d.title.trim()) ? d.title.trim().slice(0, 160) : genTitle(),
       desc: (d.desc && d.desc.trim()) ? d.desc.trim().slice(0, 1200) : genDesc(),
-      images: (d.images || []).slice(0, IMAGES.maxCount),
+      images: (d.images || []).slice(0, imgLimit()),
       floor: d.floor || "",
       finish: d.finish || "",
       featured: d.featured === true,
@@ -4230,6 +4245,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (it.status === "published" && it.publishedPropId) { UI.toast("العنصر ده منشور في السوق خلاص"); return; }
     if (!(S.office && S.office.status === "active")) { UI.toast("الحساب لسه مش مفعّل — النشر بيفتح بعد التفعيل"); return; }
     if (!it.images || !it.images.length) { UI.toast("ضيف صورة واحدة على الأقل قبل النشر"); return; }
+    if (it.images.length > imgLimit()) { UI.toast("الباقة الحالية بتسمح بـ" + UI.num(imgLimit()) + " صور للإعلان — شيل " + UI.num(it.images.length - imgLimit()) + " صورة من العنصر الأول"); return; }
     UI.confirmBox("النشر بيخصم إعلان من رصيدك ويظهر العنصر في السوق. نكمل؟", "نشر", false).then(function (ok) {
       if (!ok) return;
       var data = {
@@ -4238,7 +4254,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         gov: it.gov, district: it.district, country: "مصر",
         lat: it.lat, lng: it.lng,
         title: itemTitle(it), desc: itemDesc(it),
-        images: it.images, floor: it.floor || "", finish: it.finish || "",
+        images: it.images.slice(0, imgLimit()), floor: it.floor || "", finish: it.finish || "",
         featured: false, status: "published"
       };
       DB.createProperty(S.uid, S.office, data).then(function (r) {
@@ -4463,6 +4479,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); location.hash = "#/plans"; return; }
       if (isIndividual() && S.props.length >= 1) { UI.toast("حساب الأفراد بيسمح بعقار واحد. عايز تضيف أكتر؟ اشترك كمكتب"); return; }
       S.editingId = null; S.draft = newDraft(); S.itemDraft = null; O.itemDraft = null; location.hash = "#/new";
+      /* حد الصور بيتحدّث من الرصيد الحالي كل مرة يفتح الإضافة */
+      DB.creditImgLimit(S.uid).then(function (lim) {
+        lim = lim || 5;
+        if (lim !== S.imgLimit) { S.imgLimit = lim; if (location.hash === "#/new") newView(); }
+      }).catch(function () {});
     },
     pickType: function (t) { S.draft.type = t; newView(); },
     pickPurpose: function (p) { S.draft.purpose = p; newView(); },
@@ -4480,7 +4501,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     addImages: function (input) {
       var files = Array.prototype.slice.call(input.files || []);
       if (!files.length) return;
-      var room = IMAGES.maxCount - S.draft.images.length;
+      var room = imgLimit() - S.draft.images.length;
       files = files.slice(0, room);
       UI.toast("بيرفع " + UI.num(files.length) + " صورة…");
       var chain = Promise.resolve();
@@ -4765,6 +4786,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           return DB.listOfficeLeads(u.uid).catch(function () { return []; });
         }).then(function (leads) {
           S.oleads = leads || [];
+          return DB.creditImgLimit(u.uid).catch(function () { return 5; });
+        }).then(function (lim) {
+          S.imgLimit = lim || 5;
           render();
         });
       }).catch(function (e) {
@@ -4790,7 +4814,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20270101-1900";
+  window.__BUILD = "20270101-2030";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
