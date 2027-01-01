@@ -1346,6 +1346,68 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 .mapcard.full .fx{position:absolute;top:8px;inset-inline-start:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(6,6,10,.78);color:#e8cf95;font-size:16px;line-height:1}
 
 </style>
+
+<style>
+/* ================= المطابقة: طلبات المشتريين × عقارات المكتب ================= */
+.tabs.t3{grid-template-columns:1fr 1fr 1fr}
+.tabs.t3 button.on{background:linear-gradient(180deg,#e6c47e,#c39a45);color:#141416;box-shadow:none;font-weight:900}
+.m-strip{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px;font-size:12.5px;color:var(--sdim);font-weight:700}
+.m-strip b{color:var(--sgold2);font-weight:900}
+.m-req{display:flex;align-items:center;gap:10px;background:var(--scard);border:1px solid var(--sline);border-radius:16px;padding:10px 12px;margin-bottom:9px;cursor:pointer}
+.m-av{flex:0 0 auto;width:40px;height:40px;border-radius:999px;background:var(--sfield);border:1px solid rgba(201,162,39,.45);color:var(--sgold2);display:grid;place-items:center;font-size:16px;font-weight:900}
+.m-req .b{min-width:0;flex:1}
+.m-req .n{font-size:14.5px;font-weight:800;color:var(--stext);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.m-req .m{font-size:11.5px;color:var(--sdim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-req .m.f{color:#C9A98A}
+.m-pill{flex:0 0 auto;font-size:11px;font-weight:900;border-radius:9px;padding:3px 8px;white-space:nowrap}
+.m-pill.full{color:#8FD6A2;background:rgba(70,190,120,.12);border:1px solid rgba(70,190,120,.32)}
+.m-pill.near{color:#F0D08A;background:rgba(201,162,39,.13);border:1px solid rgba(201,162,39,.38)}
+.m-pill.none{color:#8b867d;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.m-pill.talk{color:#9FC6F0;background:rgba(80,150,220,.12);border:1px solid rgba(80,150,220,.32);font-size:10px;padding:2px 7px}
+.m-duebox{border:1px solid rgba(220,120,90,.42);background:linear-gradient(180deg,rgba(220,120,90,.10),rgba(20,20,22,0) 70%);border-radius:16px;padding:10px 12px;margin:0 0 12px}
+.m-duebox .dh{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:900;color:#F0B49A;margin-bottom:2px}
+.m-duebox .dh b{background:rgba(220,120,90,.92);color:#1a0d09;border-radius:8px;padding:0 7px;font-size:11px}
+.m-duebox .dr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(220,120,90,.16);font-size:12.5px;color:#e6dfd2;cursor:pointer}
+.m-duebox .dr .t{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-duebox .dr .t b{color:#fff;font-weight:800}
+.m-duebox .dr .t i{font-style:normal;color:#C9A98A}
+.m-sugbox{border:1px solid rgba(201,162,39,.42);border-radius:18px;padding:11px 11px 8px;background:linear-gradient(180deg,rgba(201,162,39,.10),rgba(201,162,39,.02) 42%,rgba(20,20,22,0));margin:12px 0 0}
+.m-sugh{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.m-sugh .sp{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(180deg,var(--sgold2),var(--sgold));color:#141416}
+.m-sugh b{font-size:13.5px;font-weight:900;color:var(--sgold2);display:block;line-height:1.4}
+.m-sugh span{font-size:11px;color:var(--sdim);display:block;margin-top:1px;line-height:1.4}
+.m-srow{display:flex;align-items:center;gap:10px;background:var(--scard);border:1px solid var(--sline);border-radius:14px;padding:9px;margin-top:8px;cursor:pointer}
+.m-srow .th{flex:0 0 auto;width:50px;height:50px;border-radius:11px;background:linear-gradient(135deg,#0e0e12,#15151b);border:1px solid #24211b;display:grid;place-items:center;color:#6b5c3d;overflow:hidden;font-size:16px;font-weight:900}
+.m-srow .th img{width:100%;height:100%;object-fit:cover}
+.m-srow .b{min-width:0;flex:1}
+.m-srow .line1{display:flex;align-items:center;gap:6px}
+.m-srow .line1 .t{flex:0 1 auto;min-width:0;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--stext)}
+.m-srow .p{font-size:13px;font-weight:900;color:#ECCD8B;margin-top:1px}
+.m-srow .m{font-size:10.5px;color:var(--sdim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-tag{display:inline-block;font-size:9.5px;font-weight:800;border-radius:7px;padding:1px 6px;margin-inline-start:5px}
+.m-tag.on{color:#8FD6A2;background:rgba(70,190,120,.12);border:1px solid rgba(70,190,120,.3)}
+.m-tag.off{color:#9a8f78;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.m-srow .chev{flex:0 0 auto;color:#6b5c3d;display:grid;place-items:center}
+.m-actbar{position:fixed;inset-inline:0;bottom:78px;z-index:45;max-width:520px;margin:0 auto;padding:8px 14px 10px;background:linear-gradient(to top,#07070b 55%,rgba(7,7,11,0))}
+.wrap.withbar{padding-bottom:150px}
+.m-who{display:flex;align-items:center;gap:12px;padding:2px 0 0}
+.specs.s3{grid-template-columns:1fr 1fr 1fr}
+.specs.s3 .spec{padding:7px 9px}
+.specs.s3 .spec b{font-size:12.5px}
+.m-who .avatar{flex:0 0 auto}
+.m-reqstatus{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:12px 0 2px}
+.m-reqstatus button{height:40px;border-radius:12px;border:1px solid var(--sline);background:var(--sfield);color:var(--sdim);font-family:inherit;font-size:13px;font-weight:800}
+.m-reqstatus button.on{background:linear-gradient(180deg,#e6c47e,#c39a45);border-color:transparent;color:#141416}
+.m-wascrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:120}
+.m-washeet{position:fixed;inset-inline:0;bottom:0;z-index:130;max-width:520px;margin:0 auto;background:var(--scard);border-top:1px solid var(--sline);border-radius:20px 20px 0 0;padding:14px 14px 18px}
+.m-washeet .wh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.m-washeet .wh b{font-size:14.5px;font-weight:900;color:var(--sgold2)}
+.m-washeet .wh .x{margin-inline-start:auto;width:30px;height:30px;border-radius:10px;border:1px solid var(--sline);background:var(--sfield);color:var(--sdim);display:grid;place-items:center;font-size:15px}
+.m-washeet .hint{font-size:11px;color:#B9A98A;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.25);border-radius:10px;padding:7px 10px;margin:0 0 9px;line-height:1.5}
+.m-wabubble{background:#DCF8C6;color:#111b0f;border-radius:14px 14px 4px 14px;padding:11px 12px;font-size:12.5px;font-weight:600;line-height:1.8;white-space:pre-line;max-height:44vh;overflow:auto;border:1px solid #c8e6b0}
+.m-washeet .foot{display:grid;grid-template-columns:1fr 96px;gap:9px;margin-top:12px}
+.m-washeet .ghost{height:52px;border-radius:14px;border:1px solid var(--sline);background:var(--sfield);color:var(--sgold2);font-family:inherit;font-size:14px;font-weight:900}
+</style>
 </head>
 <body class="hasnav">
 <div id="app"><div class="wrap" style="padding-top:60px"><div class="empty"><b>لحظة…</b>بيحمّل البيانات</div></div></div>
@@ -3367,10 +3429,262 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function itemKind() { return S.itemsTab === "buyer" ? "buyer" : "property"; }
   function isBuyer(it) { return !!(it && it.kind === "buyer"); }
 
+  /* ================= المطابقة: طلبات المشتريين × عقارات المكتب ================= */
+  /* حالة الطلب بتتخزن في حقل status الموجود أصلاً على مستند العنصر، والقواعد بتسمح بيه:
+     private = مفتوح، talking = بيتكلم، closed = اتقفل. مفيش أي تغيير في قواعد فايربيز. */
+  var REQ_CHIPS = [{ v: "private", t: "مفتوح" }, { v: "talking", t: "بيتكلم" }, { v: "closed", t: "اتقفل" }];
+  function reqState(it) {
+    var st = it && it.status;
+    return st === "talking" ? "talking" : (st === "closed" ? "closed" : "private");
+  }
+  function reqStateLabel(it) { var st = reqState(it); return st === "talking" ? "بيتكلم" : (st === "closed" ? "اتقفل" : "مفتوح"); }
+  function isClosedReq(it) { return reqState(it) === "closed"; }
+
+  function mTxt(v) { return String(v == null ? "" : v).trim(); }
+  function mNum(v) { var x = parseFloat(String(v == null ? "" : v).replace(/[^0-9.]/g, "")); return isNaN(x) ? 0 : x; }
+
+  /* قواعد المطابقة: نفس النوع · الميزانية ±١٥٪ · المساحة ±٢٠٪ · نفس المنطقة أو منطقة قريبة.
+     «مطابق» = الطلب داخل الحدود ونفس المنطقة. «قريب» = داخل حدود أوسع (٤٥٪) أو منطقة تانية في نفس المحافظة. */
+  var MATCH = (function () {
+    var BUDGET_TOL = 0.15, AREA_TOL = 0.20, NEAR_TOL = 0.45, MAX_ROWS = 6;
+    function one(buyer, prop) {
+      if (!buyer || !prop || buyer.kind !== "buyer" || prop.kind !== "property") return null;
+      var want = mTxt(buyer.wantType);
+      if (want && mTxt(prop.type) !== want) return null;
+      var bg = mTxt(buyer.gov), pg = mTxt(prop.gov);
+      if (bg && pg && bg !== pg) return null;
+      var budget = mNum(buyer.budget), price = mNum(prop.price);
+      var bA = mNum(buyer.area), pA = mNum(prop.area);
+      var pd = (budget > 0 && price > 0) ? Math.abs(price - budget) / budget : null;
+      var ad = (bA > 0 && pA > 0) ? Math.abs(pA - bA) / bA : null;
+      var bd = mTxt(buyer.district);
+      var sameD = !!bd && bd === mTxt(prop.district);
+      var exact = (pd === null || pd <= BUDGET_TOL) && (ad === null || ad <= AREA_TOL) && (sameD || !bd);
+      if (!exact && ((pd !== null && pd > NEAR_TOL) || (ad !== null && ad > NEAR_TOL))) return null;
+      var score = (pd === null ? 0 : pd) + (ad === null ? 0 : ad) + (sameD ? 0 : 0.30) + (exact ? 0 : 0.10);
+      var br = mNum(buyer.rooms), pr = mNum(prop.rooms);
+      if (br > 0 && pr > 0) score += Math.min(Math.abs(pr - br), 4) * 0.04;
+      return { buyer: buyer, prop: prop, exact: exact, score: score };
+    }
+    function forBuyer(buyer, props) {
+      var out = [];
+      (props || []).forEach(function (p) { if (!p || p.kind !== "property") return; var m = one(buyer, p); if (m) out.push(m); });
+      out.sort(function (a, b) { return (b.exact ? 1 : 0) - (a.exact ? 1 : 0) || a.score - b.score; });
+      return out.slice(0, MAX_ROWS);
+    }
+    function forProp(prop, items) {
+      var out = [];
+      (items || []).forEach(function (it) { if (!it || it.kind !== "buyer" || isClosedReq(it)) return; var m = one(it, prop); if (m) out.push(m); });
+      out.sort(function (a, b) { return (b.exact ? 1 : 0) - (a.exact ? 1 : 0) || a.score - b.score; });
+      return out;
+    }
+    return { one: one, forBuyer: forBuyer, forProp: forProp, BUDGET_TOL: BUDGET_TOL, AREA_TOL: AREA_TOL };
+  })();
+
+  /* لينك العقار: بيتولد بس لو العقار منشور في السوق (بياخد رقم الإعلان المنشور) */
+  function marketLinkFor(it) {
+    if (!it || it.status !== "published" || !it.publishedPropId) return "";
+    var dir = location.origin + location.pathname.replace(/[^/]*$/, "");
+    return dir + "index.html#/aqar/" + it.publishedPropId;
+  }
+  var M_CHEV = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+  var M_STAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.1L20.5 10l-6.3 1.9L12 18l-2.2-6.1L3.5 10l6.3-1.9z"/></svg>';
+
+  function findItem(id) { var f = null; (S.items || []).forEach(function (x) { if (x.id === id) f = x; }); return f; }
+
+  function propTitle(p) { return (mTxt(p.type) || "عقار") + (mTxt(p.district) ? " — " + mTxt(p.district) : ""); }
+
+  /* صف عقار مقترح جوه شاشة طلب المشتري */
+  function sugRowHTML(m) {
+    var p = m.prop;
+    var img = (p.images && p.images.length)
+      ? '<img src="' + esc(IMAGES.src(p.images[0], 200)) + '" alt="">'
+      : ICONS.logo;
+    var meta = [(p.area ? UI.num(p.area) + " م²" : ""), (p.rooms ? UI.num(p.rooms) + " غرف" : ""), mTxt(p.floor)].filter(Boolean).join(" · ");
+    var link = marketLinkFor(p);
+    return '<div class="m-srow" data-id="' + esc(p.id) + '" onclick="O.openItemEl(this)">' +
+      '<div class="th">' + img + "</div>" +
+      '<div class="b">' +
+      '<div class="line1"><div class="t">' + esc(propTitle(p)) + "</div>" +
+      '<span class="m-pill ' + (m.exact ? "full" : "near") + '">' + (m.exact ? "مطابق" : "قريب") + "</span></div>" +
+      '<div class="p">' + (p.price ? money(p.price) + " جنيه" : "السعر مش متحدد") + "</div>" +
+      '<div class="m">' + esc(meta || "—") +
+      (link ? '<span class="m-tag on">ليه لينك</span>' : '<span class="m-tag off">مش منشور</span>') + "</div>" +
+      "</div>" +
+      '<div class="chev">' + M_CHEV + "</div>" +
+      "</div>";
+  }
+
+  /* صف طلب مشتري جوه شاشة العقار */
+  function reqRowHTML(m) {
+    var b = m.buyer;
+    var meta = [mTxt(b.wantType), mTxt(b.district), (b.area ? UI.num(b.area) + " م²" : ""), (b.rooms ? UI.num(b.rooms) + " غرف" : "")].filter(Boolean).join(" · ");
+    return '<div class="m-srow" data-id="' + esc(b.id) + '" onclick="O.openItemEl(this)">' +
+      '<div class="th">' + esc((b.name || "م").trim().charAt(0)) + "</div>" +
+      '<div class="b">' +
+      '<div class="line1"><div class="t">' + esc(b.name || "مشتري") + "</div>" +
+      '<span class="m-pill ' + (m.exact ? "full" : "near") + '">' + (m.exact ? "مطابق" : "قريب") + "</span></div>" +
+      '<div class="p">' + (b.budget ? money(b.budget) + " جنيه" : "ميزانية مفتوحة") + "</div>" +
+      '<div class="m">' + esc(meta || "بيدور على عقار") + "</div>" +
+      "</div>" +
+      '<div class="chev">' + M_CHEV + "</div>" +
+      "</div>";
+  }
+
+  /* صندوق الاقتراحات جوه شاشة الطلب */
+  function suggestBoxHTML(buyer, matches) {
+    var exactN = matches.filter(function (m) { return m.exact; }).length;
+    var head, sub;
+    if (matches.length) {
+      head = "عندك " + UI.num(matches.length) + " " + (matches.length === 1 ? "عقار قريب" : "عقارات قريبة") + " من الطلب ده";
+      sub = "من عقارات مكتبك — محدش تاني بيشوفها" + (exactN ? " · " + UI.num(exactN) + " مطابق" : "");
+    } else {
+      head = "مفيش عقار مطابق للطلب ده";
+      sub = "زوّد عقاراتك في «عقارات» أو وسّع الميزانية والمساحة";
+    }
+    return '<div class="m-sugbox">' +
+      '<div class="m-sugh"><div class="sp">' + M_STAR + "</div><div><b>" + esc(head) + "</b><span>" + esc(sub) + "</span></div></div>" +
+      (matches.length ? matches.map(sugRowHTML).join("") : "") +
+      "</div>";
+  }
+
+  /* صندوق الطلبات المطابقة جوه شاشة العقار */
+  function matchReqBoxHTML(prop, matches) {
+    var exactN = matches.filter(function (m) { return m.exact; }).length;
+    var head = matches.length
+      ? ("العقار ده يطابق " + UI.num(matches.length) + " " + (matches.length === 1 ? "طلب" : "طلبات") + " عندك")
+      : "مفيش طلب مطابق للعقار ده";
+    var sub = matches.length
+      ? ("طلبات مشتريين مفتوحة عند المكتب" + (exactN ? " · " + UI.num(exactN) + " مطابق" : ""))
+      : "لما تسجّل طلب مشتري قريب من العقار هيظهر هنا";
+    return '<div class="m-sugbox">' +
+      '<div class="m-sugh"><div class="sp">' + M_STAR + "</div><div><b>" + esc(head) + "</b><span>" + esc(sub) + "</span></div></div>" +
+      (matches.length ? matches.map(reqRowHTML).join("") : "") +
+      "</div>";
+  }
+
+  /* الطلبات اللي ميعاد متابعتها النهاردة أو فات */
+  function dueReqs() {
+    var out = [], end = new Date();
+    end.setHours(23, 59, 59, 999);
+    (S.items || []).forEach(function (it) {
+      if (!isBuyer(it) || isClosedReq(it)) return;
+      var f = toDate(it.followAt);
+      if (f && f.getTime() <= end.getTime()) out.push({ it: it, at: f });
+    });
+    out.sort(function (a, b) { return a.at - b.at; });
+    return out;
+  }
+
+  function tabsHTML(active) {
+    return '<div class="tabs t3">' +
+      '<button class="' + (active === "property" ? "on" : "") + '" onclick="O.itemsTab(\'property\')">عقارات</button>' +
+      '<button class="' + (active === "buyer" ? "on" : "") + '" onclick="O.itemsTab(\'buyer\')">مشتريين</button>' +
+      '<button class="' + (active === "match" ? "on" : "") + '" onclick="O.itemsTab(\'match\')">مطابقة</button>' +
+      "</div>";
+  }
+
+  function dueBlockHTML(due) {
+    var rows = due.slice(0, 4).map(function (x) {
+      var ms = MATCH.forBuyer(x.it, S.items);
+      var exactN = ms.filter(function (m) { return m.exact; }).length;
+      var pill = ms.length
+        ? '<span class="m-pill ' + (exactN ? "full" : "near") + '" style="margin-inline-start:auto">' + UI.num(ms.length) + " " + (ms.length === 1 ? "عقار" : "عقارات") + "</span>"
+        : "";
+      return '<div class="dr" data-id="' + esc(x.it.id) + '" onclick="O.openItemEl(this)">' +
+        '<span style="width:6px;height:6px;border-radius:999px;background:#E07A5A;flex:0 0 auto"></span>' +
+        '<span class="t"><b>' + esc(x.it.name || "مشتري") + "</b> <i>— " + esc(fmtFollow(x.at)) + "</i></span>" + pill + "</div>";
+    }).join("");
+    return '<div class="m-duebox"><div class="dh">متابعة النهاردة <b>' + UI.num(due.length) + "</b></div>" + rows + "</div>";
+  }
+
+  function matchView() {
+    document.body.className = "hasnav";
+    var o = S.office || {};
+    var buyers = (S.items || []).filter(function (it) { return isBuyer(it) && !isClosedReq(it); });
+    var rows = buyers.map(function (b) {
+      var ms = MATCH.forBuyer(b, S.items);
+      return { b: b, m: ms, exact: ms.filter(function (x) { return x.exact; }).length };
+    });
+    rows.sort(function (x, y) {
+      if ((y.exact > 0 ? 1 : 0) !== (x.exact > 0 ? 1 : 0)) return (y.exact > 0 ? 1 : 0) - (x.exact > 0 ? 1 : 0);
+      if (y.exact !== x.exact) return y.exact - x.exact;
+      return y.m.length - x.m.length;
+    });
+    var withMatch = rows.filter(function (r) { return r.m.length; }).length;
+    var due = dueReqs();
+    var list = rows.map(function (r) {
+      var b = r.b;
+      var pill = r.m.length
+        ? '<span class="m-pill ' + (r.exact ? "full" : "near") + '">' + (r.exact ? UI.num(r.m.length) + " " + (r.m.length === 1 ? "عقار" : "عقارات") : "قريب") + "</span>"
+        : '<span class="m-pill none">مفيش مطابقة</span>';
+      var meta = [mTxt(b.wantType), mTxt(b.district), (b.budget ? "حتى " + money(b.budget) : "")].filter(Boolean).join(" · ");
+      var f = toDate(b.followAt);
+      var fTxt = f ? ("متابعة: " + fmtFollow(f)) : "من غير ميعاد متابعة";
+      return '<div class="m-req" data-id="' + esc(b.id) + '" onclick="O.openItemEl(this)">' +
+        '<div class="m-av">' + esc((b.name || "م").trim().charAt(0)) + "</div>" +
+        '<div class="b"><div class="n">' + esc(b.name || "مشتري") +
+        (reqState(b) === "talking" ? ' <span class="m-pill talk">بيتكلم</span>' : "") + "</div>" +
+        '<div class="m">' + esc(meta || "بيدور على عقار") + "</div>" +
+        '<div class="m f">' + esc(fTxt) + "</div></div>" + pill +
+        '<div class="chev" style="flex:0 0 auto;color:#6b5c3d;display:grid;place-items:center">' + M_CHEV + "</div>" +
+        "</div>";
+    }).join("");
+    el("app").innerHTML = dataHeader(o.name || "بياناتي", "طلبات المشتريين وعقاراتك — تظهر لك أنت بس", false) +
+      '<div class="wrap">' + tabsHTML("match") +
+      (due.length ? dueBlockHTML(due) : "") +
+      '<div class="m-strip"><span><b>' + UI.num(rows.length) + "</b> " + (rows.length === 1 ? "طلب مفتوح" : "طلبات مفتوحة") + "</span><span><b>" + UI.num(withMatch) + "</b> منهم ليهم عقارات</span></div>" +
+      (rows.length ? list : '<div class="empty"><b>مفيش طلبات مفتوحة</b>سجّل طلب مشتري من تبويب «مشتريين».</div>') +
+      "</div>" + bottomNav("account");
+  }
+
+  /* رسالة واتساب بالمطابقات + لينك كل عقار */
+  function matchMessage(buyer, matches) {
+    var office = S.office || {};
+    var lines = [];
+    lines.push("مساء الخير" + (mTxt(buyer.name) ? " أستاذ " + mTxt(buyer.name) : "") + "،");
+    var where = mTxt(buyer.district) ? (" في " + mTxt(buyer.district)) : "";
+    lines.push("عندي " + UI.num(matches.length) + " " + (matches.length === 1 ? "عقار قريب" : "عقارات قريبة") + " من طلبك" + where + ":");
+    matches.forEach(function (m, i) {
+      var p = m.prop;
+      var head = mTxt(p.type) || "عقار";
+      if (p.area) head += " " + UI.num(p.area) + " م²";
+      if (p.rooms) head += " — " + UI.num(p.rooms) + " غرف";
+      if (p.district) head += " — " + mTxt(p.district);
+      if (p.price) head += " — " + money(p.price) + " جنيه";
+      lines.push("");
+      lines.push(UI.num(i + 1) + "- " + head);
+      var link = marketLinkFor(p);
+      if (link) lines.push(link);
+    });
+    lines.push("");
+    lines.push("تحب نظبط معاينة لواحد منهم؟");
+    if (mTxt(office.name)) lines.push(mTxt(office.name));
+    return lines.join("\n");
+  }
+
+  function openWaSheet(buyer, matches) {
+    S.waText = matchMessage(buyer, matches);
+    S.waBuyerId = buyer.id;
+    var noLink = matches.filter(function (m) { return !marketLinkFor(m.prop); }).length;
+    var d = document.createElement("div");
+    d.id = "wawrap";
+    d.innerHTML = '<div class="m-wascrim" onclick="O.closeWa()"></div>' +
+      '<div class="m-washeet">' +
+      '<div class="wh">' + WA_SVG + "<b>الرسالة اللي هتتبعت لـ" + esc(buyer.name || "العميل") + "</b>" +
+      '<div class="x" onclick="O.closeWa()">✕</div></div>' +
+      (noLink ? '<div class="hint">' + UI.num(noLink) + " " + (noLink === 1 ? "عقار" : "عقارات") + " مش منشور في السوق، فهيتبعت ببياناته من غير لينك.</div>" : "") +
+      '<div class="m-wabubble">' + esc(S.waText) + "</div>" +
+      '<div class="foot"><button class="btn-gold" onclick="O.waSendMatches()">ابعت على واتساب</button>' +
+      '<button class="ghost" onclick="O.copyMatchMsg()">نسخ</button></div>' +
+      "</div>";
+    document.body.appendChild(d);
+  }
+
   function newItemDraft(kind) {
     if (kind === "buyer") {
       return { kind: "buyer", name: "", phone: "", wantType: "", gov: "", district: "",
-        budget: "", notes: "", followAt: null };
+        budget: "", area: "", rooms: "", notes: "", followAt: null };
     }
     return { kind: "property", type: "", purpose: "", price: "", unit: "جنيه", area: "", rooms: "",
       baths: "", floor: "", finish: "", gov: "", district: "", address: "", lat: null, lng: null,
@@ -3442,6 +3756,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function officeAlerts() {
     var now = Date.now(), due = [], stale = [], soon = [], waiting = [];
     (S.items || []).forEach(function (it) {
+      if (isBuyer(it) && isClosedReq(it)) return;
       var f = toDate(it.followAt);
       if (f) {
         if (f.getTime() <= now) due.push({ it: it, at: f });
@@ -3506,10 +3821,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var dsub = isIndividual() ? "عناصرك — تظهر لك أنت بس" : "عقاراتك ومشتريينك — تظهر لك أنت بس";
     el("app").innerHTML = dataHeader(o.name || "بياناتي", dsub, true) +
       '<div class="wrap">' +
-      '<div class="tabs">' +
-      '<button class="' + (tab === "property" ? "on" : "") + '" data-tab="property" onclick="O.itemsTab(this.getAttribute(\'data-tab\'))">عقارات</button>' +
-      '<button class="' + (tab === "buyer" ? "on" : "") + '" data-tab="buyer" onclick="O.itemsTab(this.getAttribute(\'data-tab\'))">مشتريين</button>' +
-      "</div>" +
+      tabsHTML(tab) +
       '<div class="actions" style="grid-template-columns:1fr;margin-top:10px"><button class="btn-gold" onclick="O.startItem()">إضافة عنصر</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr;margin-top:8px"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
       '<div id="dlist" style="margin-top:12px"><div class="empty">جاري التحميل…</div></div>' +
@@ -3554,7 +3866,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (phone ? '<div style="font-size:11.5px;color:var(--dim);margin-top:1px;direction:ltr;text-align:end">' + esc(phone) + "</div>" : "") +
       "</div></div>" +
       (isBuyer(it)
-        ? ""
+        ? (reqState(it) !== "private"
+          ? '<div style="margin-top:8px"><span class="m-pill ' + (reqState(it) === "closed" ? "none" : "talk") + '">' + reqStateLabel(it) + "</span></div>"
+          : "")
         : (pub
           ? '<div class="itemstat" style="margin-top:9px;display:block;text-align:center">منشور في السوق</div>'
           : '<div class="itembtn"><button class="btn-gold sm" style="width:100%" data-id="' + esc(it.id) + '" onclick="O.publishItemEl(this)">نشر</button></div>')) +
@@ -3635,22 +3949,32 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     S.itemId = id;
     if (isBuyer(it)) {
       el("app").innerHTML = dataHeader("المشتري", ((S.office && S.office.name) || "") + " — بيانات تظهر لك أنت بس", false) +
-        '<div class="wrap"><div style="padding-top:8px">' +
-        '<div class="avatar">' + esc((it.name || "م").trim().charAt(0)) + "</div>" +
-        '<div style="text-align:center;font-size:20px;font-weight:900">' + esc(it.name || "مشتري") + "</div>" +
-        '<div style="text-align:center;color:var(--muted);font-size:14px;margin-top:2px;direction:ltr">' + esc(it.phone || "") + "</div>" +
-        '<div class="actions" style="grid-template-columns:1fr;margin-top:14px">' +
-        '<button class="btnwa" data-id="' + esc(it.id) + '" onclick="O.waEl(this)">' + WA_SVG + "واتساب</button></div>" +
+        '<div class="wrap withbar"><div style="padding-top:10px">' +
+        '<div class="m-who">' +
+        '<div class="avatar" style="width:56px;height:56px;font-size:22px;margin:0">' + esc((it.name || "م").trim().charAt(0)) + "</div>" +
+        '<div style="min-width:0"><div style="font-size:19px;font-weight:900;line-height:1.3">' + esc(it.name || "مشتري") + "</div>" +
+        '<div style="color:var(--muted);font-size:13.5px;direction:ltr">' + esc(it.phone || "") + "</div></div>" +
+        '<button class="btnwa" style="width:auto;padding:0 14px;height:44px;margin-inline-start:auto;font-size:13px" data-id="' + esc(it.id) + '" onclick="O.waEl(this)">' + WA_SVG + "واتساب</button>" +
+        "</div>" +
+        '<div class="m-reqstatus">' + REQ_CHIPS.map(function (c) {
+          return '<button class="' + (reqState(it) === c.v ? "on" : "") + '" data-id="' + esc(it.id) + '" data-v="' + c.v + '" onclick="O.setReq(this)">' + c.t + "</button>";
+        }).join("") + "</div>" +
         '<h3 class="sec" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">بيدور على</h3>' +
-        '<div class="contact" style="margin:0" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">' +
-        '<div class="metarow"><span>نوع العقار</span><b>' + esc(it.wantType || "—") + "</b></div>" +
-        '<div class="metarow"><span>المنطقة</span><b>' + esc(it.district || "—") + "</b></div>" +
-        '<div class="metarow"><span>الميزانية</span><b>' + (it.budget ? (money(it.budget) + " جنيه") : "—") + "</b></div></div>" +
-        '<div class="contact" style="margin:12px 0 0"><div class="metarow"><span>متابعة</span><b>' +
+        '<div class="specs s3" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">' +
+        '<div class="spec"><span>النوع</span><b>' + esc(it.wantType || "—") + "</b></div>" +
+        '<div class="spec"><span>المنطقة</span><b>' + esc([it.district, it.gov].filter(Boolean).join(" — ") || "—") + "</b></div>" +
+        '<div class="spec"><span>الميزانية</span><b>' + (it.budget ? money(it.budget) : "—") + "</b></div>" +
+        '<div class="spec"><span>المساحة</span><b>' + (it.area ? (UI.num(it.area) + " م²") : "—") + "</b></div>" +
+        '<div class="spec"><span>الغرف</span><b>' + (it.rooms ? (UI.num(it.rooms) + " غرف") : "—") + "</b></div>" +
+        '<div class="spec"><span>متابعة</span><b style="font-size:11.5px">' + (toDate(it.followAt) ? esc(dayMonth(it.followAt)) : "—") + "</b></div></div>" +
+        suggestBoxHTML(it, MATCH.forBuyer(it, S.items)) +
+        '<div class="contact" style="margin:12px 0 0"><div class="metarow" style="border-bottom:0"><span>ميعاد المتابعة</span><b>' +
         '<input class="followinp" type="datetime-local" value="' + dtLocal(it.followAt) + '" data-id="' + esc(it.id) + '" onchange="O.setFollowEl(this)"></b></div></div>' +
         '<h3 class="sec" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">ملاحظات</h3>' +
         '<p class="desc" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">' + esc(it.notes || "—") + "</p>" +
-        "</div></div>" + bottomNav("account");
+        "</div></div>" +
+        '<div class="m-actbar"><button class="btn-gold" data-id="' + esc(it.id) + '" onclick="O.sendMatchesEl(this)">' + WA_SVG + "ابعت للعميل</button></div>" +
+        bottomNav("account");
       return;
     }
     var imgs = it.images || [];
@@ -3673,6 +3997,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         : '<button class="btn-gold" data-id="' + esc(it.id) + '" onclick="O.publishItemEl(this)">نشر</button>') +
       '<button class="btnwa" data-id="' + esc(it.id) + '" onclick="O.waEl(this)">' + WA_SVG + "واتساب</button>" +
       '<button class="btn-edit" data-id="' + esc(it.id) + '" onclick="O.shareCardEl(this)">مشاركة كصورة</button></div>' +
+      matchReqBoxHTML(it, MATCH.forProp(it, S.items)) +
       '<div class="contact" style="margin:12px 0" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">' +
       '<div class="metarow"><span>صاحب العقار</span><b>' + esc(it.ownerName || "—") + "</b></div>" +
       '<div class="metarow"><span>رقمه</span><b>' + esc(it.ownerPhone || "—") + "</b></div>" +
@@ -3728,6 +4053,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<button class="pick" onclick="O.openLoc(\'area\')"><span class="k">المنطقة</span><span class="v' + (d.district ? "" : " empty") + '">' + (d.district ? esc(d.district) : "اختر المنطقة") + "</span></button>" +
         '<span class="flabel">الميزانية</span><div class="suffix">' +
         '<input class="num" inputmode="numeric" placeholder="مثال: 2,000,000" value="' + esc(d.budget) + '" oninput="O.itemDraft.budget=this.value"><span>جنيه</span></div>' +
+        '<span class="flabel">المساحة وعدد الغرف اللي بيدور عليهم</span><div class="pair">' +
+        '<div><span class="flabel" style="margin:0 0 6px">المساحة م²</span>' +
+        '<div class="suffix"><input class="num" inputmode="numeric" placeholder="مثال: 120" value="' + esc(d.area || "") + '" oninput="O.itemDraft.area=this.value"><span>م²</span></div></div>' +
+        '<div><span class="flabel" style="margin:0 0 6px">عدد الغرف</span>' +
+        '<input class="num" inputmode="numeric" placeholder="0" value="' + esc(d.rooms || "") + '" oninput="O.itemDraft.rooms=this.value"></div></div>' +
         '<span class="flabel">ملاحظات</span><textarea class="tin" style="height:90px;padding-top:10px" placeholder="بيدور على إيه بالظبط…" oninput="O.itemDraft.notes=this.value">' + esc(d.notes || "") + "</textarea>";
     } else {
       var imgs = d.images || [];
@@ -3791,6 +4121,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         gov: d.gov || "",
         district: d.district || "",
         budget: Math.round(UI.cleanNum(d.budget)) || 0,
+        area: Math.round(UI.cleanNum(d.area)) || 0,
+        rooms: Math.round(UI.cleanNum(d.rooms)) || 0,
         notes: (d.notes || "").trim().slice(0, 1200),
         followAt: follow
       };
@@ -3838,12 +4170,18 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var wasEdit = !!S.itemEditId;
     var data = itemPayload();
     var p = wasEdit ? DB.updateItem(S.uid, S.itemEditId, data) : DB.createItem(S.uid, data);
-    p.then(function () {
-      var backId = S.itemEditId;
+    p.then(function (newId) {
+      var backId = wasEdit ? S.itemEditId : newId;
       S.itemDraft = null; S.itemEditId = null; O.itemDraft = null;
+      var isProp = (data.kind === "property");
       UI.toast(wasEdit ? "تم حفظ التعديلات" : "اتحفظ العنصر في بياناتي");
       return loadItems().then(function () {
-        if (wasEdit && backId) { location.hash = "#/data/item?id=" + backId; itemScreen(backId); }
+        if (!wasEdit && isProp) {
+          var fresh = findItem(backId);
+          var hits = fresh ? MATCH.forProp(fresh, S.items).length : 0;
+          if (hits) setTimeout(function () { UI.toast("العقار ده يطابق " + UI.num(hits) + " " + (hits === 1 ? "طلب" : "طلبات") + " عندك"); }, 900);
+        }
+        if (backId) { location.hash = "#/data/item?id=" + backId; itemScreen(backId); }
         else if (location.hash === "#/data") itemsView(); else location.hash = "#/data";
       });
     }).catch(function (e) {
@@ -4012,6 +4350,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (h.indexOf("#/map") !== 0 && h.indexOf("#/data/map") !== 0) destroyMap();
     document.body.className = "";
     if (!S.office) { listView(); return; }
+    if (h.indexOf("#/match") === 0) { matchView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/map") === 0) { mapView(); window.scrollTo(0, 0); return; }
     var n = h.match(/^#\/new(\/2)?/);
     if (n) { if (n[1]) postStep2View(); else newView(); window.scrollTo(0, 0); return; }
@@ -4052,6 +4391,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function parentOf(h) {
     h = h || location.hash || "#/";
     if (h.indexOf("#/aqar/") === 0) return "#/";
+    if (h.indexOf("#/match") === 0) return "#/data";
     if (h.indexOf("#/data/") === 0) return "#/data";
     if (h.indexOf("#/data") === 0) return "#/account";
     if (h.indexOf("#/plans") === 0 || h.indexOf("#/hidden") === 0) return "#/account";
@@ -4182,7 +4522,43 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       var nm = btn.getAttribute("data-name") || "";
       waOpen(n, "السلام عليكم " + nm + "، شفت إعلانكم على سوق الفرسان وعايز أستفسر…");
     },
-    itemsTab: function (t) { S.itemsTab = (t === "buyer" ? "buyer" : "property"); itemsView(); },
+    itemsTab: function (t) {
+      if (t === "match") { if (location.hash === "#/match") matchView(); else location.hash = "#/match"; return; }
+      S.itemsTab = (t === "buyer" ? "buyer" : "property");
+      if (location.hash !== "#/data") location.hash = "#/data"; else itemsView();
+    },
+    setReq: function (btn) {
+      var id = btn.getAttribute("data-id") || "", v = btn.getAttribute("data-v") || "private";
+      btn.disabled = true;
+      DB.updateItem(S.uid, id, { status: v }).then(function () {
+        (S.items || []).forEach(function (x) { if (x.id === id) x.status = v; });
+        UI.toast("حالة الطلب: " + (v === "talking" ? "بيتكلم" : (v === "closed" ? "اتقفل" : "مفتوح")));
+        itemScreen(id);
+      }).catch(function (e) { btn.disabled = false; UI.toast(AUTH.arError(e)); });
+    },
+    sendMatchesEl: function (btn) {
+      var it = findItem(btn.getAttribute("data-id") || "");
+      if (!it) return;
+      var ms = MATCH.forBuyer(it, S.items);
+      if (!ms.length) { UI.toast("مفيش عقار مطابق تبعته للعميل"); return; }
+      openWaSheet(it, ms);
+    },
+    closeWa: function () { var d = el("wawrap"); if (d && d.parentNode) d.parentNode.removeChild(d); },
+    waSendMatches: function () {
+      var it = findItem(S.waBuyerId);
+      var txt = S.waText || "";
+      O.closeWa();
+      if (!it) return;
+      waOpen(it.phone, txt);
+    },
+    copyMatchMsg: function () {
+      var txt = S.waText || "";
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { UI.toast("اتنسخت الرسالة"); })
+          .catch(function () { UI.toast("تعذر النسخ — علّم على النص وانسخه"); });
+      } else { UI.toast("تعذر النسخ — علّم على النص وانسخه"); }
+    },
     startItem: function () {
       if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); location.hash = "#/plans"; return; }
       S.itemEditId = null;
@@ -4381,7 +4757,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1610";
+  window.__BUILD = "20270101-1800";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
