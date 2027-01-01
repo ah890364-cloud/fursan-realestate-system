@@ -2504,7 +2504,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   var OFFICES = [
     { id: "demo-1", name: "مكتب الفرسان العقاري", slug: "fursan", whatsapp: "201021332453", phone: "01021332453", prefix: "FR", status: "active", plan: "plus", planName: "بلَس", counter: 7, propCount: 7, featuredCount: 1, createdAt: new Date(now - DAY * 400) },
-    { id: "demo-2", name: "مكتب النهضة للعقارات", slug: "nahda", whatsapp: "201000000002", phone: "01000000002", prefix: "NH", status: "active", plan: "gift", planName: "هدية", counter: 2, propCount: 2, createdAt: new Date(now - DAY * 120) },
+    { id: "demo-2", name: "مكتب الصفوة للعقارات", slug: "safwa", whatsapp: "201000000002", phone: "01000000002", prefix: "SF", status: "active", plan: "gift", planName: "هدية", counter: 2, propCount: 2, createdAt: new Date(now - DAY * 120) },
     { id: "demo-3", name: "عقارات الشروق", slug: "shorouk", whatsapp: "201000000003", phone: "01000000003", prefix: "SH", status: "active", plan: "pro", planName: "برو", counter: 3, propCount: 3, createdAt: new Date(now - DAY * 200) },
     { id: "demo-4", name: "أحمد سيد", slug: "u-demo4", whatsapp: "201000000004", phone: "01000000004", prefix: "PR", type: "individual", status: "active", plan: "free", planName: "مجاني", counter: 1, propCount: 1, createdAt: new Date(now - DAY * 40) },
     { id: "demo-5", name: "شركة العاصمة للتطوير العقاري", slug: "asema", whatsapp: "201000000005", phone: "01000000005", prefix: "AS", type: "company", status: "active", plan: "basic", planName: "أساسي", counter: 1, propCount: 1, createdAt: new Date(now - DAY * 90) }
@@ -2519,44 +2519,51 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
 
   var PROPS = [
-    p({ id: "d1", officeId: "demo-1", ref: "FR-101", type: "شقة", purpose: "للبيع", price: 3150000, area: 120, rooms: 3, baths: 2, floor: "ثالث", finish: "سوبر لوكس", gov: "القاهرة", district: "مدينتي", lat: 30.11, lng: 31.36, views: 34, status: "published", featured: true, publishedAt: new Date(now - DAY * 12), expiresAt: new Date(now + DAY * 18), pkgDays: 30, creditBatchId: "cb1",
-      title: "شقة 120م — 3 غرف — مدينتي", desc: "شقة 120 متر في مدينتي، الدور الثالث، تشطيب سوبر لوكس، ثلاث غرف وصالة كبيرة. قريبة من المول والخدمات." , images: img(PH.flat) }),
-    p({ id: "d2", officeId: "demo-1", ref: "FR-102", type: "فيلا", purpose: "للبيع", price: 8900000, area: 300, rooms: 5, baths: 4, finish: "تشطيب كامل", gov: "القاهرة", district: "الشروق", lat: 30.19, lng: 31.43, views: 21, status: "published", publishedAt: new Date(now - DAY * 9), expiresAt: new Date(now + DAY * 21), pkgDays: 30, creditBatchId: "cb1",
-      title: "فيلا 300م — كمبوند الشروق", desc: "فيلا مستقلة بحديقة خاصة ومسبح، داخل كمبوند بأمن على مدار اليوم." , images: img(PH.villa) }),
-    p({ id: "d3", officeId: "demo-1", ref: "FR-103", type: "محل تجاري", purpose: "للإيجار", price: 18000, area: 45, rooms: 0, baths: 1, gov: "القاهرة", district: "مدينتي", lat: 30.108, lng: 31.355, views: 12, status: "published", publishedAt: new Date(now - DAY * 7), expiresAt: new Date(now + DAY * 23), pkgDays: 30, creditBatchId: "cb1",
-      title: "محل 45م — مدينتي", desc: "محل بواجهة بحري على شارع رئيسي، مناسب لأي نشاط تجاري." , images: img(PH.shop) }),
-    p({ id: "d4", officeId: "demo-1", ref: "FR-104", type: "شقة", purpose: "للبيع", price: 2450000, area: 95, rooms: 2, baths: 1, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "مصر الجديدة", lat: 30.09, lng: 31.33, views: 18, status: "published", publishedAt: new Date(now - DAY * 5), expiresAt: new Date(now + DAY * 25), pkgDays: 30, creditBatchId: "cb1",
-      title: "شقة 95م — مصر الجديدة", desc: "شقة بحري بحالة جيدة، غرفتين وصالة، قريبة من مترو كلية البنات." , images: img(PH.apt2) }),
-    p({ id: "d5", officeId: "demo-1", ref: "FR-105", type: "شقة", purpose: "للبيع", price: 4300000, area: 150, rooms: 3, baths: 2, floor: "خامس", finish: "نصف تشطيب", gov: "القاهرة", district: "التجمع الخامس", lat: 30.03, lng: 31.49, views: 0, status: "draft",
-      title: "شقة 150م — التجمع الخامس", desc: "مسودة جاهزة للنشر — شقة 150 متر في التجمع الخامس، ثلاث غرف، نصف تشطيب." , images: img(PH.furn) }),
-    p({ id: "d6", officeId: "demo-1", ref: "FR-106", type: "مكتب", purpose: "للإيجار", price: 12000, area: 80, rooms: 2, baths: 1, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "العبور", lat: 30.23, lng: 31.47, views: 0, status: "draft",
-      title: "مكتب 80م — العبور", desc: "مسودة — مكتب إداري 80 متر بجولف سيتي، مفروش بالكامل." , images: img(PH.office) }),
-    p({ id: "d7", officeId: "demo-1", ref: "FR-107", type: "دوبلكس", purpose: "للبيع", price: 5600000, area: 210, rooms: 4, baths: 3, gov: "القاهرة", district: "الرحاب", lat: 30.06, lng: 31.49, views: 27, status: "sold", soldAt: new Date(now - DAY * 2), publishedAt: new Date(now - DAY * 20), expiresAt: new Date(now + DAY * 10), pkgDays: 30, creditBatchId: "cb1",
-      title: "دوبلكس 210م — الرحاب", desc: "دوبلكس بحري بحديقة صغيرة، مدخل مستقل، تشطيب جيد." , images: img(PH.dup) }),
-    p({ id: "d8", officeId: "demo-2", ref: "NH-101", type: "شقة", purpose: "للبيع", price: 2450000, area: 95, rooms: 2, baths: 1, gov: "القاهرة", district: "السلام", lat: 30.154, lng: 31.36, views: 9, status: "published", publishedAt: new Date(now - DAY * 15), expiresAt: new Date(now + DAY * 15), pkgDays: 30, creditBatchId: "nh1",
-      title: "شقة 95م — 2 غرف — مدينة السلام", desc: "شقة بحري جاهزة للسكن، شارع هادي وقريبة من المدارس والمواصلات." , images: img(PH.apt2) }),
-    p({ id: "d9", officeId: "demo-2", ref: "NH-102", type: "مكتب", purpose: "للإيجار", price: 12000, area: 70, rooms: 2, baths: 1, gov: "القاهرة", district: "مدينة نصر", lat: 30.06, lng: 31.34, views: 4, status: "published", publishedAt: new Date(now - DAY * 11), expiresAt: new Date(now + DAY * 19), pkgDays: 30, creditBatchId: "nh1",
-      title: "مكتب 70م — مدينة نصر", desc: "مكتب إداري مفروش بالكامل، عمارة إدارية بأسانسير وأمن." , images: img(PH.office) }),
-    p({ id: "d10", officeId: "demo-3", ref: "SH-101", type: "شقة مفروشة", purpose: "للإيجار", price: 22000, area: 130, rooms: 3, baths: 2, gov: "القاهرة", district: "التجمع الخامس", lat: 30.03, lng: 31.49, views: 31, status: "published", publishedAt: new Date(now - DAY * 4), expiresAt: new Date(now + DAY * 26), pkgDays: 30, creditBatchId: "sh1",
-      title: "شقة مفروشة 130م — التجمع الخامس", desc: "شقة مفروشة بالكامل تكييفات وأجهزة، سكن عائلي أو شركات." , images: img(PH.furn) }),
-    p({ id: "d11", officeId: "demo-3", ref: "SH-102", type: "أرض", purpose: "للبيع", price: 12000000, area: 600, rooms: 0, baths: 0, gov: "القاهرة", district: "العاصمة الإدارية", lat: 30.01, lng: 31.74, views: 11, status: "published", publishedAt: new Date(now - DAY * 8), expiresAt: new Date(now + DAY * 22), pkgDays: 30, creditBatchId: "sh1",
-      title: "أرض 600م — العاصمة الإدارية", desc: "قطعة أرض بموقع مميز في الحي السكني، ترخيص جاهز." , images: img(PH.land) }),
-    p({ id: "d12", officeId: "demo-4", ref: "PR-101", type: "شقة", purpose: "للبيع", price: 2100000, area: 85, rooms: 2, baths: 1, gov: "الجيزة", district: "فيصل", lat: 30.01, lng: 31.2, views: 5, status: "published", publishedAt: new Date(now - DAY * 6), expiresAt: new Date(now + DAY * 24), pkgDays: 30, creditBatchId: "pr1",
-      title: "شقة 85م — فيصل", desc: "شقة بحري، غرفتين وصالة، قريبة من مترو فيصل. إعلان فردي مباشر من المالك." , images: img(PH.apt2) }),
-    p({ id: "d13", officeId: "demo-5", ref: "AS-101", type: "شقة", purpose: "للبيع", price: 4300000, area: 150, rooms: 3, baths: 2, gov: "القاهرة", district: "العاصمة الإدارية", lat: 30.02, lng: 31.73, views: 8, status: "published", publishedAt: new Date(now - DAY * 3), expiresAt: new Date(now + DAY * 27), pkgDays: 30, creditBatchId: "as1",
-      title: "شقة 150م — الحي السكني", desc: "وحدة من مشروع الشركة في الحي السكني، تشطيب كامل واستلام فوري." , images: img(PH.villa) }),
-    p({ id: "d14", officeId: "demo-3", ref: "SH-103", type: "دوبلكس", purpose: "للبيع", price: 5600000, area: 210, rooms: 4, baths: 3, gov: "القاهرة", district: "الرحاب", lat: 30.06, lng: 31.49, views: 7, status: "published", publishedAt: new Date(now - DAY * 10), expiresAt: new Date(now + DAY * 20), pkgDays: 30, creditBatchId: "sh1",
-      title: "دوبلكس 210م — الرحاب", desc: "دوبلكس بحري بحديقة صغيرة، مدخل مستقل، تشطيب جيد." , images: img(PH.dup) })
+    p({ id: "d1", officeId: "demo-1", ref: "FR-101", type: "شقة", purpose: "للبيع", price: 3150000, area: 120, rooms: 3, baths: 2, floor: "ثالث", finish: "سوبر لوكس", gov: "القاهرة", district: "التجمع الخامس", lat: 30.0086, lng: 31.4913, views: 34, status: "published", featured: true, publishedAt: new Date(now - DAY * 12), expiresAt: new Date(now + DAY * 18), pkgDays: 30, creditBatchId: "cb1",
+      title: "شقة 120م — 3 غرف — التجمع الخامس", desc: "شقة 120 متر في التجمع الخامس، الدور الثالث، تشطيب سوبر لوكس، ثلاث غرف وصالة كبيرة. قريبة من مول كايرو فستيفال والخدمات.", images: img(PH.flat) }),
+    p({ id: "d2", officeId: "demo-1", ref: "FR-102", type: "فيلا", purpose: "للبيع", price: 8900000, area: 300, rooms: 5, baths: 4, finish: "تشطيب كامل", gov: "القاهرة", district: "الشروق", lat: 30.1891, lng: 31.4365, views: 21, status: "published", publishedAt: new Date(now - DAY * 9), expiresAt: new Date(now + DAY * 21), pkgDays: 30, creditBatchId: "cb1",
+      title: "فيلا 300م — كمبوند الشروق", desc: "فيلا مستقلة بحديقة خاصة ومسبح، داخل كمبوند بأمن على مدار اليوم.", images: img(PH.villa) }),
+    p({ id: "d3", officeId: "demo-1", ref: "FR-103", type: "محل تجاري", purpose: "للإيجار", price: 18000, area: 45, rooms: 0, baths: 1, gov: "القاهرة", district: "مدينتي", lat: 30.1102, lng: 31.3605, views: 12, status: "published", publishedAt: new Date(now - DAY * 7), expiresAt: new Date(now + DAY * 23), pkgDays: 30, creditBatchId: "cb1",
+      title: "محل 45م — مدينتي", desc: "محل بواجهة بحري على شارع رئيسي، مناسب لأي نشاط تجاري.", images: img(PH.shop) }),
+    p({ id: "d4", officeId: "demo-1", ref: "FR-104", type: "شقة", purpose: "للبيع", price: 2450000, area: 95, rooms: 2, baths: 1, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "مصر الجديدة", lat: 30.0910, lng: 31.3300, views: 18, status: "published", publishedAt: new Date(now - DAY * 5), expiresAt: new Date(now + DAY * 25), pkgDays: 30, creditBatchId: "cb1",
+      title: "شقة 95م — مصر الجديدة", desc: "شقة بحري بحالة جيدة، غرفتين وصالة، قريبة من مترو كلية البنات.", images: img(PH.apt2) }),
+    p({ id: "d5", officeId: "demo-1", ref: "FR-105", type: "شقة", purpose: "للبيع", price: 4300000, area: 150, rooms: 3, baths: 2, floor: "خامس", finish: "نصف تشطيب", gov: "القاهرة", district: "النزهة", lat: 30.1015, lng: 31.3520, views: 0, status: "draft",
+      title: "شقة 150م — النزهة", desc: "مسودة جاهزة للنشر — شقة 150 متر في النزهة، ثلاث غرف، نصف تشطيب.", images: img(PH.furn) }),
+    p({ id: "d6", officeId: "demo-1", ref: "FR-106", type: "مكتب", purpose: "للإيجار", price: 12000, area: 80, rooms: 2, baths: 1, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "العبور", lat: 30.2280, lng: 31.4720, views: 0, status: "draft",
+      title: "مكتب 80م — العبور", desc: "مسودة — مكتب إداري 80 متر بجولف سيتي، مفروش بالكامل.", images: img(PH.office) }),
+    p({ id: "d7", officeId: "demo-1", ref: "FR-107", type: "دوبلكس", purpose: "للبيع", price: 5600000, area: 210, rooms: 4, baths: 3, gov: "القاهرة", district: "بدر", lat: 30.1360, lng: 31.7170, views: 27, status: "sold", soldAt: new Date(now - DAY * 2), publishedAt: new Date(now - DAY * 20), expiresAt: new Date(now + DAY * 10), pkgDays: 30, creditBatchId: "cb1",
+      title: "دوبلكس 210م — بدر", desc: "دوبلكس بحري بحديقة صغيرة، مدخل مستقل، تشطيب جيد.", images: img(PH.dup) }),
+    p({ id: "d8", officeId: "demo-1", ref: "FR-108", type: "شقة", purpose: "للبيع", price: 1650000, area: 60, rooms: 1, baths: 1, floor: "أرضي", finish: "تشطيب كامل", gov: "القاهرة", district: "النزهة", lat: 30.1042, lng: 31.3488, views: 15, status: "published", publishedAt: new Date(now - DAY * 3), expiresAt: new Date(now + DAY * 27), pkgDays: 30, creditBatchId: "cb1",
+      title: "شقة 60م — غرفة واحدة — النزهة", desc: "شقة صغيرة مناسبة لأول سكن أو للاستثمار، غرفة وصالة، قريبة من شارع الأربعين.", images: img(PH.apt2) }),
+    p({ id: "d9", officeId: "demo-1", ref: "FR-109", type: "شقة", purpose: "للإيجار", price: 15000, area: 200, rooms: 4, baths: 3, floor: "رابع", finish: "سوبر لوكس", gov: "القاهرة", district: "مدينتي", lat: 30.1168, lng: 31.3712, views: 9, status: "published", publishedAt: new Date(now - DAY * 2), expiresAt: new Date(now + DAY * 28), pkgDays: 30, creditBatchId: "cb1",
+      title: "شقة 200م — 4 غرف للإيجار — مدينتي", desc: "شقة كبيرة للإيجار في مدينتي، أربع غرف وريسبشن كبير، تصلح لسكن عائلي.", images: img(PH.furn) }),
+    p({ id: "d10", officeId: "demo-2", ref: "SF-101", type: "شقة", purpose: "للبيع", price: 2450000, area: 95, rooms: 2, baths: 1, gov: "القاهرة", district: "بدر", lat: 30.1375, lng: 31.7210, views: 9, status: "published", publishedAt: new Date(now - DAY * 15), expiresAt: new Date(now + DAY * 15), pkgDays: 30, creditBatchId: "nh1",
+      title: "شقة 95م — 2 غرف — بدر", desc: "شقة بحري جاهزة للسكن، شارع هادي وقريبة من المدارس والمواصلات.", images: img(PH.apt2) }),
+    p({ id: "d11", officeId: "demo-2", ref: "SF-102", type: "مكتب", purpose: "للإيجار", price: 12000, area: 70, rooms: 2, baths: 1, gov: "القاهرة", district: "العبور", lat: 30.2310, lng: 31.4690, views: 4, status: "published", publishedAt: new Date(now - DAY * 11), expiresAt: new Date(now + DAY * 19), pkgDays: 30, creditBatchId: "nh1",
+      title: "مكتب 70م — العبور", desc: "مكتب إداري مفروش بالكامل، عمارة إدارية بأسانسير وأمن.", images: img(PH.office) }),
+    p({ id: "d12", officeId: "demo-3", ref: "SH-101", type: "شقة مفروشة", purpose: "للإيجار", price: 22000, area: 130, rooms: 3, baths: 2, gov: "القاهرة", district: "التجمع الخامس", lat: 30.0200, lng: 31.4800, views: 31, status: "published", publishedAt: new Date(now - DAY * 4), expiresAt: new Date(now + DAY * 26), pkgDays: 30, creditBatchId: "sh1",
+      title: "شقة مفروشة 130م — التجمع الخامس", desc: "شقة مفروشة بالكامل تكييفات وأجهزة، سكن عائلي أو شركات.", images: img(PH.furn) }),
+    p({ id: "d13", officeId: "demo-3", ref: "SH-102", type: "أرض", purpose: "للبيع", price: 12000000, area: 600, rooms: 0, baths: 0, gov: "القاهرة", district: "الشروق", lat: 30.1950, lng: 31.4500, views: 11, status: "published", publishedAt: new Date(now - DAY * 8), expiresAt: new Date(now + DAY * 22), pkgDays: 30, creditBatchId: "sh1",
+      title: "أرض 600م — الشروق", desc: "قطعة أرض بموقع مميز في الحي السكني، ترخيص جاهز.", images: img(PH.land) }),
+    p({ id: "d14", officeId: "demo-3", ref: "SH-103", type: "دوبلكس", purpose: "للبيع", price: 5600000, area: 210, rooms: 4, baths: 3, gov: "القاهرة", district: "مدينتي", lat: 30.1150, lng: 31.3700, views: 7, status: "published", publishedAt: new Date(now - DAY * 10), expiresAt: new Date(now + DAY * 20), pkgDays: 30, creditBatchId: "sh1",
+      title: "دوبلكس 210م — مدينتي", desc: "دوبلكس بحري بحديقة صغيرة، مدخل مستقل، تشطيب جيد.", images: img(PH.dup) }),
+    p({ id: "d15", officeId: "demo-4", ref: "PR-101", type: "شقة", purpose: "للبيع", price: 2100000, area: 85, rooms: 2, baths: 1, gov: "القاهرة", district: "مصر الجديدة", lat: 30.0850, lng: 31.3250, views: 5, status: "published", publishedAt: new Date(now - DAY * 6), expiresAt: new Date(now + DAY * 24), pkgDays: 30, creditBatchId: "pr1",
+      title: "شقة 85م — مصر الجديدة", desc: "شقة بحري، غرفتين وصالة، قريبة من مترو هليوبوليس. إعلان فردي مباشر من المالك.", images: img(PH.apt2) }),
+    p({ id: "d16", officeId: "demo-5", ref: "AS-101", type: "شقة", purpose: "للبيع", price: 4300000, area: 150, rooms: 3, baths: 2, gov: "القاهرة", district: "التجمع الخامس", lat: 30.0300, lng: 31.5000, views: 8, status: "published", publishedAt: new Date(now - DAY * 3), expiresAt: new Date(now + DAY * 27), pkgDays: 30, creditBatchId: "as1",
+      title: "شقة 150م — التجمع الخامس", desc: "وحدة من مشروع الشركة في التجمع الخامس، تشطيب كامل واستلام فوري.", images: img(PH.villa) })
   ];
 
   /* بياناتي — طلبات مشتريين وعقارات المكتب (بتغذّي شاشة المطابقة) */
   var ITEMS = [
-    { id: "it1", kind: "buyer", name: "محمد عبد الرحمن", phone: "01001234567", wantType: "شقة", gov: "القاهرة", district: "مدينتي", budget: 3200000, area: 120, rooms: 3, status: "talking", notes: "بيدور على شقة بحري، جاهزة للسكن، ومحتاج معاينة الأسبوع ده.", followAt: new Date(now + DAY * 2), createdAt: new Date(now - DAY * 6) },
-    { id: "it2", kind: "buyer", name: "سارة إبراهيم", phone: "01112345678", wantType: "شقة", gov: "القاهرة", district: "مصر الجديدة", budget: 2500000, area: 100, rooms: 2, status: "private", notes: "ميزانية مفتوحة لحد ٢.٥ مليون، بتفضل الدور الأول أو التاني.", followAt: new Date(now + DAY * 1), createdAt: new Date(now - DAY * 5) },
+    { id: "it1", kind: "buyer", name: "محمد عبد الرحمن", phone: "01001234567", wantType: "شقة", gov: "القاهرة", district: "التجمع الخامس", budget: 4000000, area: 120, rooms: 3, status: "talking", notes: "بيدور على شقة ٣ غرف في التجمع، جاهزة للسكن، ومعاينة الأسبوع ده.", followAt: new Date(now + DAY * 2), createdAt: new Date(now - DAY * 6) },
+    { id: "it2", kind: "buyer", name: "سارة إبراهيم", phone: "01112345678", wantType: "شقة", gov: "القاهرة", district: "مصر الجديدة", budget: 2500000, area: 90, rooms: 2, status: "private", notes: "ميزانية لحد ٢.٥ مليون، بتفضل الدور الأول أو التاني وقريبة من المترو.", followAt: new Date(now + DAY * 1), createdAt: new Date(now - DAY * 5) },
     { id: "it3", kind: "buyer", name: "أحمد فتحي", phone: "01223456789", wantType: "فيلا", gov: "القاهرة", district: "الشروق", budget: 9000000, area: 300, rooms: 5, status: "private", notes: "فيلا مستقلة بحديقة، الدفع كاش.", createdAt: new Date(now - DAY * 4) },
-    { id: "it4", kind: "buyer", name: "منى سعيد", phone: "01098765432", wantType: "شقة", gov: "القاهرة", district: "التجمع الخامس", budget: 4000000, area: 140, rooms: 3, status: "private", notes: "بتدور على شقة في كمبوند، تفضّل تشطيب كامل.", followAt: new Date(now + DAY * 4), createdAt: new Date(now - DAY * 3) },
-    { id: "it5", kind: "buyer", name: "خالد مصطفى", phone: "01555667788", wantType: "مكتب", gov: "القاهرة", district: "العبور", budget: 2000000, area: 80, rooms: 2, status: "private", notes: "مكتب إداري للإيجار أو للبيع، مهم موقف سيارات.", createdAt: new Date(now - DAY * 2) },
-    { id: "it6", kind: "buyer", name: "هدى كامل", phone: "01011223344", wantType: "شقة", gov: "القاهرة", district: "مدينتي", budget: 3000000, area: 110, rooms: 3, status: "private", notes: "شقة ١١٠ متر تقريبًا في مدينتي، تفضّل حديقة.", createdAt: new Date(now - DAY) },
+    { id: "it4", kind: "buyer", name: "منى سعيد", phone: "01098765432", wantType: "شقة", gov: "القاهرة", district: "التجمع الخامس", budget: 4300000, area: 150, rooms: 3, status: "private", notes: "بتدور على شقة كبيرة في التجمع، تفضّل تشطيب كامل.", followAt: new Date(now + DAY * 4), createdAt: new Date(now - DAY * 3) },
+    { id: "it5", kind: "buyer", name: "خالد مصطفى", phone: "01555667788", wantType: "مكتب", gov: "القاهرة", district: "العبور", budget: 14000, area: 70, rooms: 2, status: "private", notes: "مكتب إداري للإيجار، مهم موقف سيارات وأسانسير.", createdAt: new Date(now - DAY * 2) },
+    { id: "it6", kind: "buyer", name: "هدى كامل", phone: "01011223344", wantType: "شقة", gov: "القاهرة", district: "بدر", budget: 2500000, area: 95, rooms: 2, status: "private", notes: "شقة في بدر، تفضّل حديقة أو دور أرضي.", createdAt: new Date(now - DAY) },
+    { id: "it13", kind: "buyer", name: "ياسمين عادل", phone: "01033445566", wantType: "شقة مفروشة", gov: "القاهرة", district: "التجمع الخامس", budget: 24000, area: 130, rooms: 3, status: "private", notes: "إيجار مفروش لسنة، مهم التكييفات والفرش الجديد.", followAt: new Date(now + DAY * 3), createdAt: new Date(now - 7200000 * 20) },
+    { id: "it14", kind: "buyer", name: "عمرو الشريف", phone: "01077665544", wantType: "دوبلكس", gov: "القاهرة", district: "مدينتي", budget: 5800000, area: 210, rooms: 4, status: "private", notes: "دوبلكس بحديقة في مدينتي، الدفع على قسطين.", createdAt: new Date(now - 7200000 * 30) },
+    { id: "it15", kind: "buyer", name: "ريم فؤاد", phone: "01288990011", wantType: "شقة", gov: "القاهرة", district: "النزهة", budget: 1800000, area: 65, rooms: 1, status: "private", notes: "شقة صغيرة لأول سكن، ميزانية محدودة.", createdAt: new Date(now - 7200000 * 44) },
     { id: "it7", kind: "property", type: "شقة", purpose: "للبيع", price: 3100000, area: 120, rooms: 3, baths: 2, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "مدينتي", ownerName: "أ. سمير", ownerPhone: "01005554444", status: "private", images: img(PH.flat), createdAt: new Date(now - DAY * 8) },
     { id: "it8", kind: "property", type: "شقة", purpose: "للبيع", price: 2400000, area: 100, rooms: 2, baths: 1, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "مصر الجديدة", ownerName: "أ. نادية", ownerPhone: "01006667777", status: "private", images: img(PH.apt2), createdAt: new Date(now - DAY * 7) },
     { id: "it9", kind: "property", type: "فيلا", purpose: "للبيع", price: 8700000, area: 300, rooms: 5, baths: 4, gov: "القاهرة", district: "الشروق", ownerName: "م. طارق", ownerPhone: "01007778888", status: "private", images: img(PH.villa), createdAt: new Date(now - DAY * 6) },
@@ -2585,7 +2592,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   var ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var CODES = [
     { code: "FRS-2027-001-K7XQ", status: "used", note: "مكتب الفرسان العقاري", usedBy: "demo-1", createdAt: new Date(now - DAY * 3) },
-    { code: "FRS-2027-002-M3RT", status: "active", note: "مكتب النهضة", createdAt: new Date(now - DAY * 2) },
+    { code: "FRS-2027-002-M3RT", status: "active", note: "مكتب الصفوة", createdAt: new Date(now - DAY * 2) },
     { code: "FRS-2027-003-Q9WZ", status: "active", note: "", createdAt: new Date(now - DAY) }
   ];
   var CODESEQ = 3;
@@ -2873,9 +2880,44 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     }
   };
 
+  /* بركة المطابقة: عقارات «بياناتي» + العقارات المنشورة في السوق (نسخة الديمو بس) */
+  function toItem(p) {
+    return {
+      id: "mk-" + p.id, kind: "property", fromMarket: true, publishedPropId: p.id,
+      type: p.type, purpose: p.purpose, price: p.price, area: p.area, rooms: p.rooms, baths: p.baths,
+      floor: p.floor, finish: p.finish, gov: p.gov, district: p.district,
+      title: p.title, desc: p.desc, images: p.images, status: "published",
+      officeName: p.officeName, ref: p.ref, createdAt: p.createdAt
+    };
+  }
+  function pool(items) {
+    var live = PROPS.filter(live0).map(toItem);
+    return (items || []).concat(live);
+  }
+  function live0(p) { return p.status === "published" && p.officeStatus === "active" && ms(p.expiresAt) > Date.now(); }
+  function pct(a, b) {
+    if (!a || !b) return "";
+    var d = Math.abs(b - a) / a * 100;
+    return (d < 1 ? "مطابق" : "±" + Math.round(d) + "٪");
+  }
+  function reason(m) {
+    if (!m) return "";
+    var b = m.buyer, p = m.prop;
+    var bits = [];
+    bits.push(mT(b.wantType) && mT(p.type) === mT(b.wantType) ? "النوع مطابق" : "نوع قريب");
+    bits.push(mT(b.district) && mT(b.district) === mT(p.district) ? "نفس المنطقة" : "منطقة قريبة");
+    if (mNum(b.budget) && mNum(p.price)) bits.push("السعر " + pct(mNum(b.budget), mNum(p.price)));
+    if (mNum(b.area) && mNum(p.area)) bits.push("المساحة " + pct(mNum(b.area), mNum(p.area)));
+    return (m.exact ? "مطابق: " : "قريب: ") + bits.join(" · ");
+  }
+  function mT(v) { return String(v == null ? "" : v).trim(); }
+  function mNum(v) { var x = parseFloat(String(v == null ? "" : v).replace(/[^0-9.]/g, "")); return isNaN(x) ? 0 : x; }
+
   window.DEMO = {
     offices: OFFICES,
     props: PROPS,
+    pool: pool,
+    reason: reason,
     items: ITEMS,
     leads: LEADS,
     credits: CREDITS,
@@ -3679,6 +3721,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* لينك العقار: بيتولد بس لو العقار منشور في السوق (بياخد رقم الإعلان المنشور) */
   function marketLinkFor(it) {
+    if (window.DEMO_MODE && it && it.publishedPropId) return location.origin + location.pathname + "#/aqar/" + encodeURIComponent(it.publishedPropId);
     if (!it || it.status !== "published" || !it.publishedPropId) return "";
     return "https://aqar-og.netlify.app/p/" + encodeURIComponent(it.publishedPropId);
   }
@@ -3798,7 +3841,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var o = S.office || {};
     var buyers = (S.items || []).filter(function (it) { return isBuyer(it) && !isClosedReq(it); });
     var rows = buyers.map(function (b) {
-      var ms = MATCH.forBuyer(b, S.items);
+      var ms = MATCH.forBuyer(b, window.DEMO.pool(S.items));
       return { b: b, m: ms, exact: ms.filter(function (x) { return x.exact; }).length };
     });
     rows.sort(function (x, y) {
@@ -3821,6 +3864,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<div class="b"><div class="n">' + esc(b.name || "مشتري") +
         (reqState(b) === "talking" ? ' <span class="m-pill talk">بيتكلم</span>' : "") + "</div>" +
         '<div class="m">' + esc(meta || "بيدور على عقار") + "</div>" +
+        (window.DEMO_MODE && r.m[0] ? '<div class="m rz">' + esc(window.DEMO.reason(r.m[0])) + "</div>" : "") +
         '<div class="m f">' + esc(fTxt) + "</div></div>" + pill +
         '<div class="chev" style="flex:0 0 auto;color:#6b5c3d;display:grid;place-items:center">' + M_CHEV + "</div>" +
         "</div>";
@@ -4194,7 +4238,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         : '<button class="btn-gold" data-id="' + esc(it.id) + '" onclick="O.publishItemEl(this)">نشر</button>') +
       '<button class="btnwa" data-id="' + esc(it.id) + '" onclick="O.waEl(this)">' + WA_SVG + "واتساب</button>" +
       '<button class="btn-edit" data-id="' + esc(it.id) + '" onclick="O.shareCardEl(this)">مشاركة كصورة</button></div>' +
-      matchReqBoxHTML(it, MATCH.forProp(it, S.items)) +
+      matchReqBoxHTML(it, MATCH.forProp(it, window.DEMO.pool(S.items))) +
       '<div class="contact" style="margin:12px 0" data-id="' + esc(it.id) + '" onclick="O.editItemEl(this)">' +
       '<div class="metarow"><span>صاحب العقار</span><b>' + esc(it.ownerName || "—") + "</b></div>" +
       '<div class="metarow"><span>رقمه</span><b>' + esc(it.ownerPhone || "—") + "</b></div>" +
@@ -4375,7 +4419,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       return loadItems().then(function () {
         if (!wasEdit && isProp) {
           var fresh = findItem(backId);
-          var hits = fresh ? MATCH.forProp(fresh, S.items).length : 0;
+          var hits = fresh ? MATCH.forProp(fresh, window.DEMO.pool(S.items)).length : 0;
           if (hits) setTimeout(function () { UI.toast("العقار ده يطابق " + UI.num(hits) + " " + (hits === 1 ? "طلب" : "طلبات") + " عندك"); }, 900);
         }
         if (backId) { location.hash = "#/data/item?id=" + backId; itemScreen(backId); }
@@ -5395,7 +5439,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
 </script>
 <script>
-/* بوابة الديمو: شاشة دخول بزرار واحد + شريط «نسخة تجريبية» فيه زرار «ابدأ دلوقتي» */
+/* بوابة الديمو: شاشة دخول بزرار واحد + شريط «نسخة تجريبية» فيه «إعادة الضبط» + كارت «اعمل حساب مكتب» في آخر المحتوى */
 (function () {
   var START_URL = "login.html?reg=office";
 
@@ -5422,6 +5466,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     "#demobar .lb i{width:7px;height:7px;border-radius:50%;background:#6ee08a;flex:0 0 auto;font-style:normal}" +
     "#demobar .lb b{color:#cfe6d3;font-weight:800}" +
     "#demobar .sm{display:none}" +
+    "#demobar .lb em{display:block;font-style:normal;font-size:10.5px;color:#7f8f83;font-weight:600}" +
     "#demobar .act{display:flex;gap:7px;flex:0 0 auto}" +
     "#demobar a.start{text-decoration:none;background:linear-gradient(180deg,#f0d18a,#d9b25f);color:#20180a;font-weight:900;font-size:12.5px;" +
     "border-radius:10px;padding:8px 13px;white-space:nowrap}" +
@@ -5460,11 +5505,38 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   var bar = document.createElement("div");
   bar.id = "demobar";
   bar.innerHTML =
-    '<div class="lb"><i></i><span class="lg"><b>نسخة تجريبية</b> — بيانات وهمية محلية، مفيش قاعدة بيانات متوصلة</span><span class="sm"><b>نسخة تجريبية</b></span></div>' +
-    '<div class="act"><button class="rs" id="demoReset" title="رجّع البيانات زي الأول">إعادة الضبط</button>' +
-    '<a class="start" href="' + START_URL + '">ابدأ دلوقتي</a></div>';
+    '<div class="lb"><i></i><span class="lg"><b>نسخة تجريبية</b> — جرّب براحتك، أي حاجة تعملها مش بتتحفظ<em>أول ما تعمل تحديث للصفحة بترجع زي الأول</em></span><span class="sm"><b>نسخة تجريبية</b> — أي حاجة تعملها مش بتتحفظ</span></div>' +
+    '<div class="act"><button class="rs" id="demoReset" title="رجّع البيانات زي الأول">إعادة الضبط</button></div>';
   document.body.appendChild(bar);
   bar.querySelector("#demoReset").onclick = function () { location.reload(); };
+
+  /* طريق التسجيل الحقيقي: بعد محتوى الديمو (آخر الصفحة)، مش في الشريط */
+  var CTA_ID = "demoSignupCta";
+  function ctaHTML() {
+    return '<div id="' + CTA_ID + '" style="margin:18px 0 26px;padding:16px;border:1px solid #3a4a3c;border-radius:16px;background:#101712;text-align:center">' +
+      '<div style="font-size:15px;font-weight:900;color:#e9c877;margin-bottom:4px">عايز تجرب على عقاراتك الحقيقية؟</div>' +
+      '<div style="font-size:12.5px;line-height:1.7;color:#a9b7ab;margin-bottom:12px">افتح حساب مكتب على سوق الفرسان وابدأ تنشر إعلاناتك — بياناتك بتبقى على حسابك لوحده.</div>' +
+      '<a href="' + START_URL + '" style="display:inline-block;text-decoration:none;background:linear-gradient(180deg,#f0d18a,#d9b25f);color:#20180a;font-weight:900;font-size:14px;border-radius:12px;padding:12px 22px">اعمل حساب مكتب</a>' +
+      '</div>';
+  }
+  function ensureCta() {
+    var app = document.getElementById("app");
+    if (!app || !app.innerHTML || app.innerHTML.length < 200) return;
+    if (document.getElementById(CTA_ID)) return;
+    if (document.getElementById("demoGate")) return;
+    var wrap = document.createElement("div");
+    wrap.innerHTML = ctaHTML();
+    app.appendChild(wrap.firstChild);
+  }
+  var obs = new MutationObserver(function () { ensureCta(); });
+  function startObs() {
+    var app = document.getElementById("app");
+    if (!app) return;
+    obs.observe(app, { childList: true });
+    ensureCta();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startObs);
+  else startObs();
 })();
 
 </script>
