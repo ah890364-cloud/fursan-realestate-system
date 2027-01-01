@@ -1828,6 +1828,10 @@ window.APP_CONFIG = {
                     return '<option value="' + p[0] + '"' + ((o.plan || "basic") === p[0] ? " selected" : "") + ">" + p[1] + "</option>";
                   }).join("") + "</select>") +
               (gift ? '<button class="minibtn ok" onclick="A.extend(\'' + o.id + '\')">مدّ ٣ شهور</button>' : "") +
+              '<select class="sel" id="pk_' + o.id + '" style="width:190px">' +
+                [["7:5", "الصغيرة — ٧ أيام · ٥ صور"], ["15:10", "المتوسطة — ١٥ يوم · ١٠ صور"], ["23:15", "الكبيرة — ٢٣ يوم · ١٥ صورة"], ["30:20", "الأكبر — ٣٠ يوم · ٢٠ صورة"], ["30:5", "الفرد — ٣٠ يوم · ٥ صور"]].map(function (p) {
+                  return '<option value="' + p[0] + '">' + p[1] + "</option>";
+                }).join("") + "</select>" +
               '<input class="sel" id="qn_' + o.id + '" type="number" min="1" max="500" inputmode="numeric" placeholder="عدد الإعلانات" style="width:130px">' +
               '<input class="sel" id="qr_' + o.id + '" placeholder="السبب (اختياري)" style="width:140px">' +
               '<button class="minibtn ok" onclick="A.addCredits(\'' + o.id + '\')">إضافة رصيد</button>' +
@@ -2045,21 +2049,25 @@ window.APP_CONFIG = {
         .catch(function (e) { UI.toast(AUTH.arError(e)); });
     },
     addCredits: function (id) {
-      var nEl = el("qn_" + id), rEl = el("qr_" + id);
+      var nEl = el("qn_" + id), rEl = el("qr_" + id), pEl = el("pk_" + id);
       var count = Math.round(Number(nEl ? nEl.value : 0) || 0);
       var reason = String(rEl ? rEl.value : "").trim();
+      var pk = String(pEl ? pEl.value : "30:20").split(":");
+      var days = Math.max(1, Math.round(Number(pk[0]) || 0));
+      var imgs = Math.min(Math.max(Math.round(Number(pk[1]) || 0), 1), 20);
       if (!count || count < 1 || count > 500) {
         UI.toast("اكتب عدد إعلانات من ١ لـ ٥٠٠");
         if (nEl) nEl.focus();
         return;
       }
-      UI.confirmBox("إضافة " + UI.num(count) + " إعلان للمكتب؟" + (reason ? "\nالسبب: " + reason : "") + "\nكل إعلان صالح ٣٠ يوم، والرصيد كله صالح ٣ شهور.", "إضافة", false).then(function (ok) {
+      if (!days) { UI.toast("اختار الباقة الأول"); return; }
+      UI.confirmBox("إضافة " + UI.num(count) + " إعلان للمكتب؟" + (reason ? "\nالسبب: " + reason : "") + "\nكل إعلان صالح " + UI.num(days) + " يوم، وحد الصور " + UI.num(imgs) + " صورة، والرصيد كله صالح ٣ شهور.", "إضافة", false).then(function (ok) {
         if (!ok) return;
-        DB.adminAddCredits(id, 30, count, 5, reason).then(function () {
+        DB.adminAddCredits(id, days, count, imgs, reason).then(function () {
           if (nEl) nEl.value = "";
           if (rEl) rEl.value = "";
           return loadCredits();
-        }).then(function () { UI.toast("اتضاف الرصيد"); })
+        }).then(function () { UI.toast("اتضاف الرصيد — " + UI.num(days) + " يوم · " + UI.num(imgs) + " صور"); })
           .catch(function (e) { UI.toast(AUTH.arError(e)); });
       });
     },
@@ -2129,7 +2137,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20261231-1610";
+  window.__BUILD = "20270101-2030";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
