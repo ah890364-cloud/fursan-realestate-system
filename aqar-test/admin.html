@@ -1185,7 +1185,7 @@ window.APP_CONFIG = {
             updatedAt: window.FB.ts()
           };
           if (p.featured) patch.featuredCount = Math.max(0, (Number(od.featuredCount) || 0) - 1);
-          tx.update(propRef, { status: "deleted", deletedAt: window.FB.ts(), updatedAt: window.FB.ts() });
+          tx.update(propRef, { status: "deleted", updatedAt: window.FB.ts() });
           tx.update(offRef, patch);
           return true;
         });
