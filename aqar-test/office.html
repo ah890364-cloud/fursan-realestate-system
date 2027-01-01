@@ -2771,7 +2771,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       "</div>" +
       '<div class="bd"><div class="price">' + money(l.price) + " <small>جنيه</small></div>" +
       '<div class="title">' + esc(l.title) + "</div>" +
-      '<div class="meta">' + meta + '<span class="vchip">' + UI.num(l.views || 0) + " مشاهدة</span></div></div></a>";
+      '<div class="meta">' + meta + '<span class="vchip">' + UI.num(l.views || 0) + " مشاهدة</span></div>" +
+      (l.status === "published"
+        ? '<div class="copyrow" role="button" tabindex="0" data-url="' + esc(location.origin + location.pathname.replace(/[^/]*$/, "") + "p/" + l.id + ".html") + '"' +
+          ' onclick="event.preventDefault();event.stopPropagation();O.copyLink(this.getAttribute(\'data-url\'))"' +
+          ' style="margin-top:8px;text-align:center;background:rgba(201,162,39,.12);color:#e8c766;border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:7px;font-weight:800;font-size:12.5px">انسخ اللينك</div>'
+        : "") +
+      "</div></a>";
   }
 
   /* ---------------- الشاشات ---------------- */
@@ -2846,7 +2852,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (l.finish) specs.push(["تشطيب", l.finish]);
     specs.push(["الكود", l.ref]);
     specs.push(["المشاهدات", UI.num(l.views || 0)]);
-    var shareUrl = location.origin + location.pathname.replace(/office\.html$/, "index.html") + "?p=" + l.id;
+    /* لينك الكارت: صفحة ثابتة فيها صورة العقار وسعره (بتتبني تلقائي في aqar-test/p/) */
+    var shareUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "p/" + l.id + ".html";
 
     return header("تفاصيل العقار", l.type + " — " + l.district, true) +
       '<div class="wrap" style="padding:0">' +
