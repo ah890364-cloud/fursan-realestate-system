@@ -1473,10 +1473,11 @@ window.APP_CONFIG = {
      ⚠️ الـupload preset لازم يكون **unsigned مقيّد**: فولدر fursan-aqar + الفورمات المسموحة
      (jpg/png/webp) + أقصى حجم، وممنوع «Allow unsigned uploads» من غير قيود.
      الرفع الموقّع (signed) محتاج سيرفر، ومفيش سيرفر على خطة Spark. */
+  /* الديمو: مفيش رفع لأي حساب Cloudinary — الصور بتتحول لنسخة محلية جوه الصفحة */
   cloudinary: {
-    cloudName: "dx46sffd",
-    uploadPreset: "fursan_aqar_unsigned",
-    folder: "fursan-aqar"
+    cloudName: "",
+    uploadPreset: "",
+    folder: ""
   },
 
   /* uid حساب المالك — بيتحط بعد ما أول حساب يتعمل (نفس القيمة اللي في firestore.rules) */
