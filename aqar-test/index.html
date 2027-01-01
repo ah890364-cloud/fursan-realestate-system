@@ -3810,5 +3810,33 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 })();
 
 </script>
+
+<style>
+	@media (min-width:1280px) {
+		  #app > .wrap:has(> .gal) {
+			      display:grid;
+			      grid-template-columns:minmax(0,2fr) minmax(360px,1fr);
+			      gap:24px;
+			      align-items:start;
+		  }
+		  #app > .wrap:has(> .gal) > .gal {
+			      grid-column:1;
+			      grid-row:1;
+			      min-width:0;
+		  }
+		  #app > .wrap:has(> .gal) > .gal > .galscroll {
+			      width:100%;
+			      height:min(65vh,560px);
+			      max-height:none;
+			      aspect-ratio:auto;
+		  }
+		  #app > .wrap:has(> .gal) > .detailbody {
+			      grid-column:2;
+			      grid-row:1;
+			      min-width:0;
+			      padding-inline:14px;
+		  }
+	}
+	</style>
 </body>
 </html>
