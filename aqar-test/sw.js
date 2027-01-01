@@ -1,7 +1,7 @@
 /* Service Worker — فورسان العقارات (بيتبني بـBUILD_ID جديد كل مرة) */
 /* v17: الصفحات network-first + الكاش بيتكتب بـ?v=BUILD عشان كاش GitHub Pages القديم مايتخزنش */
 /* ⚠️ كل نشر لازم يكبّر BUILD ده (وقت النشر المحلي) — أكبر من آخر بناء منشور. */
-var BUILD = "20270101-2140";
+var BUILD = "20270101-2258";
 var CACHE = "fursan-aqar-" + BUILD;
 var CORE = ["./index.html", "./login.html", "./office.html", "./admin.html"];
 
