@@ -1,6 +1,6 @@
 /* Service Worker — فورسان العقارات (بيتبني بـBUILD_ID جديد كل مرة) */
 /* v16: لازم يكون أكبر من آخر بناء منشور (1630). لو النشر اتأخر، حط وقت النشر الفعلي. */
-var BUILD = "20270101-1830";
+var BUILD = "20270101-1900";
 var CACHE = "fursan-aqar-" + BUILD;
 var CORE = ["./index.html", "./login.html", "./office.html", "./admin.html"];
 
