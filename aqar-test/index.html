@@ -747,17 +747,17 @@ input.search:focus{border-color:#4a3f28;background:#15151e}
 .dots{position:absolute;bottom:10px;inset-inline:0;display:flex;justify-content:center;gap:6px}
 .dot{width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.35)}
 .dot.on{background:var(--gold);width:16px}
-.detailbody{padding:14px 14px 0}
+.detailbody{padding:14px 14px calc(110px + env(safe-area-inset-bottom))}
 .dtitle{font-size:19px;font-weight:800;line-height:1.4;margin:0 0 4px}
-.dprice{color:#eccd8b;font-weight:900;font-size:25px;line-height:1.75;padding:2px 0 4px}
+.dprice{color:#eccd8b;font-weight:900;font-size:25px;line-height:1.45;margin:8px 0 10px;padding:0}
 .dprice small{font-size:13px;color:#a89771;font-weight:600}
-.addr{color:var(--muted);font-size:14px;margin-bottom:12px}
+.addr{color:var(--muted);font-size:14px;margin:0 0 16px}
 .specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 .spec{background:#0d0d14;border:1px solid var(--line);border-radius:13px;padding:9px 12px}
 .spec span{display:block;font-size:11.5px;color:var(--dim);line-height:1.4}
 .spec b{font-size:15px;font-weight:700;color:#eee7db}
-h3.sec{font-size:14px;color:var(--gold);margin:18px 0 6px;font-weight:700}
-.desc{font-size:14.5px;color:#cfc8bb;margin:0}
+h3.sec{font-size:14px;color:var(--gold);margin:18px 0 8px;font-weight:700}
+.desc{font-size:14.5px;line-height:1.8;color:#cfc8bb;margin:0 0 18px}
 .feats{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
 .feats li{font-size:14px;color:#d5cec1;display:flex;gap:8px;align-items:flex-start}
 .feats li::before{content:"";flex:0 0 auto;width:6px;height:6px;border-radius:999px;background:var(--gold);margin-top:9px}
@@ -829,7 +829,7 @@ select.sel{appearance:none;-webkit-appearance:none;background-image:url("data:im
 .thumb img{width:100%;height:100%;object-fit:cover}
 .thumb button{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:999px;border:0;background:rgba(7,7,11,.85);color:#f4efe6;font-size:15px;line-height:1;display:grid;place-items:center}
 .backlink{display:block;width:100%;margin-top:12px;background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:10px}
-.toast{position:fixed;inset-inline:0;bottom:92px;z-index:80;display:flex;justify-content:center;pointer-events:none}
+.toast{position:fixed;inset-inline:0;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;display:flex;justify-content:center;pointer-events:none}
 .toast b{background:rgba(20,17,11,.97);border:1px solid #4a3f28;color:var(--gold2);font-size:14px;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
 .contact{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:16px 0 6px}
 .contact.ind{margin:16px 0 0}
@@ -920,7 +920,7 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 
 /* ================= إضافات نسخة السيرفر ================= */
 /* توست */
-#toast{position:fixed;inset-inline:0;bottom:96px;z-index:120;display:flex;justify-content:center;pointer-events:none;opacity:0;transition:opacity .18s}
+#toast{position:fixed;inset-inline:0;bottom:calc(96px + env(safe-area-inset-bottom));z-index:120;display:flex;justify-content:center;pointer-events:none;opacity:0;transition:opacity .18s}
 #toast.show{opacity:1}
 #toast b{background:rgba(20,17,11,.97);border:1px solid #4a3f28;color:var(--gold2);font-size:14px;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.5);max-width:88vw;text-align:center}
 
