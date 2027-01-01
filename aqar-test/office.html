@@ -3090,6 +3090,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function payloadFromDraft() {
     var d = S.draft;
     var price = Math.round(UI.cleanNum(d.price) * (d.unit === "مليون" ? 1000000 : 1));
+    /* في التعديل بنحافظ على حالة العقار زي ما هي — مسودة تفضل مسودة */
+    var cur = null;
+    if (S.editingId) (S.props || []).forEach(function (p) { if (p.id === S.editingId) cur = p; });
+    var st = cur ? cur.status : ((S.office && S.office.status === "active") ? "published" : "draft");
     return {
       type: d.type, purpose: d.purpose, price: price,
       area: Math.round(UI.cleanNum(d.area)), rooms: Math.round(UI.cleanNum(d.rooms)), baths: Math.round(UI.cleanNum(d.baths)),
@@ -3101,7 +3105,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       floor: d.floor || "",
       finish: d.finish || "",
       featured: d.featured === true,
-      status: (S.office && S.office.status === "active") ? "published" : "draft"
+      status: st
     };
   }
 
@@ -4923,7 +4927,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20270101-2130";
+  window.__BUILD = "20270101-2140";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
