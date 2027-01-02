@@ -1,10 +1,10 @@
-/* سوق الفرسان — كارت العقار اللحظي
+/* فرسان العقار — كارت العقار اللحظي
    /p/<code> بيرجّع HTML خام فيه وسوم og (للكراولر) وبيحوّل الإنسان لصفحة العقار. */
 const PROJECT = 'farsan-aqar-test';
 const API_KEY = 'AIzaSyC-4e_CIndUE8tZjSF-Es3fGkEvV0glaQg';
 const SITE = 'https://ah890364-cloud.github.io/fursan-realestate-system/aqar-test/';
 const FALLBACK_IMG = SITE + 'assets/img/og-default.jpg';
-const SITE_NAME = 'سوق الفرسان';
+const SITE_NAME = 'فرسان العقار';
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const arDigits = (s) => String(s).replace(/[0-9]/g, (d) => AR.charAt(+d));
