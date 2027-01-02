@@ -979,6 +979,25 @@ window.APP_CONFIG = {
       });
   }
 
+  /* ===== اشتراك المكتب ===== */
+  function subMs(o) {
+    if (!o || !o.subUntil) return 0;
+    return (o.subUntil && o.subUntil.toMillis) ? o.subUntil.toMillis() : (o.subUntil.getTime ? o.subUntil.getTime() : 0);
+  }
+  function subActive(o) { return !!o && o.subStatus === "active" && subMs(o) > Date.now(); }
+  function subDaysLeft(o) {
+    var ms = subMs(o);
+    if (!ms) return null;
+    return Math.ceil((ms - Date.now()) / 86400000);
+  }
+  /* تفعيل شهر: ٣٠ يوم من دلوقتي — مفيش إدخال تاريخ يدوي */
+  function activateSubMonth(uid) {
+    var until = new Date(Date.now() + 30 * 86400000);
+    return DB.adminSetOffice(uid, { subStatus: "active", subUntil: until })
+      .then(function () { UI.toast("اتفعّل اشتراك شهر — لحد " + UI.fmtDate(until)); return loadAll(); })
+      .catch(function (e) { UI.toast(AUTH.arError(e)); });
+  }
+
   function updateOffice(uid, patch) {
     return db().collection(COL_OFFICES).doc(uid).update(patch).then(function () {
       /* لو الاسم أو الواتساب اتغيّر، بنزامنه على عقارات المكتب (القواعد بترفض أي قيمة مش مطابقة) */
@@ -1804,8 +1823,22 @@ window.APP_CONFIG = {
   }
 
   function officesView() {
+    var soon = (S.offices || []).filter(function (o) {
+      if (o.type === "individual") return false;
+      var d = subDaysLeft(o);
+      return d !== null && d >= 0 && d <= 7;
+    });
+    var expired = (S.offices || []).filter(function (o) {
+      return o.type !== "individual" && subMs(o) && !subActive(o);
+    });
+    var alertHtml = (soon.length || expired.length)
+      ? '<div class="card-panel" style="margin-bottom:10px">' +
+        (expired.length ? '<div class="note" style="color:#ff9a9a">مكاتب اشتراكها خلص ومش بتنشر: ' + UI.num(expired.length) + " — " + expired.map(function (o) { return esc(o.name || ""); }).join(" · ") + "</div>" : "") +
+        (soon.length ? '<div class="note">مكاتب اشتراكها بيخلص في ٧ أيام: ' + soon.map(function (o) { return esc(o.name || "") + " (فاضل " + UI.num(subDaysLeft(o)) + " يوم)"; }).join(" · ") + "</div>" : "") +
+        "</div>"
+      : "";
     var html = header("لوحة المالك", "المكاتب والاشتراكات") +
-      '<div class="wrap">' + tabs() +
+      '<div class="wrap">' + tabs() + alertHtml +
       (S.offices.length
         ? '<div class="olist">' + S.offices.map(function (o) {
             var st = o.status || "pending";
@@ -1819,6 +1852,10 @@ window.APP_CONFIG = {
               '<span class="chipstatus ' + (st === "active" ? "ok" : (st === "suspended" ? "stop" : "used")) + '">' + stTxt + "</span></span></div>" +
               '<div class="ometa">' + esc(o.slug || "") + " · " + esc(o.whatsapp || "") + " · " + (o.propCount || 0) + " عقار</div>" +
               '<div class="ometa">الرصيد: ' + (S.credits[o.id] === undefined ? "…" : (UI.num(S.credits[o.id]) + " إعلان")) + "</div>" +
+              (o.type === "individual" ? "" :
+                '<div class="oexpiry">الاشتراك: ' + (subActive(o)
+                  ? ("ساري لحد " + esc(UI.fmtDate(o.subUntil) || "—") + " · فاضل " + UI.num(subDaysLeft(o)) + " يوم")
+                  : (subMs(o) ? ("منتهي من " + esc(UI.fmtDate(o.subUntil) || "—")) : "مفيش اشتراك")) + "</div>") +
               (gift ? '<div class="oexpiry">باقة مجانية — ' + (expired ? "انتهت في " : "تنتهي في ") + esc(UI.fmtDate(o.planExpiresAt) || "—") + "</div>" : "") +
               '<div class="orow">' +
               (o.type === "individual"
@@ -1828,6 +1865,7 @@ window.APP_CONFIG = {
                     return '<option value="' + p[0] + '"' + ((o.plan || "basic") === p[0] ? " selected" : "") + ">" + p[1] + "</option>";
                   }).join("") + "</select>") +
               (gift ? '<button class="minibtn ok" onclick="A.extend(\'' + o.id + '\')">مدّ ٣ شهور</button>' : "") +
+              (o.type === "individual" ? "" : '<button class="minibtn ok" onclick="A.subMonth(\'' + o.id + '\')">فعّل اشتراك شهر</button>') +
               '<select class="sel" id="pk_' + o.id + '" style="width:190px">' +
                 [["7:5", "الصغيرة — ٧ أيام · ٥ صور"], ["15:10", "المتوسطة — ١٥ يوم · ١٠ صور"], ["23:15", "الكبيرة — ٢٣ يوم · ١٥ صورة"], ["30:20", "الأكبر — ٣٠ يوم · ٢٠ صورة"], ["30:5", "الفرد — ٣٠ يوم · ٥ صور"]].map(function (p) {
                   return '<option value="' + p[0] + '">' + p[1] + "</option>";
@@ -2033,6 +2071,13 @@ window.APP_CONFIG = {
         DB.adminSetOffice(id, { status: status }).then(loadAll)
           .then(function () { UI.toast(status === "active" ? "اتفعّل" : "اتوقف"); })
           .catch(function (e) { UI.toast(AUTH.arError(e)); });
+      });
+    },
+    subMonth: function (id) {
+      var o = (S.offices || []).filter(function (x) { return x.id === id; })[0] || {};
+      UI.confirmBox("تفعيل اشتراك شهر للمكتب «" + (o.name || id) + "»؟\n٣٠ يوم من دلوقتي، وبعدها ينشر براحته من غير رصيد.", "فعّل اشتراك شهر", false).then(function (ok) {
+        if (!ok) return;
+        activateSubMonth(id);
       });
     },
     extend: function (id) {
