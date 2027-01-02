@@ -1682,11 +1682,23 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   /* يحمي صفحة: لو مفيش مستخدم يروح للدخول */
   function requireUser() {
     return new Promise(function (resolve) {
+      /* الجلسة موجودة أصلاً: نحل فورًا بدل ما نستنى onAuthStateChanged (كان بيعلّق الصفحة) */
+      var cur = auth().currentUser;
+      if (cur) { resolve(cur); return; }
+      var done = false;
       var un = auth().onAuthStateChanged(function (u) {
+        if (done) return;
+        done = true;
         un();
         if (!u) { location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search)); }
         else resolve(u);
       });
+      /* احتياطي: لو الجلسة رجعت متأخرة من التخزين المحلي */
+      setTimeout(function () {
+        if (done) return;
+        var u2 = auth().currentUser;
+        if (u2) { done = true; try { un(); } catch (e) {} resolve(u2); }
+      }, 6000);
     });
   }
 
@@ -1906,6 +1918,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* ===== رصيد الإعلانات: دفعات، كل شراء دفعة، والخصم من أقدم دفعة صالحة ===== */
   var COL_CREDITS = "creditBatches";
+  /* حساب الفرد: ٣ إعلانات مجانية مرة واحدة في عمر الحساب (مش شهرية ومش متجددة).
+     بتتحوّل لدفعة رصيد اسمها «free» أول ما الحساب يفتح التطبيق، وكل إعلان ظاهر ٣٠ يوم،
+     والرصيد نفسه لازم يتستخدم في أول ٣٠ يوم من التسجيل. بعد كده كل ظهور زيادة بفلوس. */
+  var FREE_ADS = 3, FREE_DAYS = 30, FREE_VALID_DAYS = 30, FREE_BATCH_ID = "free";
   var COL_LEADS = "leads";
   var CREDIT_VALID_DAYS = 90; /* الرصيد نفسه صالح ٣ شهور من الشراء */
 
@@ -1944,6 +1960,32 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       return Math.min(Math.max(Number(bs[0].imgs) || 5, 1), 20);
     }).catch(function () { return 5; });
   }
+  /* ===== منح الـ٣ إعلانات المجانية لحساب فرد — مرة واحدة بس =====
+     القواعد بتمنع: أكتر من دفعة «free» واحدة، قيم غير ٣/٣٠/٢٠، صلاحية أطول من ٩٠ يوم،
+     ومنح تاني لحساب مكتب/شركة. الكود هنا بيعمل نفس الحاجة بالظبط. */
+  function grantFreeBatch(officeId) {
+    var offRef = db().collection(COL_OFFICES).doc(officeId);
+    var bRef = creditsCol(officeId).doc(FREE_BATCH_ID);
+    return db().runTransaction(function (tx) {
+      return tx.get(offRef).then(function (s) {
+        if (!s.exists) return false;
+        var o = s.data() || {};
+        if (o.type !== "individual") return false;
+        if (o.freeGranted === true) return false;
+        return tx.get(bRef).then(function (b) {
+          if (b.exists) return false;
+          tx.update(offRef, { freeGranted: true, updatedAt: window.FB.ts() });
+          tx.set(bRef, {
+            n: FREE_ADS, days: FREE_DAYS, imgs: 20,
+            exp: new Date(Date.now() + FREE_VALID_DAYS * 86400000),
+            note: ""
+          });
+          return true;
+        });
+      });
+    }).catch(function () { return false; });
+  }
+
   /* تاريخ الانتهاء = وقت النشر + مدة الباقة (القواعد بتسمح بفارق ١٢ ساعة بس) */
   function expiryFor(days) {
     return new Date(Date.now() + Number(days) * 86400000);
@@ -2359,6 +2401,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     restoreProperty: restoreProperty,
     listCredits: listCredits,
     creditTotal: creditTotal,
+    grantFreeBatch: grantFreeBatch,
     adminAddCredits: adminAddCredits,
     creditImgLimit: creditImgLimit,
     bumpView: bumpView,
@@ -2904,7 +2947,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? rows.map(card).join("")
         : '<div class="empty"><b>لسه مفيش عقارات</b>دوس الزر الدهبي تحت وابدأ تنشر أول عقار.</div>') +
       (isIndividual() && S.props.length >= 1
-        ? '<div class="upsell"><b>حساب الأفراد بيسمح بعقار واحد.</b><span>عايز تضيف أكتر؟ اشترك كمكتب.</span>' +
+        ? '<div class="upsell"><b>حساب الفرد بيسمح بـ' + UI.num(FREE_ADS) + ' إعلانات.</b><span>عايز أكتر أو ظهور مميز؟ خد باقة.</span>' +
           '<button class="btn-gold" onclick="location.href=\'login.html?upgrade=1\'">عندك كود تفعيل؟ حوّل لمكتب</button></div>' : "") +
       '<footer class="pf"><b>' + esc(office.name) + "</b><br>الفرسان سيستم</footer>" +
       "</div>";
@@ -4397,7 +4440,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<div class="wrap">' +
         '<div class="contact"><div class="metarow"><span>الاسم</span><b>' + esc(o.name || "—") + "</b></div>" +
         '<div class="metarow"><span>الموبايل</span><b>' + esc(o.phone || "—") + "</b></div>" +
-        '<div class="metarow"><span>نوع الحساب</span><b>فرد — عقار واحد</b></div></div>' +
+        '<div class="metarow"><span>نوع الحساب</span><b>فرد — ' + UI.num(FREE_ADS) + ' إعلانات</b></div></div>' +
         '<div class="upsell"><b>عندك كود تفعيل؟</b><span>حوّل حسابك لمكتب: لينك خاص، عقارات أكتر، إحصائيات، وباقات.</span>' +
         '<button class="btn-gold" onclick="location.href=\'login.html?upgrade=1\'">تحويل لمكتب</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/data\')">بياناتي</button></div>' +
@@ -4586,7 +4629,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     closeSheet: function () { location.hash = "#/"; },
     startPost: function () {
       if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); location.hash = "#/plans"; return; }
-      if (isIndividual() && S.props.length >= 1) { UI.toast("حساب الأفراد بيسمح بعقار واحد. عايز تضيف أكتر؟ اشترك كمكتب"); return; }
+      if (isIndividual() && S.props.length >= FREE_ADS) { UI.toast("حساب الفرد بيسمح بـ" + UI.num(FREE_ADS) + " إعلانات. عايز أكتر؟ خد باقة."); return; }
       S.editingId = null; S.draft = newDraft(); S.itemDraft = null; O.itemDraft = null; location.hash = "#/new";
       /* حد الصور بيتحدّث من الرصيد الحالي كل مرة يفتح الإضافة */
       DB.creditImgLimit(S.uid).then(function (lim) {
@@ -4612,7 +4655,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       if (!files.length) return;
       var room = imgLimit() - S.draft.images.length;
       files = files.slice(0, room);
-      UI.toast("بيرفع " + UI.num(files.length) + " صورة…");
+      UI.toast("بيرفع " + UI.num(files.length) + " صورة…", 1600);
       var chain = Promise.resolve();
       files.forEach(function (f) {
         chain = chain.then(function () {
@@ -4629,6 +4672,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         var eb = el("ierr");
         if (eb) { eb.className = "err"; eb.textContent = ""; }
         input.value = "";
+        UI.toast("اتضافت " + UI.num(files.length) + " صورة", 1800);
       });
     },
     openLoc: openLoc,
@@ -4902,6 +4946,17 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* ---------------- الإقلاع ---------------- */
   function boot() {
+    /* حرس: لو الصفحة فضلت على «بيحمّل البيانات» (شبكة بطيئة أو جلسة لسه بتفتح) منعرضش شاشة ميتة */
+    var bootWatch = setTimeout(function () {
+      var app = el("app");
+      if (app && app.getAttribute("data-booted") !== "1") {
+        app.innerHTML = '<div class="wrap"><div class="empty"><b>الصفحة واخدة وقت أطول من المعتاد</b>' +
+          '<span>البيانات لسه مجتش. جرّب تحديث الصفحة.</span>' +
+          '<button class="btn-gold" onclick="location.reload()">إعادة المحاولة</button></div></div>';
+      }
+    }, 15000);
+    function booted() { clearTimeout(bootWatch); var a = el("app"); if (a) a.setAttribute("data-booted", "1"); }
+    window.__booted = booted;
     if (!window.FB_READY && !window.DEMO_MODE) {
       el("app").innerHTML = '<div class="wrap"><div class="empty"><b>الإعدادات ناقصة</b>' + esc(window.FB_ERROR || "") + "</div></div>";
       return;
@@ -4916,9 +4971,20 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         }
         S.office = office;
         O.office = office;
-        return DB.sweepExpired(u.uid).catch(function () { return 0; }).then(function () {
-          return DB.listMine(u.uid);
-        }).then(function (list) {
+        /* حساب الفرد: الـ٣ إعلانات المجانية بتتمنح مرة واحدة قبل تحميل الرصيد */
+        return (office.type === "individual" && office.freeGranted !== true
+            ? DB.grantFreeBatch(u.uid).catch(function () { return false; })
+            : Promise.resolve(false))
+          .then(function (granted) {
+            if (!granted) return null;
+            return DB.getOffice(u.uid).then(function (o2) {
+              if (o2) { S.office = o2; O.office = o2; }
+            });
+          })
+          .then(function () { return DB.sweepExpired(u.uid).catch(function () { return 0; }); })
+          .then(function () {
+            return DB.listMine(u.uid);
+          }).then(function (list) {
           S.props = list;
           rebuildDistricts();
           /* عناصر بياناتي كمان — عليها بتتحسب تنبيهات المتابعة */
@@ -4933,9 +4999,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         }).then(function (lim) {
           S.imgLimit = lim || 5;
           render();
+          if (window.__booted) window.__booted();
         });
       }).catch(function (e) {
         el("app").innerHTML = '<div class="wrap"><div class="empty"><b>تعذر تحميل البيانات</b>' + esc(AUTH.arError(e)) + "</div></div>";
+        if (window.__booted) window.__booted();
       });
     });
     window.addEventListener("hashchange", render);
@@ -4957,7 +5025,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20270101-2140";
+  window.__BUILD = "20270102-0600";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
