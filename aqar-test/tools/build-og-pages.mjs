@@ -136,12 +136,12 @@ function page(p) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${esc(title)} — ${esc(money(p.price))} جنيه | سوق الفرسان</title>
+<title>${esc(title)} — ${esc(money(p.price))} جنيه | فرسان العقار</title>
 <meta name="description" content="${esc(desc)}" />
 <meta name="robots" content="noindex,follow" />
 <link rel="canonical" href="${esc(canonical)}" />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="سوق الفرسان" />
+<meta property="og:site_name" content="فرسان العقار" />
 <meta property="og:url" content="${esc(canonical)}" />
 <meta property="og:title" content="${esc(ogTitle)}" />
 <meta property="og:description" content="${esc(desc)}" />
@@ -174,7 +174,7 @@ function page(p) {
   <h1>${esc(title)}</h1>
   <div class="p">${esc(money(p.price))} <small>جنيه</small></div>
   <div class="m">${esc(desc)}</div>
-  <a class="go" href="${esc(appUrl)}">افتح العقار في تطبيق سوق الفرسان</a>
+  <a class="go" href="${esc(appUrl)}">افتح العقار في تطبيق فرسان العقار</a>
 </div>
 <script>location.replace(${jsStr(appUrl)});</script>
 </body>
@@ -186,19 +186,19 @@ function gonePage(id) {
   const canonical = SITE + 'p/' + id + '.html';
   const appUrl = '../index.html?p=' + encodeURIComponent(id);
   const title = 'العقار ده مش متاح دلوقتي';
-  const desc = 'شوف باقي العقارات المتاحة على سوق الفرسان.';
+  const desc = 'شوف باقي العقارات المتاحة على فرسان العقار.';
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="aqar-status" content="gone" />
-<title>${esc(title)} | سوق الفرسان</title>
+<title>${esc(title)} | فرسان العقار</title>
 <meta name="description" content="${esc(desc)}" />
 <meta name="robots" content="noindex,follow" />
 <link rel="canonical" href="${esc(canonical)}" />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="سوق الفرسان" />
+<meta property="og:site_name" content="فرسان العقار" />
 <meta property="og:url" content="${esc(canonical)}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(desc)}" />
