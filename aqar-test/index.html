@@ -1340,7 +1340,19 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 		  #app .detailbody { padding-inline:0; }
 	}
 	</style>
-</style></head>
+</style><style>
+/* هيدر النص في النص بدون شعار */
+.topin.center{justify-content:center;text-align:center;min-height:0;padding-block:16px}
+.topin.center .brand{text-align:center;align-items:center;min-width:0}
+.topin.center .brand b{font-size:27px;line-height:1.25;letter-spacing:.2px}
+.topin.center .brand span{font-size:13px;margin-top:3px;color:var(--dim)}
+@media(min-width:700px){
+  .topin.center{padding-block:18px}
+  .topin.center .brand b{font-size:32px}
+  .topin.center .brand span{font-size:14.5px}
+}
+</style>
+</head>
 <body class="hasnav">
 <div id="splash" aria-hidden="true">
   <div class="splinner">
@@ -2630,10 +2642,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   };
 
   function header(title, sub, back) {
-    return '<div class="top"><div class="topin">' +
+    return '<div class="top"><div class="topin' + (back ? '' : ' center') + '">' +
       (back
         ? '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="M.back()" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
-        : '<div class="logo hlogo"><img src="assets/img/logo-clear.png" alt="الفرسان"></div>') +
+        : '') +
       '<div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div></div></div>";
   }
   function bottomNav(active) {
