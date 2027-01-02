@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>سوق الفرسان — عقارات المكاتب</title>
+<title>فرسان العقار — عقارات المكاتب</title>
 <meta name="theme-color" content="#07070b" />
 <meta name="description" content="سوق عقارات يجمع عروض مكاتب العقارات — شقق وفيلات ومحلات وأراضي على الخريطة." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1279,8 +1279,8 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="سوق الفرسان" />
-<meta property="og:title" content="سوق الفرسان — عقارات المكاتب" />
+<meta name="apple-mobile-web-app-title" content="فرسان العقار" />
+<meta property="og:title" content="فرسان العقار — عقارات المكاتب" />
 <meta property="og:description" content="عقارات المكاتب في مكان واحد على الخريطة." />
 <meta property="og:type" content="website" />
 <style>
@@ -2738,7 +2738,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   /* ---------- الشاشات ---------- */
   function listView() {
     var rows = filtered(), af = activeFilters();
-    var title = S.office ? S.office.name : "سوق الفرسان";
+    var title = S.office ? S.office.name : "فرسان العقار";
     var sub = "عقارك… أينما كان";
     var chips = typesPresent();
     el("app").innerHTML = header(title, sub) +
@@ -2757,7 +2757,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           : (anyFilter()
             ? '<div class="empty"><b>مفيش نتايج للبحث ده</b><span>جرّب كلمة تانية أو وسّع الفلتر</span><button class="btn-gold" onclick="M.clearAll()">امسح البحث والفلتر</button></div>'
             : '<div class="empty"><b>لسه مفيش عقارات في السوق</b><span>أول مكتب ينشر عقاره هيظهر هنا</span><a class="btn-gold" href="office.html">أضف عقارك</a></div>'))) +
-      '<footer class="pf"><b>سوق الفرسان</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span>' +
+      '<footer class="pf"><b>فرسان العقار</b><br><span class="ftag">نرسّخ حضورك بروح الفارس ورؤية المستثمر</span>' +
         '<div style="margin-top:14px"><a href="office.html" style="display:inline-block;padding:12px 26px;border-radius:999px;border:1px solid var(--sgold2,#C9A227);color:var(--sgold2,#C9A227);text-decoration:none;font-weight:800;font-size:13.5px">عندك مكتب؟ ادخل على تطبيق المكتب</a></div></footer>' +
       "</div>" + bottomNav(S.onlyFavs ? "favs" : "market") + (location.hash === "#/filter" ? sheetView() : "");
   }
@@ -2934,7 +2934,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="M.go(\'#/\')" aria-label="إغلاق">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="avatar"><img src="assets/img/faris-blend.png" alt=""></div>' +
-      '<div class="brand"><b>فارس</b><span>مساعد سوق الفرسان · متاح دلوقتي</span></div></div></div>' +
+      '<div class="brand"><b>فارس</b><span>مساعد فرسان العقار · متاح دلوقتي</span></div></div></div>' +
       '<div class="chatbody" id="chatbody">' + F.msgs.map(bubble).join("") + "</div>" +
       '<div class="chatinput"><button onclick="M.fursanSend()" aria-label="إرسال">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4"/><path d="M10 6l-6 6 6 6"/></svg></button>' +
@@ -3684,7 +3684,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       /* الهيدر */
       x.textAlign = "center"; x.fillStyle = "#e9c987";
       x.font = "900 62px system-ui, 'Segoe UI', Tahoma, sans-serif";
-      x.fillText("سوق الفرسان", W / 2, 128);
+      x.fillText("فرسان العقار", W / 2, 128);
       x.fillStyle = "#9d968a"; x.font = "700 30px system-ui, Tahoma, sans-serif";
       x.fillText(opts.officeName || "عقارات", W / 2, 176);
       if (logoIm) {
@@ -3731,7 +3731,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       x.fillStyle = "#cfc7b6"; x.font = "800 38px system-ui, Tahoma, sans-serif";
       x.fillText((opts.officePhone || "") + (it.ref ? "  ·  " + it.ref : ""), W / 2, H - 92);
       x.fillStyle = "#8d8679"; x.font = "700 28px system-ui, Tahoma, sans-serif";
-      x.fillText("سوق الفرسان — عقارك… أينما كان", W / 2, H - 44);
+      x.fillText("فرسان العقار — عقارك… أينما كان", W / 2, H - 44);
       return new Promise(function (res) {
         c.toBlob(function (b) { res({ blob: b, canvas: c }); }, "image/png", 0.95);
       });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>جرّب سوق الفرسان — نسخة تجريبية</title>
+<title>جرّب فرسان العقار — نسخة تجريبية</title>
 <meta name="theme-color" content="#07070b" />
 <meta name="robots" content="noindex" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -4939,7 +4939,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     waOfficeEl: function (btn) {
       var n = btn.getAttribute("data-wa") || "";
       var nm = btn.getAttribute("data-name") || "";
-      waOpen(n, "السلام عليكم " + nm + "، شفت إعلانكم على سوق الفرسان وعايز أستفسر…");
+      waOpen(n, "السلام عليكم " + nm + "، شفت إعلانكم على فرسان العقار وعايز أستفسر…");
     },
     itemsTab: function (t) {
       if (t === "match") { if (location.hash === "#/match") matchView(); else location.hash = "#/match"; return; }
@@ -5485,7 +5485,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       /* الهيدر */
       x.textAlign = "center"; x.fillStyle = "#e9c987";
       x.font = "900 62px system-ui, 'Segoe UI', Tahoma, sans-serif";
-      x.fillText("سوق الفرسان", W / 2, 128);
+      x.fillText("فرسان العقار", W / 2, 128);
       x.fillStyle = "#9d968a"; x.font = "700 30px system-ui, Tahoma, sans-serif";
       x.fillText(opts.officeName || "عقارات", W / 2, 176);
       if (logoIm) {
@@ -5532,7 +5532,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       x.fillStyle = "#cfc7b6"; x.font = "800 38px system-ui, Tahoma, sans-serif";
       x.fillText((opts.officePhone || "") + (it.ref ? "  ·  " + it.ref : ""), W / 2, H - 92);
       x.fillStyle = "#8d8679"; x.font = "700 28px system-ui, Tahoma, sans-serif";
-      x.fillText("سوق الفرسان — عقارك… أينما كان", W / 2, H - 44);
+      x.fillText("فرسان العقار — عقارك… أينما كان", W / 2, H - 44);
       return new Promise(function (res) {
         c.toBlob(function (b) { res({ blob: b, canvas: c }); }, "image/png", 0.95);
       });
@@ -5670,7 +5670,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   var gate = document.createElement("div");
   gate.id = "demoGate";
   gate.innerHTML =
-    '<div class="brand"><span class="dot"></span>سوق الفرسان</div>' +
+    '<div class="brand"><span class="dot"></span>فرسان العقار</div>' +
     '<h1>جرّب لوحة المكتب<br>من غير تسجيل ولا باسوورد</h1>' +
     '<p>دي نسخة تجريبية كاملة ببيانات وهمية: عقارات، مشتريين، طلبات، ومطابقة. دوس على أي حاجة وجرّب بنفسك — مفيش أي بيانات حقيقية بتتأثر.</p>' +
     '<div class="feat"><span>عقارات ونشر</span><span>طلبات مشتريين</span><span>مطابقة تلقائية</span><span>إحصائيات</span></div>' +
@@ -5697,7 +5697,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function ctaHTML() {
     return '<div id="' + CTA_ID + '" style="margin:18px 0 26px;padding:16px;border:1px solid #3a4a3c;border-radius:16px;background:#101712;text-align:center">' +
       '<div style="font-size:15px;font-weight:900;color:#e9c877;margin-bottom:4px">عايز تجرب على عقاراتك الحقيقية؟</div>' +
-      '<div style="font-size:12.5px;line-height:1.7;color:#a9b7ab;margin-bottom:12px">افتح حساب مكتب على سوق الفرسان وابدأ تنشر إعلاناتك — بياناتك بتبقى على حسابك لوحده.</div>' +
+      '<div style="font-size:12.5px;line-height:1.7;color:#a9b7ab;margin-bottom:12px">افتح حساب مكتب على فرسان العقار وابدأ تنشر إعلاناتك — بياناتك بتبقى على حسابك لوحده.</div>' +
       '<a href="' + START_URL + '" style="display:inline-block;text-decoration:none;background:linear-gradient(180deg,#f0d18a,#d9b25f);color:#20180a;font-weight:900;font-size:14px;border-radius:12px;padding:12px 22px">اعمل حساب مكتب</a>' +
       '</div>';
   }

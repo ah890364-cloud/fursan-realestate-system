@@ -4712,7 +4712,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     waOfficeEl: function (btn) {
       var n = btn.getAttribute("data-wa") || "";
       var nm = btn.getAttribute("data-name") || "";
-      waOpen(n, "السلام عليكم " + nm + "، شفت إعلانكم على سوق الفرسان وعايز أستفسر…");
+      waOpen(n, "السلام عليكم " + nm + "، شفت إعلانكم على فرسان العقار وعايز أستفسر…");
     },
     itemsTab: function (t) {
       if (t === "match") { if (location.hash === "#/match") matchView(); else location.hash = "#/match"; return; }
@@ -5265,7 +5265,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       /* الهيدر */
       x.textAlign = "center"; x.fillStyle = "#e9c987";
       x.font = "900 62px system-ui, 'Segoe UI', Tahoma, sans-serif";
-      x.fillText("سوق الفرسان", W / 2, 128);
+      x.fillText("فرسان العقار", W / 2, 128);
       x.fillStyle = "#9d968a"; x.font = "700 30px system-ui, Tahoma, sans-serif";
       x.fillText(opts.officeName || "عقارات", W / 2, 176);
       if (logoIm) {
@@ -5312,7 +5312,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       x.fillStyle = "#cfc7b6"; x.font = "800 38px system-ui, Tahoma, sans-serif";
       x.fillText((opts.officePhone || "") + (it.ref ? "  ·  " + it.ref : ""), W / 2, H - 92);
       x.fillStyle = "#8d8679"; x.font = "700 28px system-ui, Tahoma, sans-serif";
-      x.fillText("سوق الفرسان — عقارك… أينما كان", W / 2, H - 44);
+      x.fillText("فرسان العقار — عقارك… أينما كان", W / 2, H - 44);
       return new Promise(function (res) {
         c.toBlob(function (b) { res({ blob: b, canvas: c }); }, "image/png", 0.95);
       });
