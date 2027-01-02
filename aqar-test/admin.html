@@ -991,10 +991,26 @@ window.APP_CONFIG = {
     return Math.ceil((ms - Date.now()) / 86400000);
   }
   /* تفعيل شهر: ٣٠ يوم من دلوقتي — مفيش إدخال تاريخ يدوي */
+  /* مزامنة شارة «موثّق» على إعلانات المكتب حسب حالة اشتراكه */
+  function syncVerified(officeId, verified) {
+    var db = window.FB.db;
+    return db.collection("properties").where("officeId", "==", officeId).get().then(function (q) {
+      var jobs = [];
+      q.forEach(function (d) {
+        var v = d.data() || {};
+        if (v.status !== "published") return;
+        if (!!v.verified === !!verified) return;
+        jobs.push(d.ref.update({ verified: !!verified, updatedAt: window.FB.ts() }));
+      });
+      return Promise.all(jobs).then(function () { return jobs.length; });
+    });
+  }
+
   function activateSubMonth(uid) {
     var until = new Date(Date.now() + 30 * 86400000);
     return DB.adminSetOffice(uid, { subStatus: "active", subUntil: until })
-      .then(function () { UI.toast("اتفعّل اشتراك شهر — لحد " + UI.fmtDate(until)); return loadAll(); })
+      .then(function () { return syncVerified(uid, true); })
+      .then(function (n) { UI.toast("اتفعّل اشتراك شهر — لحد " + UI.fmtDate(until) + " · اتوثّق " + UI.num(n) + " إعلان"); return loadAll(); })
       .catch(function (e) { UI.toast(AUTH.arError(e)); });
   }
 
@@ -1894,6 +1910,7 @@ window.APP_CONFIG = {
                   }).join("") + "</select>") +
               (gift ? '<button class="minibtn ok" onclick="A.extend(\'' + o.id + '\')">مدّ ٣ شهور</button>' : "") +
               (o.type === "individual" ? "" : '<button class="minibtn ok" onclick="A.subMonth(\'' + o.id + '\')">فعّل اشتراك شهر</button>') +
+              (o.type === "individual" ? "" : '<button class="minibtn ok" onclick="A.resyncVerified(\'' + o.id + '\')">تحديث شارة التوثيق</button>') +
               '<select class="sel" id="pk_' + o.id + '" style="width:190px">' +
                 [["7:5", "الصغيرة — ٧ أيام · ٥ صور"], ["15:10", "المتوسطة — ١٥ يوم · ١٠ صور"], ["23:15", "الكبيرة — ٢٣ يوم · ١٥ صورة"], ["30:20", "الأكبر — ٣٠ يوم · ٢٠ صورة"], ["30:5", "الفرد — ٣٠ يوم · ٥ صور"]].map(function (p) {
                   return '<option value="' + p[0] + '">' + p[1] + "</option>";
@@ -2115,6 +2132,14 @@ window.APP_CONFIG = {
         })
         .then(function () { if (inp) inp.value = ""; UI.toast("اتبعت"); })
         .catch(function (e) { UI.toast(AUTH.arError(e)); });
+    },
+    resyncVerified: function (id) {
+      var o = (S.offices || []).filter(function (x) { return x.id === id; })[0] || {};
+      var on = subActive(o);
+      syncVerified(id, on).then(function (n) {
+        UI.toast(on ? ("اتوثّق " + UI.num(n) + " إعلان") : ("اتشالت شارة التوثيق من " + UI.num(n) + " إعلان"));
+        loadAll();
+      }).catch(function (e) { UI.toast(AUTH.arError(e)); });
     },
     subMonth: function (id) {
       var o = (S.offices || []).filter(function (x) { return x.id === id; })[0] || {};
