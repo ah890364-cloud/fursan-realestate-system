@@ -1687,7 +1687,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       if (!s.exists) return null;
       var uid = (s.data() || {}).uid;
       if (!uid) return null;
-      return db().collection(COL_OFFICES).doc(uid).get().then(function (o) {
+      /* الصفحة العامة بتقرا من publicOffices (بيانات العرض بس) — مش من offices */
+      return db().collection("publicOffices").doc(uid).get().then(function (o) {
         if (!o.exists) return null;
         var data = o.data() || {};
         if (data.status !== "active") return null;
@@ -1710,6 +1711,23 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         return true;
       });
     });
+  }
+
+  /* النسخة العامة من المكتب: بيانات العرض بس — من غير موبايل/واتساب/كود.
+     القواعد بتخلي offices للمالك والأدمن، وpublicOffices للقراءة العامة. */
+  function publicOfficeDoc(d) {
+    return {
+      name: d.name || "",
+      slug: d.slug || "",
+      type: d.type || "office",
+      status: d.status || "pending",
+      plan: d.plan || "basic",
+      about: d.about || "",
+      logo: d.logo || "",
+      propCount: d.propCount || 0,
+      featuredCount: d.featuredCount || 0,
+      updatedAt: window.FB.ts()
+    };
   }
 
   function createOffice(uid, data) {
@@ -1743,6 +1761,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       });
     }
     batch.set(officeRef, doc);
+    batch.set(db().collection("publicOffices").doc(uid), publicOfficeDoc(doc));
     return batch.commit()
       .then(function () { return getOffice(uid); })
       .catch(function (e) {
@@ -1768,6 +1787,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       prefix: (data.slug.replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "FR"),
       updatedAt: window.FB.ts()
     });
+    batch.set(db().collection("publicOffices").doc(uid), publicOfficeDoc({
+      name: data.name, slug: data.slug,
+      type: (data.type === "company" ? "company" : "office"),
+      status: "pending", plan: "basic"
+    }));
     return batch.commit()
       .then(function () { return getOffice(uid); })
       .catch(function (e) {
@@ -1778,6 +1802,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   function updateOffice(uid, patch) {
     return db().collection(COL_OFFICES).doc(uid).update(patch).then(function () {
+      /* نزامن النسخة العامة بعد أي تعديل */
+      return getOffice(uid).then(function (o) {
+        if (!o) return true;
+        return db().collection("publicOffices").doc(uid).set(publicOfficeDoc(o), { merge: true }).catch(function () { return true; });
+      });
       /* لو الاسم أو الواتساب اتغيّر، بنزامنه على عقارات المكتب (القواعد بترفض أي قيمة مش مطابقة) */
       var keys = Object.keys(patch || {});
       if (keys.indexOf("name") === -1 && keys.indexOf("whatsapp") === -1 && keys.indexOf("phone") === -1) return true;
