@@ -2052,6 +2052,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           officeSlug: o.slug || office.slug,
           officeStatus: o.status || "pending",
           ownerType: o.type || "office",
+          verified: isOfficeAcc(o),
           ref: refCode,
           featured: featured,
           status: publishing ? "published" : "draft",
@@ -2162,7 +2163,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
             : deductCredit(tx, p.officeId);
           return creditStep.then(function (c) {
             var offPatch = { lastPublishId: id, updatedAt: window.FB.ts() };
-            var propPatch = { status: "published", publishedAt: window.FB.ts(), updatedAt: window.FB.ts() };
+            var propPatch = { status: "published", publishedAt: window.FB.ts(), updatedAt: window.FB.ts(), verified: isOfficeAcc(od) };
             if (c) {
               offPatch.lastCreditBatchId = c.id;
               propPatch.expiresAt = expiryFor(c.days);
@@ -2213,7 +2214,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
             : deductCredit(tx, p.officeId);
           return creditStep.then(function (c) {
             patch.lastPublishId = id;
-            var pp = { status: "published", publishedAt: window.FB.ts(), updatedAt: window.FB.ts() };
+            var pp = { status: "published", publishedAt: window.FB.ts(), updatedAt: window.FB.ts(), verified: isOfficeAcc(od) };
             if (c) {
               patch.lastCreditBatchId = c.id;
               pp.expiresAt = expiryFor(c.days);
@@ -2882,6 +2883,78 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         ? '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="O.back()" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
         : '<div class="logo hlogo"><img src="assets/img/logo-clear.png" alt="الفرسان"></div>') +
       '<div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div></div></div>";
+  }
+
+
+  /* ================= محادثات «أنا مهتم» ================= */
+  function chatsOfficeView() {
+    el("app").innerHTML = header("المحادثات", "عملاء مهتمين بإعلاناتك") +
+      '<div class="wrap"><div id="chatList"><div class="note">بيحمّل المحادثات…</div></div></div>' + bottomNav("account");
+    document.body.className = "hasnav";
+    window.FB.db.collection("chats").where("officeId", "==", S.uid).orderBy("lastAt", "desc").limit(100).get()
+      .then(function (q) {
+        var box = el("chatList");
+        if (!q.size) { box.innerHTML = '<div class="empty"><b>مفيش محادثات لسه</b><span>لما حد يدوس «أنا مهتم» على إعلان من إعلاناتك، المحادثة هتظهر هنا.</span></div>'; return; }
+        box.innerHTML = q.docs.map(function (d) {
+          var v = d.data() || {};
+          return '<div class="ocard" style="cursor:pointer" onclick="O.openRoom(\'' + d.id + '\')">' +
+            '<div class="ohead"><b>' + esc(v.buyerName || "عميل") + '</b>' +
+            (v.unreadOwner ? '<span class="chipstatus ok">' + UI.num(v.unreadOwner) + ' جديد</span>' : "") + '</div>' +
+            '<div class="ometa">' + esc(v.propertyTitle || "") + '</div>' +
+            '<div class="ometa">' + esc(v.lastMessage || "—") + '</div>' +
+            '<div class="ometa">' + esc(v.buyerPhone || "") + ' · <a href="https://wa.me/2' + esc(String(v.buyerPhone || "").replace(/^0/, "")) + '" target="_blank" rel="noopener" style="color:#9fe0a8">واتساب العميل</a></div>' +
+            '</div>';
+        }).join("");
+      }).catch(function (e) {
+        var box = el("chatList");
+        if (box) box.innerHTML = '<div class="empty"><b>تعذر تحميل المحادثات</b><span>' + esc(AUTH.arError(e)) + "</span></div>";
+      });
+  }
+
+  function chatRoomView(id) {
+    el("app").innerHTML = header("محادثة", "") + '<div class="wrap"><div id="roomMsgs"><div class="note">بيحمّل…</div></div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px"><input class="tin" id="roomIn" placeholder="اكتب ردك…" maxlength="1000"><button class="btn-gold" style="width:auto;padding:0 18px" onclick="O.sendRoom()">إرسال</button></div>' +
+      "</div>";
+    var ref = window.FB.db.collection("chats").doc(id);
+    window.__room = { id: id, ref: ref };
+    ref.get().then(function (snap) {
+      if (!snap.exists) throw new Error("NOT_FOUND");
+      var v = snap.data() || {};
+      if (v.officeId !== S.uid) throw new Error("PERMISSION_DENIED");
+      if (v.unreadOwner) ref.update({ unreadOwner: 0, updatedAt: window.FB.ts() }).catch(function () {});
+      window.__room.phone = v.buyerPhone || "";
+    }).then(function () {
+      ref.collection("messages").orderBy("at", "asc").limit(200).onSnapshot(function (q) {
+        var box = el("roomMsgs");
+        if (!box) return;
+        if (!q.size) { box.innerHTML = '<div class="note">مفيش رسائل لسه.</div>'; return; }
+        box.innerHTML = q.docs.map(function (d) {
+          var v = d.data() || {};
+          var mine = v.from === "owner";
+          return '<div class="bub ' + (mine ? "me" : "them") + '" style="margin:6px 0">' + esc(v.text || "") + "</div>";
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      }, function () {});
+    }).catch(function (e) {
+      var box = el("roomMsgs");
+      if (box) box.innerHTML = '<div class="note" style="color:#ff9a9a">' + esc(AUTH.arError(e)) + "</div>";
+    });
+  }
+
+  function sendRoom() {
+    var r = window.__room, inp = el("roomIn");
+    if (!r || !inp) return;
+    var text = String(inp.value || "").trim();
+    if (!text) return;
+    inp.value = "";
+    var db = window.FB.db;
+    var mid = db.collection("chats").doc(r.id).collection("messages").doc().id;
+    db.collection("chats").doc(r.id).collection("messages").doc(mid)
+      .set({ from: "owner", text: text.slice(0, 1000), at: window.FB.ts() })
+      .then(function () {
+        return db.collection("chats").doc(r.id).update({ lastMessage: text.slice(0, 120), lastAt: window.FB.ts(), updatedAt: window.FB.ts() });
+      })
+      .catch(function (e) { UI.toast(AUTH.arError(e)); });
   }
 
   function bottomNav(active) {
@@ -4491,6 +4564,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<button class="btn-gold" onclick="location.href=\'login.html?upgrade=1\'">تحويل لمكتب</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/data\')">بياناتي</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
+        '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/chats\')">المحادثات</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-gold" onclick="O.go(\'#/plans\')">الباقات والرصيد</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/hidden\')">العقارات المخفية</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-del" onclick="O.logout()">تسجيل الخروج</button></div>' +
@@ -4509,6 +4583,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.copyLink(\'' + link + '\')">انسخ لينك ' + orgWord() + '</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/data\')">بياناتي</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
+        '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/chats\')">المحادثات</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/plans\')">الباقات والاشتراك</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/hidden\')">العقارات المخفية</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.openMarket()">افتح صفحة السوق</button></div>' +
@@ -4595,6 +4670,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (h.indexOf("#/data/new") === 0) { itemFormView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/data") === 0) { itemsView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/leads") === 0) { leadsOfficeView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/chats") === 0) { chatsOfficeView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/room/") === 0) { chatRoomView(h.split("/")[2] || ""); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/market/map") === 0) { marketMapView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/market") === 0) { marketView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/stats") === 0) { statsView(); window.scrollTo(0, 0); return; }
@@ -4674,6 +4751,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     setDistrict: function (v) { S.state.district = v; },
     resetFilters: function () { S.state = { q: "", type: "الكل", district: "الكل", pmin: "", pmax: "", amin: "", amax: "", sort: "new" }; O.state = S.state; O.closeSheet(); },
     closeSheet: function () { location.hash = "#/"; },
+    openRoom: function (id) { location.hash = "#/room/" + id; },
+    sendRoom: sendRoom,
     startPost: function () {
       if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); location.hash = "#/plans"; return; }
       if (isOfficeAcc(S.office) && !subActive(S.office)) { UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة وترجع تنشر براحتك."); return; }

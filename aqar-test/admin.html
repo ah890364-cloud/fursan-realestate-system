@@ -1771,6 +1771,7 @@ window.APP_CONFIG = {
     return '<div class="tabs" style="margin:14px 0 4px">' +
       '<button class="' + (S.tab === "codes" ? "on" : "") + '" onclick="A.tab(\'codes\')">أكواد التفعيل</button>' +
       '<button class="' + (S.tab === "offices" ? "on" : "") + '" onclick="A.tab(\'offices\')">المكاتب</button>' +
+      '<button class="' + (S.tab === "chats" ? "on" : "") + '" onclick="A.tab(\'chats\')">المحادثات</button>' +
       '<button class="' + (S.tab === "leads" ? "on" : "") + '" onclick="A.tab(\'leads\')">الطلبات</button>' +
       '<button class="' + (S.tab === "migrate" ? "on" : "") + '" onclick="A.tab(\'migrate\')">ترحيل الانتهاء</button></div>';
   }
@@ -1820,6 +1821,33 @@ window.APP_CONFIG = {
     var d = o.planExpiresAt;
     var t = d && d.toDate ? d.toDate().getTime() : (d ? new Date(d).getTime() : 0);
     return !t || t < Date.now();
+  }
+
+
+  /* ===== محادثات «أنا مهتم» (للأدمن) ===== */
+  function chatsAdminView() {
+    el("app").innerHTML = header("لوحة المالك", "المحادثات") + '<div class="wrap">' + tabs() +
+      '<div id="admChats"><div class="note">بيحمّل المحادثات…</div></div></div>';
+    window.FB.db.collection("chats").orderBy("lastAt", "desc").limit(100).get()
+      .then(function (q) {
+        var box = el("admChats");
+        if (!q.size) { box.innerHTML = '<div class="empty"><b>مفيش محادثات لسه</b></div>'; return; }
+        box.innerHTML = q.docs.map(function (d) {
+          var v = d.data() || {};
+          return '<div class="ocard">' +
+            '<div class="ohead"><b>' + esc(v.buyerName || "عميل") + '</b>' +
+            (v.unreadOwner ? '<span class="chipstatus ok">' + UI.num(v.unreadOwner) + ' جديد</span>' : "") + '</div>' +
+            '<div class="ometa">' + esc(v.propertyTitle || "") + ' · ' + esc(v.ref || "") + '</div>' +
+            '<div class="ometa">' + esc(v.lastMessage || "—") + '</div>' +
+            '<div class="ometa">' + esc(v.buyerPhone || "") + ' · ' + esc(v.ownerType === "farsan" ? "إعلان الفرسان" : "مكتب") + '</div>' +
+            '<div class="orow"><input class="sel" id="ar_' + d.id + '" placeholder="اكتب رد…" style="width:220px">' +
+            '<button class="minibtn ok" onclick="A.replyChat(\'' + d.id + '\')">إرسال</button></div>' +
+            '</div>';
+        }).join("");
+      }).catch(function (e) {
+        var box = el("admChats");
+        if (box) box.innerHTML = '<div class="empty"><b>تعذر التحميل</b><span>' + esc(AUTH.arError(e)) + "</span></div>";
+      });
   }
 
   function officesView() {
@@ -1977,6 +2005,7 @@ window.APP_CONFIG = {
   function render() {
     if (S.tab === "codes") return codesView();
     if (S.tab === "offices") return officesView();
+    if (S.tab === "chats") return chatsAdminView();
     if (S.tab === "leads") return leadsView();
     return migrateView();
   }
@@ -2072,6 +2101,20 @@ window.APP_CONFIG = {
           .then(function () { UI.toast(status === "active" ? "اتفعّل" : "اتوقف"); })
           .catch(function (e) { UI.toast(AUTH.arError(e)); });
       });
+    },
+    replyChat: function (id) {
+      var inp = el("ar_" + id);
+      var text = String(inp ? inp.value : "").trim();
+      if (!text) return;
+      var db = window.FB.db;
+      var mid = db.collection("chats").doc(id).collection("messages").doc().id;
+      db.collection("chats").doc(id).collection("messages").doc(mid)
+        .set({ from: "owner", text: text.slice(0, 1000), at: window.FB.ts() })
+        .then(function () {
+          return db.collection("chats").doc(id).update({ lastMessage: text.slice(0, 120), lastAt: window.FB.ts(), updatedAt: window.FB.ts(), unreadOwner: 0 });
+        })
+        .then(function () { if (inp) inp.value = ""; UI.toast("اتبعت"); })
+        .catch(function (e) { UI.toast(AUTH.arError(e)); });
     },
     subMonth: function (id) {
       var o = (S.offices || []).filter(function (x) { return x.id === id; })[0] || {};
