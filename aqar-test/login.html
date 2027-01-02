@@ -1803,7 +1803,8 @@ window.APP_CONFIG = {
       field("pass", "كلمة السر", { type: "password", dir: "ltr", autocomplete: "current-password", ph: "••••••••" }) +
       '<div class="err" id="err"></div>' +
       '<button class="authbtn" id="go">دخول</button>' +
-      '<button class="authlink" id="forgot">نسيت كلمة السر؟</button>';
+      '<button class="authlink" id="forgot">نسيت كلمة السر؟</button>' +
+      '<a class="authlink" href="demo.html" style="display:block;text-align:center;text-decoration:none;margin-top:6px">دخول سريع — شوف التطبيق من جوه</a>';
   }
 
   function officeRegForm(t) {
@@ -2256,7 +2257,7 @@ window.APP_CONFIG = {
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20270101-2130";
+  window.__BUILD = "20270102-1330";
   if (!("serviceWorker" in navigator)) return;
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;

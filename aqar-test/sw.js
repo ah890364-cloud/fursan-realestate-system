@@ -1,9 +1,9 @@
 /* Service Worker — فورسان العقارات (بيتبني بـBUILD_ID جديد كل مرة) */
 /* v17: الصفحات network-first + الكاش بيتكتب بـ?v=BUILD عشان كاش GitHub Pages القديم مايتخزنش */
 /* ⚠️ كل نشر لازم يكبّر BUILD ده (وقت النشر المحلي) — أكبر من آخر بناء منشور. */
-var BUILD = "20270102-0945";
+var BUILD = "20270102-1330";
 var CACHE = "fursan-aqar-" + BUILD;
-var CORE = ["./index.html", "./login.html", "./office.html", "./admin.html"];
+var CORE = ["./index.html", "./login.html", "./office.html", "./admin.html", "./demo.html"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(

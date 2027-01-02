@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>جرّب فرسان العقار — نسخة تجريبية</title>
+<title>تطبيق المكتب — عقاراتي</title>
 <meta name="theme-color" content="#07070b" />
 <meta name="robots" content="noindex" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -727,7 +727,7 @@ input.search:focus{border-color:#4a3f28;background:#15151e}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,7,11,.82);border:1px solid #3d3423;color:#e9d29e;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999;backdrop-filter:blur(4px)}
 .fhint{font-size:12px;color:var(--gold2);font-weight:700;margin-top:6px;line-height:1.5}
 .pcount{position:absolute;bottom:9px;inset-inline-end:9px;background:rgba(7,7,11,.78);color:#d9d2c4;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999;display:flex;align-items:center;gap:5px}
-.rsvd{position:absolute;top:9px;inset-inline-start:9px;background:#7a5b12;color:#ffe6a8;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid #b08a2a}
+.rsvd{position:absolute;top:9px;inset-inline-start:9px;background:#7a5b12;color:#ffe6a8;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999;border:1px solid #b08a2a}
 .bd{padding:11px 14px 13px}
 .price{color:#eccd8b;font-weight:900;font-size:20px;line-height:1.3;display:flex;align-items:baseline;gap:6px}
 .price small{font-size:12.5px;font-weight:600;color:#a89771}
@@ -1427,13 +1427,18 @@ input.search::placeholder,.srch::placeholder{color:var(--sph)}
 
 </script>
 <script>var LF = window.L;</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
 /* إعدادات التطبيق — أي مفتاح هنا مفتاح عام (public) زي أي تطبيق ويب على Firebase.
    المفتاح السري الوحيد (Cloudinary API secret) لا يوضع هنا أبدًا. */
 /* ===== مشروعان منفصلان تمامًا =====
    المفتاح الوحيد اللي بتغيّره: ENV تحت. "test" = المشروع التجريبي، "prod" = الأساسي.
    القواعد: نفس الملف firestore.rules، ورقم الأدمن بيتغيّر وقت النشر (scripts/deploy-test.sh). */
-var ENV = "demo";
+var ENV = "test";
+/* صفحة الديمو: بتقفل Firebase خالص وتشتغل على بيانات جوه المتصفح */
+window.__AQAR_DEMO__ = true;
 
 var PROJECTS = {
   test: {
@@ -1451,12 +1456,6 @@ var PROJECTS = {
     storageBucket: "farsan-aqar.firebasestorage.app",
     messagingSenderId: "742350394478",
     appId: "1:742350394478:web:c813eb671849f4fd59427f"
-  },
-  /* وضع الديمو: مشروع وهمي — بيقفل تهيئة Firebase تمامًا فالصفحة بتشتغل على بيانات المتصفح بس */
-  demo: {
-    projectId: "__demo__",
-    authDomain: "demo.invalid",
-    storageBucket: "demo.invalid"
   }
 };
 
@@ -1475,11 +1474,10 @@ window.APP_CONFIG = {
      ⚠️ الـupload preset لازم يكون **unsigned مقيّد**: فولدر fursan-aqar + الفورمات المسموحة
      (jpg/png/webp) + أقصى حجم، وممنوع «Allow unsigned uploads» من غير قيود.
      الرفع الموقّع (signed) محتاج سيرفر، ومفيش سيرفر على خطة Spark. */
-  /* الديمو: مفيش رفع لأي حساب Cloudinary — الصور بتتحول لنسخة محلية جوه الصفحة */
   cloudinary: {
-    cloudName: "",
-    uploadPreset: "",
-    folder: ""
+    cloudName: "dx46sffd",
+    uploadPreset: "fursan_aqar_unsigned",
+    folder: "fursan-aqar"
   },
 
   /* uid حساب المالك — بيتحط بعد ما أول حساب يتعمل (نفس القيمة اللي في firestore.rules) */
@@ -1502,6 +1500,7 @@ window.APP_CONFIG = {
 <script>
 /* تهيئة Firebase (compat SDK) + أدوات مشتركة */
 (function () {
+  if (window.__AQAR_DEMO__) { window.FB_READY = false; window.FB_ERROR = ""; return; }
   var C = window.APP_CONFIG || {};
   if (!C.firebase || !C.firebase.projectId || C.firebase.projectId.indexOf("__") === 0) {
     window.FB_READY = false;
@@ -1599,7 +1598,6 @@ window.APP_CONFIG = {
   function fmtDate(ts) {
     try {
       var d = ts && ts.toDate ? ts.toDate() : (ts instanceof Date ? ts : null);
-      if (!d && ts) { var q = new Date(ts); if (!isNaN(q.getTime())) d = q; }
       if (!d) return "";
       return d.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
     } catch (e) { return ""; }
@@ -1687,11 +1685,23 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   /* يحمي صفحة: لو مفيش مستخدم يروح للدخول */
   function requireUser() {
     return new Promise(function (resolve) {
+      /* الجلسة موجودة أصلاً: نحل فورًا بدل ما نستنى onAuthStateChanged (كان بيعلّق الصفحة) */
+      var cur = auth().currentUser;
+      if (cur) { resolve(cur); return; }
+      var done = false;
       var un = auth().onAuthStateChanged(function (u) {
+        if (done) return;
+        done = true;
         un();
         if (!u) { location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search)); }
         else resolve(u);
       });
+      /* احتياطي: لو الجلسة رجعت متأخرة من التخزين المحلي */
+      setTimeout(function () {
+        if (done) return;
+        var u2 = auth().currentUser;
+        if (u2) { done = true; try { un(); } catch (e) {} resolve(u2); }
+      }, 6000);
     });
   }
 
@@ -1808,14 +1818,19 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
 
   function updateOffice(uid, patch) {
-    return db().collection(COL_OFFICES).doc(uid).update(patch).then(function () {
+    var clean = {};
+    ["name", "phone", "whatsapp", "about", "logo"].forEach(function (k) {
+      if (patch && patch[k] !== undefined) clean[k] = patch[k];
+    });
+    clean.updatedAt = window.FB.ts();
+    return db().collection(COL_OFFICES).doc(uid).update(clean).then(function () {
       /* لو الاسم أو الواتساب اتغيّر، بنزامنه على عقارات المكتب (القواعد بترفض أي قيمة مش مطابقة) */
-      var keys = Object.keys(patch || {});
+      var keys = Object.keys(clean);
       if (keys.indexOf("name") === -1 && keys.indexOf("whatsapp") === -1 && keys.indexOf("phone") === -1) return true;
       return getOffice(uid).then(function (o) {
         if (!o) return true;
         return syncAllProps(uid, { officeName: o.name, officeWhatsapp: o.whatsapp || "", officePhone: o.phone || "" });
-      });
+      }).catch(function () { return true; });
     });
   }
 
@@ -1906,12 +1921,34 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* ===== رصيد الإعلانات: دفعات، كل شراء دفعة، والخصم من أقدم دفعة صالحة ===== */
   var COL_CREDITS = "creditBatches";
+  /* حساب الفرد: ٣ إعلانات مجانية مرة واحدة في عمر الحساب (مش شهرية ومش متجددة).
+     بتتحوّل لدفعة رصيد اسمها «free» أول ما الحساب يفتح التطبيق، وكل إعلان ظاهر ٣٠ يوم،
+     والرصيد نفسه لازم يتستخدم في أول ٣٠ يوم من التسجيل. بعد كده كل ظهور زيادة بفلوس. */
+  var FREE_ADS = 3, FREE_DAYS = 30, FREE_VALID_DAYS = 30, FREE_BATCH_ID = "free";
+  /* كل بلوك <script> ليه سكوب لوحده — القيم دي بتتقرأ من الواجهة كمان، فلازم تتعرّض على window */
+  window.FREE_LIMITS = { ads: FREE_ADS, days: FREE_DAYS, validDays: FREE_VALID_DAYS, batchId: FREE_BATCH_ID };
   var COL_LEADS = "leads";
   var CREDIT_VALID_DAYS = 90; /* الرصيد نفسه صالح ٣ شهور من الشراء */
 
   function creditsCol(officeId) {
     return db().collection(COL_OFFICES).doc(officeId).collection(COL_CREDITS);
   }
+
+  /* ===== اشتراك المكتب =====
+     المكتب بيقعد ينشر براحته طول ما اشتراكه ساري، من غير رصيد إعلانات.
+     الفرد هو اللي عليه رصيد الـ٣ المجاني وبعده باقات. */
+  function isOfficeAcc(o) { return !!o && o.type && o.type !== "individual"; }
+  function subActive(o) {
+    if (!o || !o.subUntil) return false;
+    var ms = (o.subUntil && o.subUntil.toMillis) ? o.subUntil.toMillis() : (o.subUntil.getTime ? o.subUntil.getTime() : 0);
+    return o.subStatus === "active" && ms > Date.now();
+  }
+  function subUntilMs(o) {
+    if (!o || !o.subUntil) return 0;
+    return (o.subUntil && o.subUntil.toMillis) ? o.subUntil.toMillis() : (o.subUntil.getTime ? o.subUntil.getTime() : 0);
+  }
+  /* كل بلوك <script> سكوب لوحده — بنعرّضهم عشان الواجهة تستخدمهم */
+  window.FURSAN_SUB = { isOfficeAcc: isOfficeAcc, subActive: subActive, subUntilMs: subUntilMs };
   function tsToMs(v) {
     if (!v) return 0;
     if (typeof v.toMillis === "function") return v.toMillis();
@@ -1925,7 +1962,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       var now = Date.now();
       return q.docs.map(function (d) {
         var v = d.data() || {};
-        return { id: d.id, n: Number(v.n) || 0, days: Number(v.days) || 0, exp: tsToMs(v.exp), note: v.note || "" };
+        return { id: d.id, n: Number(v.n) || 0, days: Number(v.days) || 0, imgs: Math.min(Math.max(Number(v.imgs) || 5, 1), 20), exp: tsToMs(v.exp), note: v.note || "" };
       }).filter(function (b) { return b.n > 0 && b.exp > now; });
     });
   }
@@ -1937,6 +1974,39 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   function maxFeatured(plan) {
     return plan === "pro" ? 10 : (plan === "plus" || plan === "gift") ? 3 : 0;
   }
+  /* حد الصور للإعلان = صور الباقة اللي الرصيد هيتخصم منها (أقدم دفعة صالحة) */
+  function creditImgLimit(officeId) {
+    return listCredits(officeId).then(function (bs) {
+      if (!bs.length) return 5;
+      return Math.min(Math.max(Number(bs[0].imgs) || 5, 1), 20);
+    }).catch(function () { return 5; });
+  }
+  /* ===== منح الـ٣ إعلانات المجانية لحساب فرد — مرة واحدة بس =====
+     القواعد بتمنع: أكتر من دفعة «free» واحدة، قيم غير ٣/٣٠/٢٠، صلاحية أطول من ٩٠ يوم،
+     ومنح تاني لحساب مكتب/شركة. الكود هنا بيعمل نفس الحاجة بالظبط. */
+  function grantFreeBatch(officeId) {
+    var offRef = db().collection(COL_OFFICES).doc(officeId);
+    var bRef = creditsCol(officeId).doc(FREE_BATCH_ID);
+    return db().runTransaction(function (tx) {
+      return tx.get(offRef).then(function (s) {
+        if (!s.exists) return false;
+        var o = s.data() || {};
+        if (o.type !== "individual") return false;
+        if (o.freeGranted === true) return false;
+        return tx.get(bRef).then(function (b) {
+          if (b.exists) return false;
+          tx.update(offRef, { freeGranted: true, updatedAt: window.FB.ts() });
+          tx.set(bRef, {
+            n: FREE_ADS, days: FREE_DAYS, imgs: 20,
+            exp: new Date(Date.now() + FREE_VALID_DAYS * 86400000),
+            note: ""
+          });
+          return true;
+        });
+      });
+    }).catch(function () { return false; });
+  }
+
   /* تاريخ الانتهاء = وقت النشر + مدة الباقة (القواعد بتسمح بفارق ١٢ ساعة بس) */
   function expiryFor(days) {
     return new Date(Date.now() + Number(days) * 86400000);
@@ -1985,6 +2055,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           officeSlug: o.slug || office.slug,
           officeStatus: o.status || "pending",
           ownerType: o.type || "office",
+          verified: isOfficeAcc(o),
           ref: refCode,
           featured: featured,
           status: publishing ? "published" : "draft",
@@ -1997,13 +2068,21 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           tx.set(newRef, doc);
           return refCode;
         }
-        return deductCredit(tx, uid).then(function (c) {
+        /* المكتب: بلا رصيد — الإعلان بيقف مع اشتراكه. الفرد: بخصم من الرصيد زي الأول. */
+        var creditStep = isOfficeAcc(o)
+          ? (subActive(o) ? Promise.resolve(null) : Promise.reject(new Error("SUB_EXPIRED")))
+          : deductCredit(tx, uid);
+        return creditStep.then(function (c) {
           counterPatch.lastPublishId = newRef.id;
-          counterPatch.lastCreditBatchId = c.id;
           doc.publishedAt = window.FB.ts();
-          doc.expiresAt = expiryFor(c.days);
-          doc.pkgDays = c.days;
-          doc.creditBatchId = c.id;
+          if (c) {
+            counterPatch.lastCreditBatchId = c.id;
+            doc.expiresAt = expiryFor(c.days);
+            doc.pkgDays = c.days;
+            doc.creditBatchId = c.id;
+          } else {
+            doc.expiresAt = o.subUntil;
+          }
           tx.update(officeRef, counterPatch);
           tx.set(newRef, doc);
           return refCode;
@@ -2082,20 +2161,22 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           if (!o.exists) throw new Error("NOT_FOUND");
           var od = o.data() || {};
           if (od.status !== "active") throw new Error("NOT_ACTIVE");
-          return deductCredit(tx, p.officeId).then(function (c) {
-            tx.update(offRef, {
-              lastPublishId: id,
-              lastCreditBatchId: c.id,
-              updatedAt: window.FB.ts()
-            });
-            tx.update(propRef, {
-              status: "published",
-              publishedAt: window.FB.ts(),
-              expiresAt: expiryFor(c.days),
-              pkgDays: c.days,
-              creditBatchId: c.id,
-              updatedAt: window.FB.ts()
-            });
+          var creditStep = isOfficeAcc(od)
+            ? (subActive(od) ? Promise.resolve(null) : Promise.reject(new Error("SUB_EXPIRED")))
+            : deductCredit(tx, p.officeId);
+          return creditStep.then(function (c) {
+            var offPatch = { lastPublishId: id, updatedAt: window.FB.ts() };
+            var propPatch = { status: "published", publishedAt: window.FB.ts(), updatedAt: window.FB.ts(), verified: isOfficeAcc(od) };
+            if (c) {
+              offPatch.lastCreditBatchId = c.id;
+              propPatch.expiresAt = expiryFor(c.days);
+              propPatch.pkgDays = c.days;
+              propPatch.creditBatchId = c.id;
+            } else {
+              propPatch.expiresAt = od.subUntil;
+            }
+            tx.update(offRef, offPatch);
+            tx.update(propRef, propPatch);
             return true;
           });
         });
@@ -2131,17 +2212,21 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
             return true;
           }
           if (od.status !== "active") throw new Error("NOT_ACTIVE");
-          return deductCredit(tx, p.officeId).then(function (c) {
+          var creditStep = isOfficeAcc(od)
+            ? (subActive(od) ? Promise.resolve(null) : Promise.reject(new Error("SUB_EXPIRED")))
+            : deductCredit(tx, p.officeId);
+          return creditStep.then(function (c) {
             patch.lastPublishId = id;
-            patch.lastCreditBatchId = c.id;
-            tx.update(propRef, {
-              status: "published",
-              publishedAt: window.FB.ts(),
-              expiresAt: expiryFor(c.days),
-              pkgDays: c.days,
-              creditBatchId: c.id,
-              updatedAt: window.FB.ts()
-            });
+            var pp = { status: "published", publishedAt: window.FB.ts(), updatedAt: window.FB.ts(), verified: isOfficeAcc(od) };
+            if (c) {
+              patch.lastCreditBatchId = c.id;
+              pp.expiresAt = expiryFor(c.days);
+              pp.pkgDays = c.days;
+              pp.creditBatchId = c.id;
+            } else {
+              pp.expiresAt = od.subUntil;
+            }
+            tx.update(propRef, pp);
             tx.update(offRef, patch);
             return true;
           });
@@ -2328,6 +2413,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     makeCode: makeCode,
     claimCode: claimCode,
     getOffice: getOffice,
+    updateOffice: updateOffice,
     getOfficeBySlug: getOfficeBySlug,
     slugAvailable: slugAvailable,
     createOffice: createOffice,
@@ -2351,7 +2437,9 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     restoreProperty: restoreProperty,
     listCredits: listCredits,
     creditTotal: creditTotal,
+    grantFreeBatch: grantFreeBatch,
     adminAddCredits: adminAddCredits,
+    creditImgLimit: creditImgLimit,
     bumpView: bumpView,
     createLead: createLead,
     adminListLeads: adminListLeads,
@@ -2493,103 +2581,86 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   var DAY = 86400000;
   var now = Date.now();
 
-  function img(id) { return [{ url: "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=1000&q=65", w: 1000, h: 700 }]; }
-  var PH = {
-    flat: "1600566753086-00f18fb6b3ea",
-    villa: "1560448204-e02f11c3d0e2",
-    shop: "1502672260266-1c1ef2d93688",
-    apt2: "1493809842364-78817add7ffb",
-    office: "1497366216548-37526070297c",
-    furn: "1522708323590-d24dbb6b0267",
-    land: "1500382017468-9049fed747ef",
-    dup: "1600596542815-ffad4c1539a9"
-  };
-
   var OFFICES = [
-    { id: "demo-1", name: "مكتب الفرسان العقاري", slug: "fursan", whatsapp: "201021332453", phone: "01021332453", prefix: "FR", status: "active", plan: "plus", planName: "بلَس", counter: 7, propCount: 7, featuredCount: 1, createdAt: new Date(now - DAY * 400) },
-    { id: "demo-2", name: "مكتب الصفوة للعقارات", slug: "safwa", whatsapp: "201000000002", phone: "01000000002", prefix: "SF", status: "active", plan: "gift", planName: "هدية", counter: 2, propCount: 2, createdAt: new Date(now - DAY * 120) },
-    { id: "demo-3", name: "عقارات الشروق", slug: "shorouk", whatsapp: "201000000003", phone: "01000000003", prefix: "SH", status: "active", plan: "pro", planName: "برو", counter: 3, propCount: 3, createdAt: new Date(now - DAY * 200) },
-    { id: "demo-4", name: "أحمد سيد", slug: "u-demo4", whatsapp: "201000000004", phone: "01000000004", prefix: "PR", type: "individual", status: "active", plan: "free", planName: "مجاني", counter: 1, propCount: 1, createdAt: new Date(now - DAY * 40) },
-    { id: "demo-5", name: "شركة العاصمة للتطوير العقاري", slug: "asema", whatsapp: "201000000005", phone: "01000000005", prefix: "AS", type: "company", status: "active", plan: "basic", planName: "أساسي", counter: 1, propCount: 1, createdAt: new Date(now - DAY * 90) }
+    { id: "al-fursan", name: "الفرسان للعقارات", slug: "al-fursan-aqar", whatsapp: "201021332453", phone: "01021332453", prefix: "AL", status: "active", plan: "plus", planName: "بلَس", counter: 4, propCount: 4, featuredCount: 0, type: "office", subStatus: "active", subUntil: new Date(now + DAY * 30), createdAt: new Date(now - DAY * 120) },
+    { id: "alnokhba", name: "النخبة للاستثمار العقاري", slug: "alnokhba-aqar", whatsapp: "201000000011", phone: "01000000011", prefix: "NK", status: "active", plan: "basic", planName: "أساسي", counter: 6, propCount: 6, featuredCount: 0, type: "office", subStatus: "active", subUntil: new Date(now + DAY * 30), createdAt: new Date(now - DAY * 120) },
+    { id: "alaseel", name: "الأصيل للعقارات", slug: "alaseel-aqar", whatsapp: "201000000012", phone: "01000000012", prefix: "AS", status: "active", plan: "basic", planName: "أساسي", counter: 6, propCount: 6, featuredCount: 0, type: "office", subStatus: "active", subUntil: new Date(now + DAY * 30), createdAt: new Date(now - DAY * 120) },
+    { id: "dar-sharq", name: "دار الشرق للعقارات", slug: "dar-alsharq", whatsapp: "201000000013", phone: "01000000013", prefix: "DA", status: "active", plan: "basic", planName: "أساسي", counter: 6, propCount: 6, featuredCount: 0, type: "office", subStatus: "active", subUntil: new Date(now + DAY * 30), createdAt: new Date(now - DAY * 120) },
+    { id: "beit-shorouk", name: "بيت الشروق للعقارات", slug: "beit-alshorouk", whatsapp: "201000000014", phone: "01000000014", prefix: "BE", status: "active", plan: "basic", planName: "أساسي", counter: 6, propCount: 6, featuredCount: 0, type: "office", subStatus: "active", subUntil: new Date(now + DAY * 30), createdAt: new Date(now - DAY * 120) },
+    { id: "alruwad", name: "مكتب الرواد للتسويق العقاري", slug: "alruwad-aqar", whatsapp: "201000000015", phone: "01000000015", prefix: "RW", status: "active", plan: "basic", planName: "أساسي", counter: 6, propCount: 6, featuredCount: 0, type: "office", subStatus: "active", subUntil: new Date(now + DAY * 30), createdAt: new Date(now - DAY * 120) },
+    { id: "almayar", name: "الميار للتسويق والاستثمار العقاري", slug: "u-yjasc5", whatsapp: "201000000016", phone: "01000000016", prefix: "PR", status: "active", plan: "basic", planName: "أساسي", counter: 6, propCount: 6, featuredCount: 0, type: "office", subStatus: "active", subUntil: new Date(now + DAY * 30), createdAt: new Date(now - DAY * 120) }
   ];
 
-  function p(o) {
-    var off = OFFICES.filter(function (x) { return x.id === o.officeId; })[0];
-    return Object.assign({
-      officeName: off.name, officeSlug: off.slug, officeWhatsapp: off.whatsapp, officePhone: off.phone,
-      officeStatus: off.status, ownerType: off.type || "office", country: "مصر", views: 0, baths: 1, rooms: 2
-    }, o);
-  }
+  function p(o) { return o; }
 
   var PROPS = [
-    p({ id: "d1", officeId: "demo-1", ref: "FR-101", type: "شقة", purpose: "للبيع", price: 3150000, area: 120, rooms: 3, baths: 2, floor: "ثالث", finish: "سوبر لوكس", gov: "القاهرة", district: "التجمع الخامس", lat: 30.0086, lng: 31.4913, views: 34, status: "published", featured: true, publishedAt: new Date(now - DAY * 12), expiresAt: new Date(now + DAY * 18), pkgDays: 30, creditBatchId: "cb1",
-      title: "شقة 120م — 3 غرف — التجمع الخامس", desc: "شقة 120 متر في التجمع الخامس، الدور الثالث، تشطيب سوبر لوكس، ثلاث غرف وصالة كبيرة. قريبة من مول كايرو فستيفال والخدمات.", images: img(PH.flat) }),
-    p({ id: "d2", officeId: "demo-1", ref: "FR-102", type: "فيلا", purpose: "للبيع", price: 8900000, area: 300, rooms: 5, baths: 4, finish: "تشطيب كامل", gov: "القاهرة", district: "الشروق", lat: 30.1891, lng: 31.4365, views: 21, status: "published", publishedAt: new Date(now - DAY * 9), expiresAt: new Date(now + DAY * 21), pkgDays: 30, creditBatchId: "cb1",
-      title: "فيلا 300م — كمبوند الشروق", desc: "فيلا مستقلة بحديقة خاصة ومسبح، داخل كمبوند بأمن على مدار اليوم.", images: img(PH.villa) }),
-    p({ id: "d3", officeId: "demo-1", ref: "FR-103", type: "محل تجاري", purpose: "للإيجار", price: 18000, area: 45, rooms: 0, baths: 1, gov: "القاهرة", district: "مدينتي", lat: 30.1102, lng: 31.3605, views: 12, status: "published", publishedAt: new Date(now - DAY * 7), expiresAt: new Date(now + DAY * 23), pkgDays: 30, creditBatchId: "cb1",
-      title: "محل 45م — مدينتي", desc: "محل بواجهة بحري على شارع رئيسي، مناسب لأي نشاط تجاري.", images: img(PH.shop) }),
-    p({ id: "d4", officeId: "demo-1", ref: "FR-104", type: "شقة", purpose: "للبيع", price: 2450000, area: 95, rooms: 2, baths: 1, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "مصر الجديدة", lat: 30.0910, lng: 31.3300, views: 18, status: "published", publishedAt: new Date(now - DAY * 5), expiresAt: new Date(now + DAY * 25), pkgDays: 30, creditBatchId: "cb1",
-      title: "شقة 95م — مصر الجديدة", desc: "شقة بحري بحالة جيدة، غرفتين وصالة، قريبة من مترو كلية البنات.", images: img(PH.apt2) }),
-    p({ id: "d5", officeId: "demo-1", ref: "FR-105", type: "شقة", purpose: "للبيع", price: 4300000, area: 150, rooms: 3, baths: 2, floor: "خامس", finish: "نصف تشطيب", gov: "القاهرة", district: "النزهة", lat: 30.1015, lng: 31.3520, views: 0, status: "draft",
-      title: "شقة 150م — النزهة", desc: "مسودة جاهزة للنشر — شقة 150 متر في النزهة، ثلاث غرف، نصف تشطيب.", images: img(PH.furn) }),
-    p({ id: "d6", officeId: "demo-1", ref: "FR-106", type: "مكتب", purpose: "للإيجار", price: 12000, area: 80, rooms: 2, baths: 1, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "العبور", lat: 30.2280, lng: 31.4720, views: 0, status: "draft",
-      title: "مكتب 80م — العبور", desc: "مسودة — مكتب إداري 80 متر بجولف سيتي، مفروش بالكامل.", images: img(PH.office) }),
-    p({ id: "d7", officeId: "demo-1", ref: "FR-107", type: "دوبلكس", purpose: "للبيع", price: 5600000, area: 210, rooms: 4, baths: 3, gov: "القاهرة", district: "بدر", lat: 30.1360, lng: 31.7170, views: 27, status: "sold", soldAt: new Date(now - DAY * 2), publishedAt: new Date(now - DAY * 20), expiresAt: new Date(now + DAY * 10), pkgDays: 30, creditBatchId: "cb1",
-      title: "دوبلكس 210م — بدر", desc: "دوبلكس بحري بحديقة صغيرة، مدخل مستقل، تشطيب جيد.", images: img(PH.dup) }),
-    p({ id: "d8", officeId: "demo-1", ref: "FR-108", type: "شقة", purpose: "للبيع", price: 1650000, area: 60, rooms: 1, baths: 1, floor: "أرضي", finish: "تشطيب كامل", gov: "القاهرة", district: "النزهة", lat: 30.1042, lng: 31.3488, views: 15, status: "published", publishedAt: new Date(now - DAY * 3), expiresAt: new Date(now + DAY * 27), pkgDays: 30, creditBatchId: "cb1",
-      title: "شقة 60م — غرفة واحدة — النزهة", desc: "شقة صغيرة مناسبة لأول سكن أو للاستثمار، غرفة وصالة، قريبة من شارع الأربعين.", images: img(PH.apt2) }),
-    p({ id: "d9", officeId: "demo-1", ref: "FR-109", type: "شقة", purpose: "للإيجار", price: 15000, area: 200, rooms: 4, baths: 3, floor: "رابع", finish: "سوبر لوكس", gov: "القاهرة", district: "مدينتي", lat: 30.1168, lng: 31.3712, views: 9, status: "published", publishedAt: new Date(now - DAY * 2), expiresAt: new Date(now + DAY * 28), pkgDays: 30, creditBatchId: "cb1",
-      title: "شقة 200م — 4 غرف للإيجار — مدينتي", desc: "شقة كبيرة للإيجار في مدينتي، أربع غرف وريسبشن كبير، تصلح لسكن عائلي.", images: img(PH.furn) }),
-    p({ id: "d10", officeId: "demo-2", ref: "SF-101", type: "شقة", purpose: "للبيع", price: 2450000, area: 95, rooms: 2, baths: 1, gov: "القاهرة", district: "بدر", lat: 30.1375, lng: 31.7210, views: 9, status: "published", publishedAt: new Date(now - DAY * 15), expiresAt: new Date(now + DAY * 15), pkgDays: 30, creditBatchId: "nh1",
-      title: "شقة 95م — 2 غرف — بدر", desc: "شقة بحري جاهزة للسكن، شارع هادي وقريبة من المدارس والمواصلات.", images: img(PH.apt2) }),
-    p({ id: "d11", officeId: "demo-2", ref: "SF-102", type: "مكتب", purpose: "للإيجار", price: 12000, area: 70, rooms: 2, baths: 1, gov: "القاهرة", district: "العبور", lat: 30.2310, lng: 31.4690, views: 4, status: "published", publishedAt: new Date(now - DAY * 11), expiresAt: new Date(now + DAY * 19), pkgDays: 30, creditBatchId: "nh1",
-      title: "مكتب 70م — العبور", desc: "مكتب إداري مفروش بالكامل، عمارة إدارية بأسانسير وأمن.", images: img(PH.office) }),
-    p({ id: "d12", officeId: "demo-3", ref: "SH-101", type: "شقة مفروشة", purpose: "للإيجار", price: 22000, area: 130, rooms: 3, baths: 2, gov: "القاهرة", district: "التجمع الخامس", lat: 30.0200, lng: 31.4800, views: 31, status: "published", publishedAt: new Date(now - DAY * 4), expiresAt: new Date(now + DAY * 26), pkgDays: 30, creditBatchId: "sh1",
-      title: "شقة مفروشة 130م — التجمع الخامس", desc: "شقة مفروشة بالكامل تكييفات وأجهزة، سكن عائلي أو شركات.", images: img(PH.furn) }),
-    p({ id: "d13", officeId: "demo-3", ref: "SH-102", type: "أرض", purpose: "للبيع", price: 12000000, area: 600, rooms: 0, baths: 0, gov: "القاهرة", district: "الشروق", lat: 30.1950, lng: 31.4500, views: 11, status: "published", publishedAt: new Date(now - DAY * 8), expiresAt: new Date(now + DAY * 22), pkgDays: 30, creditBatchId: "sh1",
-      title: "أرض 600م — الشروق", desc: "قطعة أرض بموقع مميز في الحي السكني، ترخيص جاهز.", images: img(PH.land) }),
-    p({ id: "d14", officeId: "demo-3", ref: "SH-103", type: "دوبلكس", purpose: "للبيع", price: 5600000, area: 210, rooms: 4, baths: 3, gov: "القاهرة", district: "مدينتي", lat: 30.1150, lng: 31.3700, views: 7, status: "published", publishedAt: new Date(now - DAY * 10), expiresAt: new Date(now + DAY * 20), pkgDays: 30, creditBatchId: "sh1",
-      title: "دوبلكس 210م — مدينتي", desc: "دوبلكس بحري بحديقة صغيرة، مدخل مستقل، تشطيب جيد.", images: img(PH.dup) }),
-    p({ id: "d15", officeId: "demo-4", ref: "PR-101", type: "شقة", purpose: "للبيع", price: 2100000, area: 85, rooms: 2, baths: 1, gov: "القاهرة", district: "مصر الجديدة", lat: 30.0850, lng: 31.3250, views: 5, status: "published", publishedAt: new Date(now - DAY * 6), expiresAt: new Date(now + DAY * 24), pkgDays: 30, creditBatchId: "pr1",
-      title: "شقة 85م — مصر الجديدة", desc: "شقة بحري، غرفتين وصالة، قريبة من مترو هليوبوليس. إعلان فردي مباشر من المالك.", images: img(PH.apt2) }),
-    p({ id: "d16", officeId: "demo-5", ref: "AS-101", type: "شقة", purpose: "للبيع", price: 4300000, area: 150, rooms: 3, baths: 2, gov: "القاهرة", district: "التجمع الخامس", lat: 30.0300, lng: 31.5000, views: 8, status: "published", publishedAt: new Date(now - DAY * 3), expiresAt: new Date(now + DAY * 27), pkgDays: 30, creditBatchId: "as1",
-      title: "شقة 150م — التجمع الخامس", desc: "وحدة من مشروع الشركة في التجمع الخامس، تشطيب كامل واستلام فوري.", images: img(PH.villa) })
+    { id: "p1", officeId: "al-fursan", ref: "AL-101", type: "شقة", purpose: "للبيع", price: 7800000, area: 165, rooms: 3, baths: 2, floor: "ثالث", finish: "سوبر لوكس", gov: "القاهرة", district: "مدينتي", country: "مصر", lat: 30.1102, lng: 31.3605, views: 3, title: "شقة 165م — 3 غرف — سوبر لوكس — مدينتي", desc: "شقة 165 متر، 3 غرف و2 حمام، الدور ثالث، سوبر لوكس. بجوار البوابة الرابعة، فيو مفتوح على الجرين. السعر 7,800,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888620/fursan-aqar/ctru3uz5ajhixvbiyjmn.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888621/fursan-aqar/hvrvontdm9xk6k2tzhnb.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 2), expiresAt: new Date(now + DAY * 28), pkgDays: 30 },
+    { id: "p2", officeId: "al-fursan", ref: "AL-102", type: "شقة", purpose: "للبيع", price: 11500000, area: 185, rooms: 4, baths: 3, floor: "خامس", finish: "تشطيب كامل", gov: "القاهرة", district: "التجمع الخامس", country: "مصر", lat: 30.0086, lng: 31.4913, views: 10, title: "شقة 185م — 4 غرف — تشطيب كامل — التجمع الخامس", desc: "شقة 185 متر، 4 غرف و3 حمام، الدور خامس، تشطيب كامل. كمبوند بيتش مود، أسانسير ودور متكرر. السعر 11,500,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888622/fursan-aqar/d6pwa773v8jai2axbakx.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888623/fursan-aqar/csdxkukiiaiadslgnw2w.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 3), expiresAt: new Date(now + DAY * 27), pkgDays: 30 },
+    { id: "p3", officeId: "al-fursan", ref: "AL-103", type: "شقة", purpose: "للبيع", price: 3400000, area: 130, rooms: 3, baths: 2, floor: "ثاني", finish: "سوبر لوكس", gov: "القاهرة", district: "النهضة", country: "مصر", lat: 30.1295, lng: 31.333, views: 17, title: "شقة 130م — 3 غرف — سوبر لوكس — النهضة", desc: "شقة 130 متر، 3 غرف و2 حمام، الدور ثاني، سوبر لوكس. على شارع 40 مباشرة، قريبة من محطة المترو. السعر 3,400,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888624/fursan-aqar/k5z7blsjyroyrq9l3e0z.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888624/fursan-aqar/ojpbtg2chtczohviqym8.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 4), expiresAt: new Date(now + DAY * 26), pkgDays: 30 },
+    { id: "p4", officeId: "al-fursan", ref: "AL-104", type: "شقة", purpose: "للبيع", price: 5200000, area: 150, rooms: 3, baths: 2, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "الشروق", country: "مصر", lat: 30.1891, lng: 31.4365, views: 24, title: "شقة 150م — 3 غرف — تشطيب كامل — الشروق", desc: "شقة 150 متر، 3 غرف و2 حمام، الدور أول، تشطيب كامل. الحي السابع، حديقة خاصة ومدخل مستقل. السعر 5,200,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888625/fursan-aqar/dmx1b2wvelewonrlf3j7.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888626/fursan-aqar/lv30zlsupf2ms2ptpqn3.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 5), expiresAt: new Date(now + DAY * 25), pkgDays: 30 },
+    { id: "p5", officeId: "alnokhba", ref: "NK-105", type: "شقة", purpose: "للبيع", price: 2650000, area: 110, rooms: 2, baths: 1, floor: "رابع", finish: "تشطيب كامل", gov: "القاهرة", district: "بدر", country: "مصر", lat: 30.136, lng: 31.717, views: 31, title: "شقة 110م — 2 غرف — تشطيب كامل — بدر", desc: "شقة 110 متر، 2 غرف و1 حمام، الدور رابع، تشطيب كامل. الحي المتميز، جاهزة للسكن فوراً. السعر 2,650,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888627/fursan-aqar/v1wqmkwjkgmvvdquofpn.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888628/fursan-aqar/kehls9irvhtjzutvcxg7.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 6), expiresAt: new Date(now + DAY * 24), pkgDays: 30 },
+    { id: "p6", officeId: "alaseel", ref: "AS-106", type: "شقة", purpose: "للبيع", price: 3950000, area: 140, rooms: 3, baths: 2, floor: "ثالث", finish: "نصف تشطيب", gov: "القليوبية", district: "العبور", country: "مصر", lat: 30.228, lng: 31.472, views: 38, title: "شقة 140م — 3 غرف — نصف تشطيب — العبور", desc: "شقة 140 متر، 3 غرف و2 حمام، الدور ثالث، نصف تشطيب. جولف سيتي، الحي الأول، موقع مميز. السعر 3,950,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888629/fursan-aqar/jlded08tzyzsp2utntre.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888629/fursan-aqar/vzi5g2gqsehk2nhhrsth.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 7), expiresAt: new Date(now + DAY * 23), pkgDays: 30 },
+    { id: "p7", officeId: "dar-sharq", ref: "DA-107", type: "شقة", purpose: "للبيع", price: 5600000, area: 125, rooms: 3, baths: 2, floor: "سادس", finish: "سوبر لوكس", gov: "القاهرة", district: "مصر الجديدة", country: "مصر", lat: 30.091, lng: 31.33, views: 5, title: "شقة 125م — 3 غرف — سوبر لوكس — مصر الجديدة", desc: "شقة 125 متر، 3 غرف و2 حمام، الدور سادس، سوبر لوكس. أرض الجولف، بحري، قريبة من مترو كلية البنات. السعر 5,600,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888630/fursan-aqar/xj3a0uciyftnnctj5pyc.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888631/fursan-aqar/ze8ciz6vavxbmt6txg3p.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 8), expiresAt: new Date(now + DAY * 22), pkgDays: 30 },
+    { id: "p8", officeId: "beit-shorouk", ref: "BE-108", type: "شقة", purpose: "للبيع", price: 6200000, area: 145, rooms: 3, baths: 2, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "النزهة", country: "مصر", lat: 30.1015, lng: 31.352, views: 12, title: "شقة 145م — 3 غرف — تشطيب كامل — النزهة", desc: "شقة 145 متر، 3 غرف و2 حمام، الدور أول، تشطيب كامل. مساكن شيراتون، حديقة 40 متر. السعر 6,200,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888632/fursan-aqar/q3g7yj1xbfqjtjeusd8k.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888633/fursan-aqar/kqbxljk0zwu5tgpfb8mt.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 9), expiresAt: new Date(now + DAY * 21), pkgDays: 30 },
+    { id: "p9", officeId: "alruwad", ref: "RW-109", type: "شقة", purpose: "للبيع", price: 5800000, area: 160, rooms: 3, baths: 2, floor: "ثامن", finish: "سوبر لوكس", gov: "القاهرة", district: "مدينة نصر", country: "مصر", lat: 30.06, lng: 31.34, views: 19, title: "شقة 160م — 3 غرف — سوبر لوكس — مدينة نصر", desc: "شقة 160 متر، 3 غرف و2 حمام، الدور ثامن، سوبر لوكس. الحي العاشر، فيو مفتوح وأمن 24 ساعة. السعر 5,800,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888634/fursan-aqar/cna4lr8tqtfnqll2emjm.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888634/fursan-aqar/z0biyebbzrxslxv6q4ai.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 10), expiresAt: new Date(now + DAY * 20), pkgDays: 30 },
+    { id: "p10", officeId: "almayar", ref: "PR-110", type: "شقة", purpose: "للبيع", price: 4300000, area: 120, rooms: 2, baths: 2, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "المعادي", country: "مصر", lat: 29.96, lng: 31.26, views: 26, title: "شقة 120م — 2 غرف — تشطيب كامل — المعادي", desc: "شقة 120 متر، 2 غرف و2 حمام، الدور ثاني، تشطيب كامل. دجلة، قريبة من كورنيش النيل. السعر 4,300,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888635/fursan-aqar/vhbdt06f9k1xkuk1v0re.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888636/fursan-aqar/j8u0yo4n4rztnudokup2.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 11), expiresAt: new Date(now + DAY * 19), pkgDays: 30 },
+    { id: "p11", officeId: "alnokhba", ref: "NK-111", type: "شقة", purpose: "للبيع", price: 2950000, area: 115, rooms: 3, baths: 1, floor: "أرضي", finish: "تشطيب كامل", gov: "القاهرة", district: "جسر السويس", country: "مصر", lat: 30.135, lng: 31.36, views: 33, title: "شقة 115م — 3 غرف — تشطيب كامل — جسر السويس", desc: "شقة 115 متر، 3 غرف و1 حمام، الدور أرضي، تشطيب كامل. مدخل خاص وحديقة صغيرة، قريبة من منتجع النخيل. السعر 2,950,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888637/fursan-aqar/uclygetgqf5w06m73jrp.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888637/fursan-aqar/c7tedrs5zeta4bgg0ani.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 12), expiresAt: new Date(now + DAY * 18), pkgDays: 30 },
+    { id: "p12", officeId: "alaseel", ref: "AS-112", type: "شقة", purpose: "للبيع", price: 2450000, area: 100, rooms: 2, baths: 1, floor: "ثالث", finish: "تشطيب كامل", gov: "القاهرة", district: "السلام", country: "مصر", lat: 30.154, lng: 31.36, views: 40, title: "شقة 100م — 2 غرف — تشطيب كامل — السلام", desc: "شقة 100 متر، 2 غرف و1 حمام، الدور ثالث، تشطيب كامل. الحي العاشر، شارع هادي وخدمات كاملة. السعر 2,450,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888638/fursan-aqar/tg7gckkihf2ltgubw9sh.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888639/fursan-aqar/b8dgay03nvucnhoro1ha.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 13), expiresAt: new Date(now + DAY * 17), pkgDays: 30 },
+    { id: "p13", officeId: "dar-sharq", ref: "DA-113", type: "شقة", purpose: "للبيع", price: 3600000, area: 135, rooms: 3, baths: 2, floor: "رابع", finish: "سوبر لوكس", gov: "القاهرة", district: "قباء", country: "مصر", lat: 30.12, lng: 31.34, views: 7, title: "شقة 135م — 3 غرف — سوبر لوكس — قباء", desc: "شقة 135 متر، 3 غرف و2 حمام، الدور رابع، سوبر لوكس. قريبة من ميدان قباء، تشطيب حديث. السعر 3,600,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888640/fursan-aqar/avlrsdjlkmc9kxaa46wj.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888641/fursan-aqar/rgyqnxrdydfigibaxcdd.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 14), expiresAt: new Date(now + DAY * 16), pkgDays: 30 },
+    { id: "p14", officeId: "beit-shorouk", ref: "BE-114", type: "شقة", purpose: "للبيع", price: 8900000, area: 170, rooms: 3, baths: 3, floor: "ثاني", finish: "سوبر لوكس", gov: "القاهرة", district: "التجمع الأول", country: "مصر", lat: 30.04, lng: 31.47, views: 14, title: "شقة 170م — 3 غرف — سوبر لوكس — التجمع الأول", desc: "شقة 170 متر، 3 غرف و3 حمام، الدور ثاني، سوبر لوكس. بانوراما على اللاجون، تشطيب الترا لوكس. السعر 8,900,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888642/fursan-aqar/zjfdg5ajvcf8gbpxdbs0.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888642/fursan-aqar/plqeobjyq7ok2gwleghu.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 15), expiresAt: new Date(now + DAY * 15), pkgDays: 30 },
+    { id: "p15", officeId: "alruwad", ref: "RW-115", type: "شقة", purpose: "للبيع", price: 9800000, area: 175, rooms: 3, baths: 2, floor: "سادس", finish: "نصف تشطيب", gov: "القاهرة", district: "العاصمة الإدارية", country: "مصر", lat: 30.01, lng: 31.74, views: 21, title: "شقة 175م — 3 غرف — نصف تشطيب — العاصمة الإدارية", desc: "شقة 175 متر، 3 غرف و2 حمام، الدور سادس، نصف تشطيب. الحي السكني الثالث، استلام فوري. السعر 9,800,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888643/fursan-aqar/gkqhxok6djvfgdbon6rr.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888644/fursan-aqar/mrpsoe6w1bkcdtbdkz6x.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 16), expiresAt: new Date(now + DAY * 14), pkgDays: 30 },
+    { id: "p16", officeId: "almayar", ref: "PR-116", type: "شقة", purpose: "للبيع", price: 6900000, area: 150, rooms: 3, baths: 2, floor: "أول", finish: "تشطيب كامل", gov: "الجيزة", district: "الشيخ زايد", country: "مصر", lat: 30.01, lng: 30.97, views: 28, title: "شقة 150م — 3 غرف — تشطيب كامل — الشيخ زايد", desc: "شقة 150 متر، 3 غرف و2 حمام، الدور أول، تشطيب كامل. الحي الأول، قريبة من مول مصر. السعر 6,900,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888645/fursan-aqar/xxzktq0f7naa0u3hkqg1.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888646/fursan-aqar/dqwtx7vj93pngh0c6gij.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 17), expiresAt: new Date(now + DAY * 13), pkgDays: 30 },
+    { id: "p17", officeId: "alnokhba", ref: "NK-117", type: "شقة", purpose: "للبيع", price: 4400000, area: 135, rooms: 3, baths: 2, floor: "ثالث", finish: "سوبر لوكس", gov: "الجيزة", district: "6 أكتوبر", country: "مصر", lat: 29.93, lng: 30.92, views: 35, title: "شقة 135م — 3 غرف — سوبر لوكس — 6 أكتوبر", desc: "شقة 135 متر، 3 غرف و2 حمام، الدور ثالث، سوبر لوكس. الحي الثامن، جاهزة للسكن. السعر 4,400,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888646/fursan-aqar/i2vtppjxkkrtiqyydryl.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888647/fursan-aqar/ux9wtflo9ag1dinygnqj.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 18), expiresAt: new Date(now + DAY * 12), pkgDays: 30 },
+    { id: "p18", officeId: "alaseel", ref: "AS-118", type: "شقة", purpose: "للبيع", price: 3100000, area: 120, rooms: 2, baths: 1, floor: "أرضي", finish: "تشطيب كامل", gov: "الجيزة", district: "حدائق أكتوبر", country: "مصر", lat: 29.94, lng: 30.87, views: 42, title: "شقة 120م — 2 غرف — تشطيب كامل — حدائق أكتوبر", desc: "شقة 120 متر، 2 غرف و1 حمام، الدور أرضي، تشطيب كامل. بحديقة 30 متر ومدخل مستقل. السعر 3,100,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888648/fursan-aqar/ehuer4yomiaqs7eglkeh.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888649/fursan-aqar/fecasjfunpgnpts6cype.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 19), expiresAt: new Date(now + DAY * 11), pkgDays: 30 },
+    { id: "p19", officeId: "dar-sharq", ref: "DA-119", type: "شقة", purpose: "للبيع", price: 2300000, area: 105, rooms: 2, baths: 1, floor: "خامس", finish: "تشطيب كامل", gov: "الجيزة", district: "الهرم", country: "مصر", lat: 29.99, lng: 31.15, views: 9, title: "شقة 105م — 2 غرف — تشطيب كامل — الهرم", desc: "شقة 105 متر، 2 غرف و1 حمام، الدور خامس، تشطيب كامل. فيصل الرئيسي، قريبة من المترو. السعر 2,300,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888650/fursan-aqar/dyla1daicfrnknzo6tcg.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888651/fursan-aqar/mhiyc0sexaxifqthvgl5.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 2), expiresAt: new Date(now + DAY * 28), pkgDays: 30 },
+    { id: "p20", officeId: "beit-shorouk", ref: "BE-120", type: "شقة", purpose: "للبيع", price: 4100000, area: 140, rooms: 3, baths: 2, floor: "ثاني", finish: "سوبر لوكس", gov: "القاهرة", district: "المقطم", country: "مصر", lat: 30.01, lng: 31.3, views: 16, title: "شقة 140م — 3 غرف — سوبر لوكس — المقطم", desc: "شقة 140 متر، 3 غرف و2 حمام، الدور ثاني، سوبر لوكس. الهضبة الوسطى، فيو على القلعة. السعر 4,100,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888651/fursan-aqar/hhaeslujlxutw1urimac.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888652/fursan-aqar/rapkunvfmyjhicpp98po.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 3), expiresAt: new Date(now + DAY * 27), pkgDays: 30 },
+    { id: "p21", officeId: "alruwad", ref: "RW-121", type: "شقة", purpose: "للبيع", price: 4900000, area: 120, rooms: 3, baths: 2, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "مدينتي", country: "مصر", lat: 30.1102, lng: 31.3605, views: 23, title: "شقة 120م — 3 غرف — تشطيب كامل — مدينتي", desc: "شقة 120 متر، 3 غرف و2 حمام، الدور أول، تشطيب كامل. الحي الثاني، حديقة 25 متر. السعر 4,900,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888653/fursan-aqar/vzacazppvxi7lce0usrl.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888654/fursan-aqar/ltqnulfrrtb4ckecxfgk.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 4), expiresAt: new Date(now + DAY * 26), pkgDays: 30 },
+    { id: "p22", officeId: "almayar", ref: "PR-122", type: "شقة", purpose: "للبيع", price: 3300000, area: 145, rooms: 3, baths: 2, floor: "ثاني", finish: "سوبر لوكس", gov: "القاهرة", district: "بدر", country: "مصر", lat: 30.136, lng: 31.717, views: 30, title: "شقة 145م — 3 غرف — سوبر لوكس — بدر", desc: "شقة 145 متر، 3 غرف و2 حمام، الدور ثاني، سوبر لوكس. الحي الأول، جوار المدارس والخدمات. السعر 3,300,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888655/fursan-aqar/bzy6u50c6ruxszmtuton.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888656/fursan-aqar/jhvxmgcau7to0x1loq0h.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 5), expiresAt: new Date(now + DAY * 25), pkgDays: 30 },
+    { id: "p23", officeId: "alnokhba", ref: "NK-123", type: "شقة", purpose: "للبيع", price: 4200000, area: 130, rooms: 2, baths: 2, floor: "رابع", finish: "تشطيب كامل", gov: "القاهرة", district: "الشروق", country: "مصر", lat: 30.1891, lng: 31.4365, views: 37, title: "شقة 130م — 2 غرف — تشطيب كامل — الشروق", desc: "شقة 130 متر، 2 غرف و2 حمام، الدور رابع، تشطيب كامل. الحي الثالث، أسانسير وجراج. السعر 4,200,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888657/fursan-aqar/ejjul9uw3klomud5r0lf.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888657/fursan-aqar/djsccod5whsaiuv0i5zv.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 6), expiresAt: new Date(now + DAY * 24), pkgDays: 30 },
+    { id: "p24", officeId: "alaseel", ref: "AS-124", type: "شقة", purpose: "للبيع", price: 5100000, area: 160, rooms: 3, baths: 2, floor: "أول", finish: "سوبر لوكس", gov: "القليوبية", district: "العبور", country: "مصر", lat: 30.228, lng: 31.472, views: 4, title: "شقة 160م — 3 غرف — سوبر لوكس — العبور", desc: "شقة 160 متر، 3 غرف و2 حمام، الدور أول، سوبر لوكس. الحي السابع، تشطيب حديث وموقع هادي. السعر 5,100,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888658/fursan-aqar/vwqushy1wox0bxv6jzni.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888659/fursan-aqar/czcmj42lts17u1xsuahp.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 7), expiresAt: new Date(now + DAY * 23), pkgDays: 30 },
+    { id: "p25", officeId: "dar-sharq", ref: "DA-125", type: "شقة", purpose: "للبيع", price: 9500000, area: 160, rooms: 3, baths: 2, floor: "ثالث", finish: "سوبر لوكس", gov: "القاهرة", district: "التجمع الخامس", country: "مصر", lat: 30.0086, lng: 31.4913, views: 11, title: "شقة 160م — 3 غرف — سوبر لوكس — التجمع الخامس", desc: "شقة 160 متر، 3 غرف و2 حمام، الدور ثالث، سوبر لوكس. الحي الأول، قريبة من مول كايرو فستيفال. السعر 9,500,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888660/fursan-aqar/jk8givf26h7ptcq4ibhz.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888661/fursan-aqar/iyjo5nzw5syn5yqofug0.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 8), expiresAt: new Date(now + DAY * 22), pkgDays: 30 },
+    { id: "p26", officeId: "beit-shorouk", ref: "BE-126", type: "شقة", purpose: "للبيع", price: 9200000, area: 200, rooms: 4, baths: 3, floor: "خامس", finish: "سوبر لوكس", gov: "القاهرة", district: "مدينتي", country: "مصر", lat: 30.1102, lng: 31.3605, views: 18, title: "شقة 200م — 4 غرف — سوبر لوكس — مدينتي", desc: "شقة 200 متر، 4 غرف و3 حمام، الدور خامس، سوبر لوكس. دوبلكس بحديقة 60 متر، تشطيب فاخر. السعر 9,200,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888662/fursan-aqar/xpmikp5nirawpiwfp6rv.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888662/fursan-aqar/sw6gyvabvg3r5spjm0ia.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 9), expiresAt: new Date(now + DAY * 21), pkgDays: 30 },
+    { id: "p27", officeId: "alruwad", ref: "RW-127", type: "شقة", purpose: "للبيع", price: 6800000, area: 150, rooms: 3, baths: 2, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "مصر الجديدة", country: "مصر", lat: 30.091, lng: 31.33, views: 25, title: "شقة 150م — 3 غرف — تشطيب كامل — مصر الجديدة", desc: "شقة 150 متر، 3 غرف و2 حمام، الدور أول، تشطيب كامل. هليوبوليس، شارع رئيسي وخدمات. السعر 6,800,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888663/fursan-aqar/lcdycw3as0rtgdxhrrpt.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888664/fursan-aqar/g1bheciebyrliswtuirr.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 10), expiresAt: new Date(now + DAY * 20), pkgDays: 30 },
+    { id: "p28", officeId: "almayar", ref: "PR-128", type: "شقة", purpose: "للبيع", price: 3600000, area: 95, rooms: 2, baths: 1, floor: "ثالث", finish: "تشطيب كامل", gov: "القاهرة", district: "النزهة", country: "مصر", lat: 30.1015, lng: 31.352, views: 32, title: "شقة 95م — 2 غرف — تشطيب كامل — النزهة", desc: "شقة 95 متر، 2 غرف و1 حمام، الدور ثالث، تشطيب كامل. شيراتون، مناسبة لأول سكن. السعر 3,600,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888665/fursan-aqar/hmydfqjale3lxzobohts.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888666/fursan-aqar/viqwummssfdlrkjlgj7d.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 11), expiresAt: new Date(now + DAY * 19), pkgDays: 30 },
+    { id: "p29", officeId: "alnokhba", ref: "NK-129", type: "شقة", purpose: "للبيع", price: 2550000, area: 105, rooms: 2, baths: 1, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "النهضة", country: "مصر", lat: 30.1295, lng: 31.333, views: 39, title: "شقة 105م — 2 غرف — تشطيب كامل — النهضة", desc: "شقة 105 متر، 2 غرف و1 حمام، الدور أول، تشطيب كامل. بلوك 26، قريبة من مكتب الفرسان. السعر 2,550,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888667/fursan-aqar/gvs8crkg59obapceqnbv.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888667/fursan-aqar/gx02bka8c4rk8d1y5mga.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 12), expiresAt: new Date(now + DAY * 18), pkgDays: 30 },
+    { id: "p30", officeId: "alaseel", ref: "AS-130", type: "شقة", purpose: "للبيع", price: 7200000, area: 185, rooms: 4, baths: 2, floor: "رابع", finish: "سوبر لوكس", gov: "القاهرة", district: "مدينة نصر", country: "مصر", lat: 30.06, lng: 31.34, views: 6, title: "شقة 185م — 4 غرف — سوبر لوكس — مدينة نصر", desc: "شقة 185 متر، 4 غرف و2 حمام، الدور رابع، سوبر لوكس. الحي السابع، تشطيب جديد. السعر 7,200,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888668/fursan-aqar/ehbetmanbonlpmt2sthu.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888669/fursan-aqar/tiscbrpuivcajcrbzkzl.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 13), expiresAt: new Date(now + DAY * 17), pkgDays: 30 },
+    { id: "p31", officeId: "dar-sharq", ref: "DA-131", type: "شقة", purpose: "للبيع", price: 2100000, area: 90, rooms: 2, baths: 1, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "جسر السويس", country: "مصر", lat: 30.135, lng: 31.36, views: 13, title: "شقة 90م — 2 غرف — تشطيب كامل — جسر السويس", desc: "شقة 90 متر، 2 غرف و1 حمام، الدور ثاني، تشطيب كامل. قريبة من شارع الأربعين، مواصلات سهلة. السعر 2,100,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888670/fursan-aqar/gaz1ankfwtp1kushufxe.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888671/fursan-aqar/gbyyxhuwcrcztvnbc0xx.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 14), expiresAt: new Date(now + DAY * 16), pkgDays: 30 },
+    { id: "p32", officeId: "beit-shorouk", ref: "BE-132", type: "شقة", purpose: "للبيع", price: 3200000, area: 125, rooms: 3, baths: 2, floor: "خامس", finish: "سوبر لوكس", gov: "القاهرة", district: "السلام", country: "مصر", lat: 30.154, lng: 31.36, views: 20, title: "شقة 125م — 3 غرف — سوبر لوكس — السلام", desc: "شقة 125 متر، 3 غرف و2 حمام، الدور خامس، سوبر لوكس. الحي التاسع، فيو مفتوح. السعر 3,200,000 جنيه.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888672/fursan-aqar/ywgapzz2v28npnkacxtq.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888672/fursan-aqar/grecsaari8duyc4bevoh.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 15), expiresAt: new Date(now + DAY * 15), pkgDays: 30 },
+    { id: "p33", officeId: "alruwad", ref: "RW-133", type: "شقة", purpose: "للإيجار", price: 26000, area: 140, rooms: 3, baths: 2, floor: "أول", finish: "مفروش بالكامل", gov: "القاهرة", district: "التجمع الخامس", country: "مصر", lat: 30.0086, lng: 31.4913, views: 27, title: "شقة 140م — 3 غرف — للإيجار — التجمع الخامس", desc: "شقة 140 متر، 3 غرف و2 حمام، الدور أول، مفروش بالكامل. إيجار سنوي مفروش، تكييفات وأجهزة. الإيجار 26,000 جنيه شهرياً.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888673/fursan-aqar/rjpkokvekqq3rkkcrxlu.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888674/fursan-aqar/dyqxssdsjzkgqen3izyj.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 16), expiresAt: new Date(now + DAY * 14), pkgDays: 30 },
+    { id: "p34", officeId: "almayar", ref: "PR-134", type: "شقة", purpose: "للإيجار", price: 22000, area: 130, rooms: 3, baths: 2, floor: "ثالث", finish: "مفروش بالكامل", gov: "القاهرة", district: "مدينتي", country: "مصر", lat: 30.1102, lng: 31.3605, views: 34, title: "شقة 130م — 3 غرف — للإيجار — مدينتي", desc: "شقة 130 متر، 3 غرف و2 حمام، الدور ثالث، مفروش بالكامل. سكن عائلي، قريبة من مول مدينتي. الإيجار 22,000 جنيه شهرياً.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888675/fursan-aqar/nptqwkumotjtadnzh6sn.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888676/fursan-aqar/cm9xkn6vnjz4liclh86e.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 17), expiresAt: new Date(now + DAY * 13), pkgDays: 30 },
+    { id: "p35", officeId: "alnokhba", ref: "NK-135", type: "شقة", purpose: "للإيجار", price: 15000, area: 110, rooms: 2, baths: 1, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "مصر الجديدة", country: "مصر", lat: 30.091, lng: 31.33, views: 41, title: "شقة 110م — 2 غرف — للإيجار — مصر الجديدة", desc: "شقة 110 متر، 2 غرف و1 حمام، الدور ثاني، تشطيب كامل. إيجار جديد، قريبة من المترو. الإيجار 15,000 جنيه شهرياً.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888676/fursan-aqar/hoayhum0rqbju3iuy5ew.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888677/fursan-aqar/qansviauo3fuj8oiezv2.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 18), expiresAt: new Date(now + DAY * 12), pkgDays: 30 },
+    { id: "p36", officeId: "alaseel", ref: "AS-136", type: "شقة", purpose: "للإيجار", price: 18000, area: 160, rooms: 3, baths: 2, floor: "أول", finish: "سوبر لوكس", gov: "القاهرة", district: "الشروق", country: "مصر", lat: 30.1891, lng: 31.4365, views: 8, title: "شقة 160م — 3 غرف — للإيجار — الشروق", desc: "شقة 160 متر، 3 غرف و2 حمام، الدور أول، سوبر لوكس. إيجار لسكن عائلي، بحديقة. الإيجار 18,000 جنيه شهرياً.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888678/fursan-aqar/mjdpx40qliqc8gdkan5f.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888680/fursan-aqar/wktig9gie0verg1vz7y4.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 19), expiresAt: new Date(now + DAY * 11), pkgDays: 30 },
+    { id: "p37", officeId: "dar-sharq", ref: "DA-137", type: "شقة", purpose: "للإيجار", price: 17000, area: 140, rooms: 3, baths: 2, floor: "رابع", finish: "تشطيب كامل", gov: "القاهرة", district: "النزهة", country: "مصر", lat: 30.1015, lng: 31.352, views: 15, title: "شقة 140م — 3 غرف — للإيجار — النزهة", desc: "شقة 140 متر، 3 غرف و2 حمام، الدور رابع، تشطيب كامل. قريبة من ميدان الساعة. الإيجار 17,000 جنيه شهرياً.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888681/fursan-aqar/vxufqna0ha3onrqngpkr.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888681/fursan-aqar/qwt4eqnrpv6cy3mnvcrw.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 2), expiresAt: new Date(now + DAY * 28), pkgDays: 30 },
+    { id: "p38", officeId: "beit-shorouk", ref: "BE-138", type: "شقة", purpose: "للإيجار", price: 9500, area: 100, rooms: 2, baths: 1, floor: "ثالث", finish: "تشطيب كامل", gov: "القليوبية", district: "العبور", country: "مصر", lat: 30.228, lng: 31.472, views: 22, title: "شقة 100م — 2 غرف — للإيجار — العبور", desc: "شقة 100 متر، 2 غرف و1 حمام، الدور ثالث، تشطيب كامل. إيجار اقتصادي، موقع هادي. الإيجار 9,500 جنيه شهرياً.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888682/fursan-aqar/czqsw6vcofros3j8ogor.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888683/fursan-aqar/fxh0t6zi3qbumvkaeqze.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 3), expiresAt: new Date(now + DAY * 27), pkgDays: 30 },
+    { id: "p39", officeId: "alruwad", ref: "RW-139", type: "شقة", purpose: "للإيجار", price: 11000, area: 120, rooms: 3, baths: 2, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "بدر", country: "مصر", lat: 30.136, lng: 31.717, views: 29, title: "شقة 120م — 3 غرف — للإيجار — بدر", desc: "شقة 120 متر، 3 غرف و2 حمام، الدور ثاني، تشطيب كامل. إيجار عائلي، جوار الخدمات. الإيجار 11,000 جنيه شهرياً.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888684/fursan-aqar/bf49pd1snfih7bxzm0dy.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888685/fursan-aqar/pdehjwhwd9mqg6af01mb.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 4), expiresAt: new Date(now + DAY * 26), pkgDays: 30 },
+    { id: "p40", officeId: "almayar", ref: "PR-140", type: "شقة", purpose: "للإيجار", price: 24000, area: 150, rooms: 3, baths: 2, floor: "خامس", finish: "سوبر لوكس", gov: "القاهرة", district: "المعادي", country: "مصر", lat: 29.96, lng: 31.26, views: 36, title: "شقة 150م — 3 غرف — للإيجار — المعادي", desc: "شقة 150 متر، 3 غرف و2 حمام، الدور خامس، سوبر لوكس. إيجار مفروش، فيو على النيل. الإيجار 24,000 جنيه شهرياً.", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888686/fursan-aqar/sxpejxnqzvsxklt1roa6.jpg", w: 1200, h: 800 }, { url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888686/fursan-aqar/gm1hz4ljamyd2hvjdkb1.jpg", w: 1200, h: 800 }], status: "published", officeStatus: "active", ownerType: "office", publishedAt: new Date(now - DAY * 5), expiresAt: new Date(now + DAY * 25), pkgDays: 30 }
   ];
 
-  /* بياناتي — طلبات مشتريين وعقارات المكتب (بتغذّي شاشة المطابقة) */
   var ITEMS = [
-    { id: "it1", kind: "buyer", name: "محمد عبد الرحمن", phone: "01001234567", wantType: "شقة", gov: "القاهرة", district: "التجمع الخامس", budget: 4000000, area: 120, rooms: 3, status: "talking", notes: "بيدور على شقة ٣ غرف في التجمع، جاهزة للسكن، ومعاينة الأسبوع ده.", followAt: new Date(now + DAY * 2), createdAt: new Date(now - DAY * 6) },
-    { id: "it2", kind: "buyer", name: "سارة إبراهيم", phone: "01112345678", wantType: "شقة", gov: "القاهرة", district: "مصر الجديدة", budget: 2500000, area: 90, rooms: 2, status: "private", notes: "ميزانية لحد ٢.٥ مليون، بتفضل الدور الأول أو التاني وقريبة من المترو.", followAt: new Date(now + DAY * 1), createdAt: new Date(now - DAY * 5) },
-    { id: "it3", kind: "buyer", name: "أحمد فتحي", phone: "01223456789", wantType: "فيلا", gov: "القاهرة", district: "الشروق", budget: 9000000, area: 300, rooms: 5, status: "private", notes: "فيلا مستقلة بحديقة، الدفع كاش.", createdAt: new Date(now - DAY * 4) },
-    { id: "it4", kind: "buyer", name: "منى سعيد", phone: "01098765432", wantType: "شقة", gov: "القاهرة", district: "التجمع الخامس", budget: 4300000, area: 150, rooms: 3, status: "private", notes: "بتدور على شقة كبيرة في التجمع، تفضّل تشطيب كامل.", followAt: new Date(now + DAY * 4), createdAt: new Date(now - DAY * 3) },
-    { id: "it5", kind: "buyer", name: "خالد مصطفى", phone: "01555667788", wantType: "مكتب", gov: "القاهرة", district: "العبور", budget: 14000, area: 70, rooms: 2, status: "private", notes: "مكتب إداري للإيجار، مهم موقف سيارات وأسانسير.", createdAt: new Date(now - DAY * 2) },
-    { id: "it6", kind: "buyer", name: "هدى كامل", phone: "01011223344", wantType: "شقة", gov: "القاهرة", district: "بدر", budget: 2500000, area: 95, rooms: 2, status: "private", notes: "شقة في بدر، تفضّل حديقة أو دور أرضي.", createdAt: new Date(now - DAY) },
-    { id: "it13", kind: "buyer", name: "ياسمين عادل", phone: "01033445566", wantType: "شقة مفروشة", gov: "القاهرة", district: "التجمع الخامس", budget: 24000, area: 130, rooms: 3, status: "private", notes: "إيجار مفروش لسنة، مهم التكييفات والفرش الجديد.", followAt: new Date(now + DAY * 3), createdAt: new Date(now - 7200000 * 20) },
-    { id: "it14", kind: "buyer", name: "عمرو الشريف", phone: "01077665544", wantType: "دوبلكس", gov: "القاهرة", district: "مدينتي", budget: 5800000, area: 210, rooms: 4, status: "private", notes: "دوبلكس بحديقة في مدينتي، الدفع على قسطين.", createdAt: new Date(now - 7200000 * 30) },
-    { id: "it15", kind: "buyer", name: "ريم فؤاد", phone: "01288990011", wantType: "شقة", gov: "القاهرة", district: "النزهة", budget: 1800000, area: 65, rooms: 1, status: "private", notes: "شقة صغيرة لأول سكن، ميزانية محدودة.", createdAt: new Date(now - 7200000 * 44) },
-    { id: "it7", kind: "property", type: "شقة", purpose: "للبيع", price: 3100000, area: 120, rooms: 3, baths: 2, floor: "ثاني", finish: "تشطيب كامل", gov: "القاهرة", district: "مدينتي", ownerName: "أ. سمير", ownerPhone: "01005554444", status: "private", images: img(PH.flat), createdAt: new Date(now - DAY * 8) },
-    { id: "it8", kind: "property", type: "شقة", purpose: "للبيع", price: 2400000, area: 100, rooms: 2, baths: 1, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "مصر الجديدة", ownerName: "أ. نادية", ownerPhone: "01006667777", status: "private", images: img(PH.apt2), createdAt: new Date(now - DAY * 7) },
-    { id: "it9", kind: "property", type: "فيلا", purpose: "للبيع", price: 8700000, area: 300, rooms: 5, baths: 4, gov: "القاهرة", district: "الشروق", ownerName: "م. طارق", ownerPhone: "01007778888", status: "private", images: img(PH.villa), createdAt: new Date(now - DAY * 6) },
-    { id: "it10", kind: "property", type: "شقة", purpose: "للبيع", price: 3950000, area: 140, rooms: 3, baths: 2, floor: "رابع", finish: "سوبر لوكس", gov: "القاهرة", district: "التجمع الخامس", ownerName: "أ. هشام", ownerPhone: "01008889999", status: "private", images: img(PH.furn), createdAt: new Date(now - DAY * 5) },
-    { id: "it11", kind: "property", type: "مكتب", purpose: "للبيع", price: 1950000, area: 80, rooms: 2, baths: 1, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "العبور", ownerName: "أ. رامي", ownerPhone: "01009990000", status: "private", images: img(PH.office), createdAt: new Date(now - DAY * 4) },
-    { id: "it12", kind: "property", type: "شقة", purpose: "للبيع", price: 2950000, area: 110, rooms: 3, baths: 2, floor: "أرضي", finish: "نصف تشطيب", gov: "القاهرة", district: "مدينتي", ownerName: "أ. سامي", ownerPhone: "01003332222", status: "private", images: img(PH.flat), createdAt: new Date(now - DAY * 3) }
+    { id: "it1", kind: "buyer", name: "محمد عبد الرحمن", phone: "01001234567", wantType: "شقة", gov: "القاهرة", district: "مدينتي", budget: 8000000, area: 160, rooms: 3, status: "talking", notes: "بيدور على شقة ٣ غرف في مدينتي، جاهزة للسكن، ومعاينة الأسبوع ده.", createdAt: new Date(now - DAY * 6), followAt: new Date(now + DAY * 2) },
+    { id: "it2", kind: "buyer", name: "سارة إبراهيم", phone: "01112345678", wantType: "شقة", gov: "القاهرة", district: "النزهة", budget: 4000000, area: 100, rooms: 2, status: "private", notes: "ميزانية لحد ٤ مليون، بتفضل الدور الأول أو التاني وقريبة من الخدمات.", createdAt: new Date(now - DAY * 5), followAt: new Date(now + DAY * 1) },
+    { id: "it3", kind: "buyer", name: "أحمد فتحي", phone: "01223456789", wantType: "شقة", gov: "القاهرة", district: "الشروق", budget: 5500000, area: 150, rooms: 3, status: "private", notes: "شقة ٣ غرف في الشروق، الدفع كاش.", createdAt: new Date(now - DAY * 4) },
+    { id: "it4", kind: "buyer", name: "منى سعيد", phone: "01098765432", wantType: "شقة", gov: "القاهرة", district: "التجمع الخامس", budget: 12000000, area: 180, rooms: 4, status: "private", notes: "بتدور على شقة كبيرة في التجمع، تفضّل تشطيب كامل.", createdAt: new Date(now - DAY * 3), followAt: new Date(now + DAY * 4) },
+    { id: "it5", kind: "buyer", name: "خالد مصطفى", phone: "01555667788", wantType: "شقة", gov: "القليوبية", district: "العبور", budget: 5000000, area: 150, rooms: 3, status: "private", notes: "شقة في العبور، مهم أسانسير وموقف.", createdAt: new Date(now - DAY * 2) },
+    { id: "it6", kind: "buyer", name: "هدى كامل", phone: "01011223344", wantType: "شقة", gov: "القاهرة", district: "بدر", budget: 3000000, area: 110, rooms: 2, status: "private", notes: "شقة في بدر، تفضّل حديقة أو دور أرضي.", createdAt: new Date(now - DAY * 1) },
+    { id: "it7", kind: "buyer", name: "ياسمين عادل", phone: "01033445566", wantType: "شقة", gov: "القاهرة", district: "مدينتي", budget: 25000, area: 140, rooms: 3, status: "private", notes: "إيجار مفروش لسنة، مهم التكييفات والفرش الجديد.", createdAt: new Date(now - DAY * 1), followAt: new Date(now + DAY * 3) },
+    { id: "it8", kind: "buyer", name: "عمرو الشريف", phone: "01077665544", wantType: "شقة", gov: "القاهرة", district: "مصر الجديدة", budget: 6000000, area: 130, rooms: 3, status: "private", notes: "شقة في مصر الجديدة، الدفع على قسطين.", createdAt: new Date(now - DAY * 1) },
+    { id: "itp1", kind: "property", type: "شقة", purpose: "للبيع", price: 3400000, area: 130, rooms: 3, baths: 2, floor: "ثاني", finish: "سوبر لوكس", gov: "القاهرة", district: "النهضة", ownerName: "أ. سمير", ownerPhone: "01005554444", status: "private", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888624/fursan-aqar/k5z7blsjyroyrq9l3e0z.jpg", w: 1200, h: 800 }], createdAt: new Date(now - DAY * 8) },
+    { id: "itp2", kind: "property", type: "شقة", purpose: "للبيع", price: 5200000, area: 150, rooms: 3, baths: 2, floor: "أول", finish: "تشطيب كامل", gov: "القاهرة", district: "الشروق", ownerName: "أ. نادية", ownerPhone: "01006667777", status: "private", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888625/fursan-aqar/dmx1b2wvelewonrlf3j7.jpg", w: 1200, h: 800 }], createdAt: new Date(now - DAY * 7) },
+    { id: "itp3", kind: "property", type: "شقة", purpose: "للبيع", price: 7800000, area: 165, rooms: 3, baths: 2, floor: "ثالث", finish: "سوبر لوكس", gov: "القاهرة", district: "مدينتي", ownerName: "م. طارق", ownerPhone: "01007778888", status: "private", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888620/fursan-aqar/ctru3uz5ajhixvbiyjmn.jpg", w: 1200, h: 800 }], createdAt: new Date(now - DAY * 6) },
+    { id: "itp4", kind: "property", type: "شقة", purpose: "للإيجار", price: 22000, area: 130, rooms: 3, baths: 2, floor: "ثالث", finish: "مفروش بالكامل", gov: "القاهرة", district: "مدينتي", ownerName: "أ. هشام", ownerPhone: "01008889999", status: "private", images: [{ url: "https://res.cloudinary.com/dx46sffd/image/upload/v1798888675/fursan-aqar/nptqwkumotjtadnzh6sn.jpg", w: 1200, h: 800 }], createdAt: new Date(now - DAY * 5) }
   ];
 
-  /* طلبات «أنا مهتم» اللي الأدمن وزّعها على المكتب */
   var LEADS = [
-    { id: "ld1", name: "إسلام محمود", phone: "01012345678", budget: "حتى ٣.٥ مليون", area: "مدينتي", viewAt: "بعد بكرة الصبح", propId: "d1", propRef: "FR-101", propTitle: "شقة 120م — 3 غرف — مدينتي", officeId: "demo-1", officeName: "مكتب الفرسان العقاري", status: "جديد", assignedTo: "demo-1", assignedAt: new Date(now - 3600000 * 5), createdAt: new Date(now - 3600000 * 6) },
-    { id: "ld2", name: "نورا حسن", phone: "01123456789", budget: "حتى ٢.٦ مليون", area: "مصر الجديدة", viewAt: "السبت العصر", propId: "d4", propRef: "FR-104", propTitle: "شقة 95م — مصر الجديدة", officeId: "demo-1", officeName: "مكتب الفرسان العقاري", status: "جديد", assignedTo: "demo-1", assignedAt: new Date(now - 3600000 * 26), createdAt: new Date(now - 3600000 * 27) },
-    { id: "ld3", name: "مصطفى عادل", phone: "01234567890", budget: "حتى ٩ مليون", area: "الشروق", viewAt: "الجمعة", propId: "d2", propRef: "FR-102", propTitle: "فيلا 300م — كمبوند الشروق", officeId: "demo-1", officeName: "مكتب الفرسان العقاري", status: "تم التواصل", assignedTo: "demo-1", assignedAt: new Date(now - 3600000 * 52), createdAt: new Date(now - 3600000 * 53) },
-    { id: "ld4", name: "ريم فؤاد", phone: "01567890123", budget: "إيجار لحد ٢٠ ألف", area: "مدينتي", viewAt: "الأسبوع الجاي", propId: "d3", propRef: "FR-103", propTitle: "محل 45م — مدينتي", officeId: "demo-1", officeName: "مكتب الفرسان العقاري", status: "جديد", assignedTo: "demo-1", assignedAt: new Date(now - 3600000 * 70), createdAt: new Date(now - 3600000 * 72) },
-    { id: "ld5", name: "عمرو الشريف", phone: "01098765000", budget: "حتى ٤.٥ مليون", area: "التجمع الخامس", viewAt: "مش محدد", propId: "d5", propRef: "FR-105", propTitle: "شقة 150م — التجمع الخامس", officeId: "demo-1", officeName: "مكتب الفرسان العقاري", status: "جديد", assignedTo: "demo-1", assignedAt: new Date(now - 3600000 * 96), createdAt: new Date(now - 3600000 * 98) }
+    { id: "ld1", name: "إسلام محمود", phone: "01012345678", budget: "حتى ٨ مليون", area: "مدينتي", viewAt: "بعد بكرة الصبح", propId: "p1", propRef: "AL-101", propTitle: "شقة 165م — 3 غرف — سوبر لوكس — مدينتي", officeId: "al-fursan", officeName: "الفرسان للعقارات", status: "جديد", assignedTo: "al-fursan", assignedAt: new Date(now - 3600000 * 5), createdAt: new Date(now - 3600000 * 6) },
+    { id: "ld2", name: "نورا حسن", phone: "01123456789", budget: "حتى ٥.٥ مليون", area: "الشروق", viewAt: "السبت العصر", propId: "p4", propRef: "AL-104", propTitle: "شقة 150م — 3 غرف — تشطيب كامل — الشروق", officeId: "al-fursan", officeName: "الفرسان للعقارات", status: "جديد", assignedTo: "al-fursan", assignedAt: new Date(now - 3600000 * 26), createdAt: new Date(now - 3600000 * 27) },
+    { id: "ld3", name: "مصطفى عادل", phone: "01234567890", budget: "حتى ١٢ مليون", area: "التجمع الخامس", viewAt: "الجمعة", propId: "p2", propRef: "AL-102", propTitle: "شقة 185م — 4 غرف — تشطيب كامل — التجمع الخامس", officeId: "al-fursan", officeName: "الفرسان للعقارات", status: "تم التواصل", assignedTo: "al-fursan", assignedAt: new Date(now - 3600000 * 52), createdAt: new Date(now - 3600000 * 53) },
+    { id: "ld4", name: "ريم فؤاد", phone: "01567890123", budget: "إيجار لحد ٢٥ ألف", area: "مدينتي", viewAt: "الأسبوع الجاي", propId: "p3", propRef: "AL-103", propTitle: "شقة 130م — 3 غرف — سوبر لوكس — النهضة", officeId: "al-fursan", officeName: "الفرسان للعقارات", status: "جديد", assignedTo: "al-fursan", assignedAt: new Date(now - 3600000 * 70), createdAt: new Date(now - 3600000 * 71) }
   ];
 
   var CREDITS = [
-    { id: "cb1", officeId: "demo-1", n: 18, days: 30, exp: now + DAY * 60, note: "باقة بلَس — 20 إعلان" },
-    { id: "nh1", officeId: "demo-2", n: 8, days: 30, exp: now + DAY * 45, note: "هدية" },
-    { id: "sh1", officeId: "demo-3", n: 6, days: 30, exp: now + DAY * 50, note: "باقة برو" },
-    { id: "pr1", officeId: "demo-4", n: 0, days: 30, exp: now + DAY * 20, note: "مجاني" },
-    { id: "as1", officeId: "demo-5", n: 4, days: 30, exp: now + DAY * 30, note: "باقة أساسي" }
+    { id: "cb1", officeId: "al-fursan", n: 20, days: 30, exp: now + DAY * 60, note: "باقة بلَس — 20 إعلان" },
+    { id: "cb2", officeId: "alnokhba", n: 6, days: 30, exp: now + DAY * 45, note: "باقة أساسي" }
   ];
 
   var ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2660,6 +2731,8 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   }
 
   window.DB = {
+    creditImgLimit: function () { return Promise.resolve(12); },
+    grantFreeBatch: function () { return Promise.resolve(false); },
     /* ---------- المكاتب ---------- */
     getOffice: function (uid) {
       var o = officeOf(uid);
@@ -2965,6 +3038,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 /* تطبيق المكتب — إدارة عقارات المكتب (بيانات على السيرفر) */
 (function () {
   var esc = UI.esc, money = UI.money, el = UI.el;
+  /* حدود حساب الفرد — جاية من طبقة البيانات (بلوك تاني) عن طريق window */
+  var FREE_ADS = (window.FREE_LIMITS || {}).ads, FREE_DAYS = (window.FREE_LIMITS || {}).days,
+      FREE_VALID_DAYS = (window.FREE_LIMITS || {}).validDays, FREE_BATCH_ID = (window.FREE_LIMITS || {}).batchId;
+  /* اشتراك المكتب — الدوال في بلوك طبقة البيانات، فبنقراها من window */
+  var isOfficeAcc = (window.FURSAN_SUB || {}).isOfficeAcc,
+      subActive = (window.FURSAN_SUB || {}).subActive,
+      subUntilMs = (window.FURSAN_SUB || {}).subUntilMs;
   var S = {
     billing: (new URLSearchParams(location.search).get("billing") === "yearly") ? "yearly" : "monthly",
     uid: null,
@@ -2987,8 +3067,15 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     map: null,
     pickMap: null,
     pickMarker: null,
+    imgLimit: 5,
     loc: { level: "", q: "" }
   };
+
+  /* حد الصور للعقار الواحد حسب الباقة الحالية */
+  function imgLimit() {
+    var v = Number(S.imgLimit) || 5;
+    return Math.min(Math.max(v, 1), IMAGES.maxCount);
+  }
 
   var ICONS = {
     home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>',
@@ -3019,6 +3106,78 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         ? '<button class="iconbtn" style="margin-inline-start:0;margin-inline-end:auto" onclick="O.back()" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
         : '<div class="logo hlogo"><img src="assets/img/logo-clear.png" alt="الفرسان"></div>') +
       '<div class="brand"><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div></div></div>";
+  }
+
+
+  /* ================= محادثات «أنا مهتم» ================= */
+  function chatsOfficeView() {
+    el("app").innerHTML = header("المحادثات", "عملاء مهتمين بإعلاناتك") +
+      '<div class="wrap"><div id="chatList"><div class="note">بيحمّل المحادثات…</div></div></div>' + bottomNav("account");
+    document.body.className = "hasnav";
+    window.FB.db.collection("chats").where("officeId", "==", S.uid).orderBy("lastAt", "desc").limit(100).get()
+      .then(function (q) {
+        var box = el("chatList");
+        if (!q.size) { box.innerHTML = '<div class="empty"><b>مفيش محادثات لسه</b><span>لما حد يدوس «أنا مهتم» على إعلان من إعلاناتك، المحادثة هتظهر هنا.</span></div>'; return; }
+        box.innerHTML = q.docs.map(function (d) {
+          var v = d.data() || {};
+          return '<div class="ocard" style="cursor:pointer" onclick="O.openRoom(\'' + d.id + '\')">' +
+            '<div class="ohead"><b>' + esc(v.buyerName || "عميل") + '</b>' +
+            (v.unreadOwner ? '<span class="chipstatus ok">' + UI.num(v.unreadOwner) + ' جديد</span>' : "") + '</div>' +
+            '<div class="ometa">' + esc(v.propertyTitle || "") + '</div>' +
+            '<div class="ometa">' + esc(v.lastMessage || "—") + '</div>' +
+            '<div class="ometa">' + esc(v.buyerPhone || "") + ' · <a href="https://wa.me/2' + esc(String(v.buyerPhone || "").replace(/^0/, "")) + '" target="_blank" rel="noopener" style="color:#9fe0a8">واتساب العميل</a></div>' +
+            '</div>';
+        }).join("");
+      }).catch(function (e) {
+        var box = el("chatList");
+        if (box) box.innerHTML = '<div class="empty"><b>تعذر تحميل المحادثات</b><span>' + esc(AUTH.arError(e)) + "</span></div>";
+      });
+  }
+
+  function chatRoomView(id) {
+    el("app").innerHTML = header("محادثة", "") + '<div class="wrap"><div id="roomMsgs"><div class="note">بيحمّل…</div></div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px"><input class="tin" id="roomIn" placeholder="اكتب ردك…" maxlength="1000"><button class="btn-gold" style="width:auto;padding:0 18px" onclick="O.sendRoom()">إرسال</button></div>' +
+      "</div>";
+    var ref = window.FB.db.collection("chats").doc(id);
+    window.__room = { id: id, ref: ref };
+    ref.get().then(function (snap) {
+      if (!snap.exists) throw new Error("NOT_FOUND");
+      var v = snap.data() || {};
+      if (v.officeId !== S.uid) throw new Error("PERMISSION_DENIED");
+      if (v.unreadOwner) ref.update({ unreadOwner: 0, updatedAt: window.FB.ts() }).catch(function () {});
+      window.__room.phone = v.buyerPhone || "";
+    }).then(function () {
+      ref.collection("messages").orderBy("at", "asc").limit(200).onSnapshot(function (q) {
+        var box = el("roomMsgs");
+        if (!box) return;
+        if (!q.size) { box.innerHTML = '<div class="note">مفيش رسائل لسه.</div>'; return; }
+        box.innerHTML = q.docs.map(function (d) {
+          var v = d.data() || {};
+          var mine = v.from === "owner";
+          return '<div class="bub ' + (mine ? "me" : "them") + '" style="margin:6px 0">' + esc(v.text || "") + "</div>";
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      }, function () {});
+    }).catch(function (e) {
+      var box = el("roomMsgs");
+      if (box) box.innerHTML = '<div class="note" style="color:#ff9a9a">' + esc(AUTH.arError(e)) + "</div>";
+    });
+  }
+
+  function sendRoom() {
+    var r = window.__room, inp = el("roomIn");
+    if (!r || !inp) return;
+    var text = String(inp.value || "").trim();
+    if (!text) return;
+    inp.value = "";
+    var db = window.FB.db;
+    var mid = db.collection("chats").doc(r.id).collection("messages").doc().id;
+    db.collection("chats").doc(r.id).collection("messages").doc(mid)
+      .set({ from: "owner", text: text.slice(0, 1000), at: window.FB.ts() })
+      .then(function () {
+        return db.collection("chats").doc(r.id).update({ lastMessage: text.slice(0, 120), lastAt: window.FB.ts(), updatedAt: window.FB.ts() });
+      })
+      .catch(function (e) { UI.toast(AUTH.arError(e)); });
   }
 
   function bottomNav(active) {
@@ -3123,7 +3282,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (rows.length ? rows.map(card).join("")
         : '<div class="empty"><b>لسه مفيش عقارات</b>دوس الزر الدهبي تحت وابدأ تنشر أول عقار.</div>') +
       (isIndividual() && S.props.length >= 1
-        ? '<div class="upsell"><b>حساب الأفراد بيسمح بعقار واحد.</b><span>عايز تضيف أكتر؟ اشترك كمكتب.</span>' +
+        ? '<div class="upsell"><b>حساب الفرد بيسمح بـ' + UI.num(FREE_ADS) + ' إعلانات.</b><span>عايز أكتر أو ظهور مميز؟ خد باقة.</span>' +
           '<button class="btn-gold" onclick="location.href=\'login.html?upgrade=1\'">عندك كود تفعيل؟ حوّل لمكتب</button></div>' : "") +
       '<footer class="pf"><b>' + esc(office.name) + "</b><br>الفرسان سيستم</footer>" +
       "</div>";
@@ -3202,9 +3361,6 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       (l.status === "published" ? '<button class="btn-sold" data-id="' + esc(l.id) + '" data-r="' + (l.reserved ? "0" : "1") + '" onclick="O.askReservedEl(this)" style="border-color:#6b5a37;background:#241d0c;color:#e8cf95">' + (l.reserved ? "إلغاء الحجز" : "محجوز") + "</button>" : "") +
       '<button class="btn-del" data-id="' + esc(l.id) + '" onclick="O.askDeleteEl(this)">حذف</button></div>' : "") +
       '<div class="specs">' + specs.map(function (s) { return '<div class="spec"><span>' + s[0] + "</span><b>" + esc(s[1]) + "</b></div>"; }).join("") + "</div>" +
-      ((typeof l.lat === "number" && typeof l.lng === "number")
-        ? '<h3 class="sec">الموقع على الخريطة</h3><div class="dmapbox"><div id="dmap"></div></div>'
-        : "") +
       '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc || "—") + "</p>" +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" data-url="' + esc(shareUrl) + '" data-title="' + esc(l.title) + '" onclick="O.shareEl(this)">مشاركة العقار</button></div>' +
       "</div></div>";
@@ -3269,6 +3425,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (!(UI.cleanNum(d.area) > 0)) problems.push("المساحة");
     if (!d.gov) problems.push("المحافظة");
     if (!d.district) problems.push("المنطقة");
+    if (!(typeof d.lat === "number" && typeof d.lng === "number")) problems.push("الموقع على الخريطة");
     var box = el("perr");
     if (problems.length) { box.innerHTML = "ناقص: " + problems.join(" · "); box.className = "err show"; return; }
     location.hash = "#/new/2";
@@ -3280,11 +3437,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var d = S.draft, imgs = d.images || [];
     var html = header("صور العقار", "خطوة 2 من 2 — صور ونشر", true) +
       '<div class="wrap"><div class="pform">' +
-      '<span class="flabel">الصور (' + imgs.length + "/" + IMAGES.maxCount + ")</span>" +
+      '<span class="flabel">الصور (' + imgs.length + "/" + UI.num(imgLimit()) + ")</span>" +
       '<div class="thumbs" id="thumbs">' + imgs.map(function (im, i) {
         return '<div class="thumb"><img src="' + esc(IMAGES.src(im, 400)) + '" alt=""><button class="x" onclick="O.removeImg(' + i + ')" aria-label="حذف الصورة">×</button></div>';
       }).join("") +
-      (imgs.length < IMAGES.maxCount ? '<label class="upload" id="upl"><input type="file" accept="image/*" multiple hidden onchange="O.addImages(this)"><span>+</span><small>أضف صور</small></label>' : "") +
+      (imgs.length < imgLimit() ? '<label class="upload" id="upl"><input type="file" accept="image/*" multiple hidden onchange="O.addImages(this)"><span>+</span><small>أضف صور</small></label>' : "") +
       "</div>" +
       '<div class="err" id="ierr"></div>' +
       '<span class="flabel">عنوان العقار</span><input class="tin" id="ftitle" placeholder="' + esc(genTitle()) + '" value="' + esc(d.title || "") + '" oninput="O.draft.title=this.value">' +
@@ -3323,7 +3480,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       lat: (typeof d.lat === "number" ? d.lat : null), lng: (typeof d.lng === "number" ? d.lng : null),
       title: (d.title && d.title.trim()) ? d.title.trim().slice(0, 160) : genTitle(),
       desc: (d.desc && d.desc.trim()) ? d.desc.trim().slice(0, 1200) : genDesc(),
-      images: (d.images || []).slice(0, IMAGES.maxCount),
+      images: (d.images || []).slice(0, imgLimit()),
       floor: d.floor || "",
       finish: d.finish || "",
       featured: d.featured === true,
@@ -3363,6 +3520,10 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     }
     p.catch(function (e) {
       if (btn) { btn.disabled = false; btn.textContent = S.editingId ? "حفظ التعديلات" : "نشر العقار"; }
+      if (e && e.message === "SUB_EXPIRED") {
+        UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة وترجع تنشر براحتك.");
+        return;
+      }
       if (e && e.message === "NO_CREDIT") {
         UI.toast("مفيش رصيد إعلانات في حسابك — اشترِ باقة من صفحة الباقات.");
         return;
@@ -3455,12 +3616,14 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
             S.props = list; rebuildDistricts(); render();
             UI.toast("رجع العقار تاني");
           }).catch(function (e) {
+            if (e && e.message === "SUB_EXPIRED") UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة.");
             if (e && e.message === "NO_CREDIT") UI.toast("مفيش رصيد — الاسترجاع كمسودة من غير رصيد، والنشر بيخصم.");
             else if (e && e.message === "FEATURED_LIMIT") UI.toast("وصلت لحد العقارات المميزة في باقتك");
             else UI.toast(AUTH.arError(e));
           });
         });
       }).catch(function (e) {
+        if (e && e.message === "SUB_EXPIRED") UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة.");
         if (e && e.message === "NO_CREDIT") UI.toast("مفيش رصيد إعلانات — اشترِ باقة من صفحة الباقات.");
         else if (e && e.message === "FEATURED_LIMIT") UI.toast("وصلت لحد العقارات المميزة في باقتك");
         else UI.toast(AUTH.arError(e));
@@ -3765,23 +3928,6 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* قواعد المطابقة: نفس النوع · الميزانية ±١٥٪ · المساحة ±٢٠٪ · نفس المنطقة أو منطقة قريبة.
      «مطابق» = الطلب داخل الحدود ونفس المنطقة. «قريب» = داخل حدود أوسع (٤٥٪) أو منطقة تانية في نفس المحافظة. */
-  /* المطابقة بتشوف عقارات المكتب المنشورة + عناصر بياناتي، مش عقارات مكاتب تانية */
-  function propAsItem(p) {
-    return { id: p.id, kind: "property", __prop: true, type: p.type, purpose: p.purpose,
-      price: p.price, area: p.area, rooms: p.rooms, baths: p.baths, gov: p.gov, district: p.district,
-      title: p.title, desc: p.desc, images: p.images || [], status: p.status, publishedPropId: p.id,
-      floor: p.floor, finish: p.finish, lat: p.lat, lng: p.lng };
-  }
-  function matchPool() {
-    var out = (S.items || []).slice(), seen = {};
-    out.forEach(function (i) { if (i.kind === "property" && i.publishedPropId) seen[i.publishedPropId] = 1; });
-    (S.props || []).forEach(function (p) {
-      if (!p || p.status !== "published" || seen[p.id]) return;
-      out.push(propAsItem(p));
-    });
-    return out;
-  }
-
   var MATCH = (function () {
     var BUDGET_TOL = 0.15, AREA_TOL = 0.20, NEAR_TOL = 0.45, MAX_ROWS = 6;
     function one(buyer, prop) {
@@ -3818,9 +3964,25 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     return { one: one, forBuyer: forBuyer, forProp: forProp, BUDGET_TOL: BUDGET_TOL, AREA_TOL: AREA_TOL };
   })();
 
+  /* العقارات المنشورة بتدخل المطابقة زي عناصر بياناتي بالظبط — من غير ما المكتب يكررها */
+  function propAsItem(p) {
+    return { id: p.id, kind: "property", __prop: true, type: p.type, purpose: p.purpose,
+      price: p.price, area: p.area, rooms: p.rooms, baths: p.baths, gov: p.gov, district: p.district,
+      title: p.title, desc: p.desc, images: p.images || [], status: p.status, publishedPropId: p.id,
+      floor: p.floor, finish: p.finish, lat: p.lat, lng: p.lng };
+  }
+  function matchPool() {
+    var out = (S.items || []).slice(), seen = {};
+    out.forEach(function (i) { if (i.kind === "property" && i.publishedPropId) seen[i.publishedPropId] = 1; });
+    (S.props || []).forEach(function (p) {
+      if (!p || p.status !== "published" || seen[p.id]) return;
+      out.push(propAsItem(p));
+    });
+    return out;
+  }
+
   /* لينك العقار: بيتولد بس لو العقار منشور في السوق (بياخد رقم الإعلان المنشور) */
   function marketLinkFor(it) {
-    if (window.DEMO_MODE && it && it.publishedPropId) return location.origin + location.pathname + "#/aqar/" + encodeURIComponent(it.publishedPropId);
     if (!it || it.status !== "published" || !it.publishedPropId) return "";
     return "https://aqar-og.netlify.app/p/" + encodeURIComponent(it.publishedPropId);
   }
@@ -3839,13 +4001,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       : ICONS.logo;
     var meta = [(p.area ? UI.num(p.area) + " م²" : ""), (p.rooms ? UI.num(p.rooms) + " غرف" : ""), mTxt(p.floor)].filter(Boolean).join(" · ");
     var link = marketLinkFor(p);
-    return '<div class="m-srow" data-id="' + esc(p.id) + '" onclick="O.openItemEl(this)">' +
+    return '<div class="m-srow" data-id="' + esc(p.id) + '" data-prop="' + (p.__prop ? "1" : "0") + '" onclick="O.openItemEl(this)">' +
       '<div class="th">' + img + "</div>" +
       '<div class="b">' +
       '<div class="line1"><div class="t">' + esc(propTitle(p)) + "</div>" +
       '<span class="m-pill ' + (m.exact ? "full" : "near") + '">' + (m.exact ? "مطابق" : "قريب") + "</span></div>" +
       '<div class="p">' + (p.price ? money(p.price) + " جنيه" : "السعر مش متحدد") + "</div>" +
-      '<div class="m">' + esc(meta || "—") +
+      '<div class="m">' + esc(meta || "—") + " " +
       (link ? '<span class="m-tag on">ليه لينك</span>' : '<span class="m-tag off">مش منشور</span>') + "</div>" +
       "</div>" +
       '<div class="chev">' + M_CHEV + "</div>" +
@@ -3944,16 +4106,6 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       var ms = MATCH.forBuyer(b, matchPool());
       return { b: b, m: ms, exact: ms.filter(function (x) { return x.exact; }).length };
     });
-    if (window.DEMO_MODE) {
-      var F = window.DEMO.filters();
-      rows = rows.filter(function (r) {
-        var b = r.b;
-        if (F.district && mTxt(b.district) !== F.district) return false;
-        if (F.type && mTxt(b.wantType) !== F.type) return false;
-        if (F.budget && mNum(b.budget) > Number(F.budget)) return false;
-        return true;
-      });
-    }
     rows.sort(function (x, y) {
       if ((y.exact > 0 ? 1 : 0) !== (x.exact > 0 ? 1 : 0)) return (y.exact > 0 ? 1 : 0) - (x.exact > 0 ? 1 : 0);
       if (y.exact !== x.exact) return y.exact - x.exact;
@@ -3974,14 +4126,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<div class="b"><div class="n">' + esc(b.name || "مشتري") +
         (reqState(b) === "talking" ? ' <span class="m-pill talk">بيتكلم</span>' : "") + "</div>" +
         '<div class="m">' + esc(meta || "بيدور على عقار") + "</div>" +
-        (window.DEMO_MODE && r.m[0] ? '<div class="m rz">' + esc(window.DEMO.reason(r.m[0])) + "</div>" : "") +
         '<div class="m f">' + esc(fTxt) + "</div></div>" + pill +
         (r.m.length ? "" : '<button class="m-mkt" data-id="' + esc(b.id) + '" onclick="event.stopPropagation();O.marketForBuyerEl(this)">دوّر في السوق</button>') +
         '<div class="chev" style="flex:0 0 auto;color:#6b5c3d;display:grid;place-items:center">' + M_CHEV + "</div>" +
         "</div>";
     }).join("");
     el("app").innerHTML = dataHeader(o.name || "بياناتي", "طلبات المشتريين وعقاراتك — تظهر لك أنت بس", false) +
-      '<div class="wrap">' + tabsHTML("match") + (window.DEMO_MODE ? window.DEMO.filterBarHTML() : "") +
+      '<div class="wrap">' + tabsHTML("match") +
       (due.length ? dueBlockHTML(due) : "") +
       '<div class="m-strip"><span><b>' + UI.num(rows.length) + "</b> " + (rows.length === 1 ? "طلب مفتوح" : "طلبات مفتوحة") + "</span><span><b>" + UI.num(withMatch) + "</b> منهم ليهم عقارات</span></div>" +
       (rows.length ? list : '<div class="empty"><b>مفيش طلبات مفتوحة</b>سجّل طلب مشتري من تبويب «مشتريين».</div>') +
@@ -4550,6 +4701,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (it.status === "published" && it.publishedPropId) { UI.toast("العنصر ده منشور في السوق خلاص"); return; }
     if (!(S.office && S.office.status === "active")) { UI.toast("الحساب لسه مش مفعّل — النشر بيفتح بعد التفعيل"); return; }
     if (!it.images || !it.images.length) { UI.toast("ضيف صورة واحدة على الأقل قبل النشر"); return; }
+    if (it.images.length > imgLimit()) { UI.toast("الباقة الحالية بتسمح بـ" + UI.num(imgLimit()) + " صور للإعلان — شيل " + UI.num(it.images.length - imgLimit()) + " صورة من العنصر الأول"); return; }
     UI.confirmBox("النشر بيخصم إعلان من رصيدك ويظهر العنصر في السوق. نكمل؟", "نشر", false).then(function (ok) {
       if (!ok) return;
       var data = {
@@ -4558,7 +4710,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         gov: it.gov, district: it.district, country: "مصر",
         lat: it.lat, lng: it.lng,
         title: itemTitle(it), desc: itemDesc(it),
-        images: it.images, floor: it.floor || "", finish: it.finish || "",
+        images: it.images.slice(0, imgLimit()), floor: it.floor || "", finish: it.finish || "",
         featured: false, status: "published"
       };
       DB.createProperty(S.uid, S.office, data).then(function (r) {
@@ -4571,6 +4723,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           return loadItems().then(function () { itemScreen(it.id); });
         });
       }).catch(function (e) {
+        if (e && e.message === "SUB_EXPIRED") UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة.");
         if (e && e.message === "NO_CREDIT") UI.toast("مفيش رصيد إعلانات في حسابك — اشترِ باقة من صفحة الباقات.");
         else if (e && e.message === "CREDIT_EXPIRED") UI.toast("رصيدك انتهت صلاحيته — اشترِ باقة جديدة.");
         else if (e && e.message === "FEATURED_LIMIT") UI.toast("وصلت لحد العقارات المميزة في باقتك");
@@ -4629,11 +4782,12 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         '<div class="wrap">' +
         '<div class="contact"><div class="metarow"><span>الاسم</span><b>' + esc(o.name || "—") + "</b></div>" +
         '<div class="metarow"><span>الموبايل</span><b>' + esc(o.phone || "—") + "</b></div>" +
-        '<div class="metarow"><span>نوع الحساب</span><b>فرد — عقار واحد</b></div></div>' +
+        '<div class="metarow"><span>نوع الحساب</span><b>فرد — ' + UI.num(FREE_ADS) + ' إعلانات</b></div></div>' +
         '<div class="upsell"><b>عندك كود تفعيل؟</b><span>حوّل حسابك لمكتب: لينك خاص، عقارات أكتر، إحصائيات، وباقات.</span>' +
         '<button class="btn-gold" onclick="location.href=\'login.html?upgrade=1\'">تحويل لمكتب</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/data\')">بياناتي</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
+        '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/chats\')">المحادثات</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-gold" onclick="O.go(\'#/plans\')">الباقات والرصيد</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/hidden\')">العقارات المخفية</button></div>' +
         '<div class="actions" style="grid-template-columns:1fr"><button class="btn-del" onclick="O.logout()">تسجيل الخروج</button></div>' +
@@ -4644,13 +4798,15 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     el("app").innerHTML = header("حسابي", o.name || "") +
       '<div class="wrap">' +
       '<div class="contact"><div class="metarow"><span>اسم ' + orgWord() + '</span><b>' + esc(o.name || "—") + "</b></div>" +
+      '<div class="metarow"><span>الاشتراك</span><b>' + (subActive(o) ? ("ساري لحد " + esc(UI.fmtDate(o.subUntil) || "—")) : "منتهي — جدّد من الإدارة") + "</b></div>" +
       '<div class="metarow"><span>لينك ' + orgWord() + '</span><b style="font-size:12px;word-break:break-all">' + esc(link) + "</b></div>" +
       '<div class="metarow"><span>واتساب</span><b>' + esc(o.whatsapp || "—") + "</b></div>" +
       '<div class="metarow"><span>تليفون</span><b>' + esc(o.phone || "—") + "</b></div></div>" +
-      '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.copyLink(\'' + link + '\')">انسخ لينك ' + orgWord() + '</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/profile\')">تعديل الاسم والواتساب والتليفون</button></div>' +
+      '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.copyLink(\'' + link + '\')">انسخ لينك ' + orgWord() + '</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/data\')">بياناتي</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/leads\')">الطلبات</button></div>' +
+        '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/chats\')">المحادثات</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/plans\')">الباقات والاشتراك</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.go(\'#/hidden\')">العقارات المخفية</button></div>' +
       '<div class="actions" style="grid-template-columns:1fr"><button class="btn-edit" onclick="O.openMarket()">افتح صفحة السوق</button></div>' +
@@ -4723,7 +4879,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (h.indexOf("#/map") === 0) { mapView(); window.scrollTo(0, 0); return; }
     var n = h.match(/^#\/new(\/2)?/);
     if (n) { if (n[1]) postStep2View(); else newView(); window.scrollTo(0, 0); return; }
-    var m = h.match(/^#\/aqar\/([A-Za-z0-9_-]+)/);
+    var m = h.match(/^#\/aqar\/([A-Za-z0-9]+)/);
     if (m) { el("app").innerHTML = detailView(m[1]); bindGal(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/data/map") === 0) { itemsMapView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/data/item") === 0) {
@@ -4737,11 +4893,13 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     if (h.indexOf("#/data/new") === 0) { itemFormView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/data") === 0) { itemsView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/leads") === 0) { leadsOfficeView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/chats") === 0) { chatsOfficeView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/room/") === 0) { chatRoomView(h.split("/")[2] || ""); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/market/map") === 0) { marketMapView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/market") === 0) { marketView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/stats") === 0) { statsView(); window.scrollTo(0, 0); return; }
-    if (h.indexOf("#/profile") === 0) { profileEditView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/account") === 0) { accountView(); window.scrollTo(0, 0); return; }
+    if (h.indexOf("#/profile") === 0) { profileEditView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/plans") === 0) { plansView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/hidden") === 0) { hiddenView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/filter") === 0) { document.body.className = "hasnav"; listView(); return; }
@@ -4784,17 +4942,17 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     draft: null,
     go: function (h) { if (location.hash === h) render(); else location.hash = h; },
     saveProfile: function () {
-      var n = el("pf_name"), w = el("pf_wa"), ph = el("pf_ph"), err = el("pf_err");
+      var n = el("pf_name"), w = el("pf_wa"), p = el("pf_ph"), err = el("pf_err");
       var name = (n && n.value || "").trim();
       var wa = (w && w.value || "").replace(/[^0-9]/g, "");
-      var tel = (ph && ph.value || "").replace(/[^0-9]/g, "");
+      var ph = (p && p.value || "").replace(/[^0-9]/g, "");
       var probs = [];
       if (!name) probs.push("اسم " + orgWord());
       if (name.length > 80) probs.push("الاسم أطول من ٨٠ حرف");
       if (wa && (wa.length < 10 || wa.length > 15)) probs.push("رقم واتساب صح");
-      if (tel && (tel.length < 8 || tel.length > 15)) probs.push("رقم تليفون صح");
+      if (ph && (ph.length < 8 || ph.length > 15)) probs.push("رقم تليفون صح");
       if (probs.length) { if (err) { err.innerHTML = "ناقص: " + probs.join(" · "); err.className = "err show"; } return; }
-      DB.updateOffice(S.uid, { name: name, whatsapp: wa, phone: tel }).then(function () {
+      DB.updateOffice(S.uid, { name: name, whatsapp: wa, phone: ph }).then(function () {
         return DB.getOffice(S.uid);
       }).then(function (o) {
         if (o) { S.office = o; O.office = o; }
@@ -4802,6 +4960,85 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         location.hash = "#/account";
       }).catch(function (e) { UI.toast(AUTH.arError(e)); });
     },
+    billing: function (b) { S.billing = b; plansView(); },
+    back: function () { goBack(); },
+    newView: function () { newView(); },
+    onSearch: function (v) {
+      S.state.q = v;
+      var pos = (el("q") || {}).selectionStart;
+      listView();
+      var q2 = el("q");
+      if (q2) { q2.focus(); if (pos != null) q2.setSelectionRange(pos, pos); }
+    },
+    setType: function (t, inSheet) { S.state.type = t; if (inSheet) listView(); else listView(); },
+    setDistrict: function (v) { S.state.district = v; },
+    resetFilters: function () { S.state = { q: "", type: "الكل", district: "الكل", pmin: "", pmax: "", amin: "", amax: "", sort: "new" }; O.state = S.state; O.closeSheet(); },
+    closeSheet: function () { location.hash = "#/"; },
+    openRoom: function (id) { location.hash = "#/room/" + id; },
+    sendRoom: sendRoom,
+    startPost: function () {
+      if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); location.hash = "#/plans"; return; }
+      if (isOfficeAcc(S.office) && !subActive(S.office)) { UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة وترجع تنشر براحتك."); return; }
+      if (isIndividual() && S.props.length >= FREE_ADS) { UI.toast("حساب الفرد بيسمح بـ" + UI.num(FREE_ADS) + " إعلانات. عايز أكتر؟ خد باقة."); return; }
+      S.editingId = null; S.draft = newDraft(); S.itemDraft = null; O.itemDraft = null; location.hash = "#/new";
+      /* حد الصور بيتحدّث من الرصيد الحالي كل مرة يفتح الإضافة */
+      DB.creditImgLimit(S.uid).then(function (lim) {
+        lim = lim || 5;
+        if (lim !== S.imgLimit) { S.imgLimit = lim; if (location.hash === "#/new") newView(); }
+      }).catch(function () {});
+    },
+    pickType: function (t) { S.draft.type = t; newView(); },
+    pickPurpose: function (p) { S.draft.purpose = p; newView(); },
+    postNext: postNext,
+    publish: publish,
+    startEdit: function (id) {
+      if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); return; }
+      startEdit(id);
+    },
+    askDelete: function (id) {
+      if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); return; }
+      askDelete(id);
+    },
+    removeImg: function (i) { S.draft.images.splice(i, 1); postStep2View(); },
+    addImages: function (input) {
+      var files = Array.prototype.slice.call(input.files || []);
+      if (!files.length) return;
+      var room = imgLimit() - S.draft.images.length;
+      files = files.slice(0, room);
+      UI.toast("بيرفع " + UI.num(files.length) + " صورة…", 1600);
+      var chain = Promise.resolve();
+      files.forEach(function (f) {
+        chain = chain.then(function () {
+          return IMAGES.addImage(f).then(function (im) {
+            S.draft.images.push(im);
+            postStep2View();
+          }).catch(function (e) {
+            UI.toast("صورة اتشالت: " + (e.message || "خطأ"));
+          });
+        });
+      });
+      chain.then(function () {
+        postStep2View();
+        var eb = el("ierr");
+        if (eb) { eb.className = "err"; eb.textContent = ""; }
+        input.value = "";
+        UI.toast("اتضافت " + UI.num(files.length) + " صورة", 1800);
+      });
+    },
+    openLoc: openLoc,
+    filterLoc: filterLoc,
+    pickLoc: pickLoc,
+    closeLoc: closeLoc,
+    openMapPick: openMapPick,
+    useMapPick: useMapPick,
+    closeMapPick: closeMapPick,
+    locateMe: locateMe,
+    share: function (url, title) { UI.shareLink(url, title); },
+    shareEl: shareEl,
+    startEditEl: function (btn) { startEdit(btn.getAttribute("data-id") || ""); },
+    askDeleteEl: function (btn) { askDelete(btn.getAttribute("data-id") || ""); },
+    askSoldEl: function (btn) { askSold(btn.getAttribute("data-id") || ""); },
+    askReservedEl: function (btn) { askReserved(btn.getAttribute("data-id") || "", btn.getAttribute("data-r") === "1"); },
     saveDraft: function () {
       if (!S.draft) return;
       var btn = el("draftbtn");
@@ -4821,76 +5058,6 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         UI.toast(AUTH.arError(e));
       });
     },
-    billing: function (b) { S.billing = b; plansView(); },
-    back: function () { goBack(); },
-    newView: function () { newView(); },
-    onSearch: function (v) {
-      S.state.q = v;
-      var pos = (el("q") || {}).selectionStart;
-      listView();
-      var q2 = el("q");
-      if (q2) { q2.focus(); if (pos != null) q2.setSelectionRange(pos, pos); }
-    },
-    setType: function (t, inSheet) { S.state.type = t; if (inSheet) listView(); else listView(); },
-    setDistrict: function (v) { S.state.district = v; },
-    resetFilters: function () { S.state = { q: "", type: "الكل", district: "الكل", pmin: "", pmax: "", amin: "", amax: "", sort: "new" }; O.state = S.state; O.closeSheet(); },
-    closeSheet: function () { location.hash = "#/"; },
-    startPost: function () {
-      if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); location.hash = "#/plans"; return; }
-      if (isIndividual() && S.props.length >= 1) { UI.toast("حساب الأفراد بيسمح بعقار واحد. عايز تضيف أكتر؟ اشترك كمكتب"); return; }
-      S.editingId = null; S.draft = newDraft(); S.itemDraft = null; O.itemDraft = null; location.hash = "#/new";
-    },
-    pickType: function (t) { S.draft.type = t; newView(); },
-    pickPurpose: function (p) { S.draft.purpose = p; newView(); },
-    postNext: postNext,
-    publish: publish,
-    startEdit: function (id) {
-      if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); return; }
-      startEdit(id);
-    },
-    askDelete: function (id) {
-      if (isLocked()) { UI.toast("الحساب متوقف — برجاء الاشتراك"); return; }
-      askDelete(id);
-    },
-    removeImg: function (i) { S.draft.images.splice(i, 1); postStep2View(); },
-    addImages: function (input) {
-      var files = Array.prototype.slice.call(input.files || []);
-      if (!files.length) return;
-      var room = IMAGES.maxCount - S.draft.images.length;
-      files = files.slice(0, room);
-      UI.toast("بيرفع " + UI.num(files.length) + " صورة…");
-      var chain = Promise.resolve();
-      files.forEach(function (f) {
-        chain = chain.then(function () {
-          return IMAGES.addImage(f).then(function (im) {
-            S.draft.images.push(im);
-            postStep2View();
-          }).catch(function (e) {
-            UI.toast("صورة اتشالت: " + (e.message || "خطأ"));
-          });
-        });
-      });
-      chain.then(function () {
-        postStep2View();
-        var eb = el("ierr");
-        if (eb) { eb.className = "err"; eb.textContent = ""; }
-        input.value = "";
-      });
-    },
-    openLoc: openLoc,
-    filterLoc: filterLoc,
-    pickLoc: pickLoc,
-    closeLoc: closeLoc,
-    openMapPick: openMapPick,
-    useMapPick: useMapPick,
-    closeMapPick: closeMapPick,
-    locateMe: locateMe,
-    share: function (url, title) { UI.shareLink(url, title); },
-    shareEl: shareEl,
-    startEditEl: function (btn) { startEdit(btn.getAttribute("data-id") || ""); },
-    askDeleteEl: function (btn) { askDelete(btn.getAttribute("data-id") || ""); },
-    askSoldEl: function (btn) { askSold(btn.getAttribute("data-id") || ""); },
-    askReservedEl: function (btn) { askReserved(btn.getAttribute("data-id") || "", btn.getAttribute("data-r") === "1"); },
     publishDraftEl: function (btn) {
       var id = btn.getAttribute("data-id") || "";
       btn.disabled = true; btn.textContent = "بينشر…";
@@ -4901,6 +5068,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         UI.toast("تم نشر العقار");
       }).catch(function (e) {
         btn.disabled = false; btn.textContent = "نشر الآن";
+        if (e && e.message === "SUB_EXPIRED") UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة.");
         if (e && e.message === "NO_CREDIT") UI.toast("مفيش رصيد إعلانات — اشترِ باقة من صفحة الباقات.");
         else if (e && e.message === "CREDIT_EXPIRED") UI.toast("صلاحية الرصيد انتهت — اشترِ باقة جديدة.");
         else if (e && e.message === "NOT_ACTIVE") UI.toast("الحساب لسه مش مفعّل — العقار هينشر بعد تفعيل الاشتراك.");
@@ -4919,6 +5087,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           UI.toast("اتجدد الإعلان");
         }).catch(function (e) {
           btn.disabled = false; btn.textContent = "تجديد الإعلان (بخصم إعلان من الرصيد)";
+          if (e && e.message === "SUB_EXPIRED") UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة.");
           if (e && e.message === "NO_CREDIT") UI.toast("مفيش رصيد إعلانات — اشترِ باقة من صفحة الباقات.");
           else if (e && e.message === "CREDIT_EXPIRED") UI.toast("صلاحية الرصيد انتهت — اشترِ باقة جديدة.");
           else UI.toast(AUTH.arError(e));
@@ -4989,7 +5158,11 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     itemPickType: function (t) { S.itemDraft[isBuyer(S.itemDraft) ? "wantType" : "type"] = t; itemFormView(); },
     itemPickPurpose: function (p) { S.itemDraft.purpose = p; itemFormView(); },
     saveItem: saveItem,
-    openItemEl: function (btn) { location.hash = "#/data/item?id=" + (btn.getAttribute("data-id") || ""); },
+    openItemEl: function (btn) {
+      var id = btn.getAttribute("data-id") || "";
+      if (btn.getAttribute("data-prop") === "1") { location.hash = "#/aqar/" + id; return; }
+      location.hash = "#/data/item?id=" + id;
+    },
     editItemEl: function (btn) {
       var id = btn.getAttribute("data-id") || "";
       var it = null;
@@ -5110,6 +5283,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         hiddenView();
       }).catch(function (e) {
         btn.disabled = false;
+        if (e && e.message === "SUB_EXPIRED") UI.toast("اشتراك المكتب منتهي — جدّد الاشتراك من الإدارة.");
         if (e && e.message === "NO_CREDIT") UI.toast("مفيش رصيد إعلانات — اشترِ باقة من صفحة الباقات.");
         else if (e && e.message === "FEATURED_LIMIT") UI.toast("وصلت لحد العقارات المميزة في باقتك");
         else UI.toast(AUTH.arError(e));
@@ -5125,6 +5299,17 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 
   /* ---------------- الإقلاع ---------------- */
   function boot() {
+    /* حرس: لو الصفحة فضلت على «بيحمّل البيانات» (شبكة بطيئة أو جلسة لسه بتفتح) منعرضش شاشة ميتة */
+    var bootWatch = setTimeout(function () {
+      var app = el("app");
+      if (app && app.getAttribute("data-booted") !== "1") {
+        app.innerHTML = '<div class="wrap"><div class="empty"><b>الصفحة واخدة وقت أطول من المعتاد</b>' +
+          '<span>البيانات لسه مجتش. جرّب تحديث الصفحة.</span>' +
+          '<button class="btn-gold" onclick="location.reload()">إعادة المحاولة</button></div></div>';
+      }
+    }, 15000);
+    function booted() { clearTimeout(bootWatch); var a = el("app"); if (a) a.setAttribute("data-booted", "1"); }
+    window.__booted = booted;
     if (!window.FB_READY && !window.DEMO_MODE) {
       el("app").innerHTML = '<div class="wrap"><div class="empty"><b>الإعدادات ناقصة</b>' + esc(window.FB_ERROR || "") + "</div></div>";
       return;
@@ -5139,9 +5324,20 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         }
         S.office = office;
         O.office = office;
-        return DB.sweepExpired(u.uid).catch(function () { return 0; }).then(function () {
-          return DB.listMine(u.uid);
-        }).then(function (list) {
+        /* حساب الفرد: الـ٣ إعلانات المجانية بتتمنح مرة واحدة قبل تحميل الرصيد */
+        return (office.type === "individual" && office.freeGranted !== true
+            ? DB.grantFreeBatch(u.uid).catch(function () { return false; })
+            : Promise.resolve(false))
+          .then(function (granted) {
+            if (!granted) return null;
+            return DB.getOffice(u.uid).then(function (o2) {
+              if (o2) { S.office = o2; O.office = o2; }
+            });
+          })
+          .then(function () { return DB.sweepExpired(u.uid).catch(function () { return 0; }); })
+          .then(function () {
+            return DB.listMine(u.uid);
+          }).then(function (list) {
           S.props = list;
           rebuildDistricts();
           /* عناصر بياناتي كمان — عليها بتتحسب تنبيهات المتابعة */
@@ -5152,10 +5348,15 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           return DB.listOfficeLeads(u.uid).catch(function () { return []; });
         }).then(function (leads) {
           S.oleads = leads || [];
+          return DB.creditImgLimit(u.uid).catch(function () { return 5; });
+        }).then(function (lim) {
+          S.imgLimit = lim || 5;
           render();
+          if (window.__booted) window.__booted();
         });
       }).catch(function (e) {
         el("app").innerHTML = '<div class="wrap"><div class="empty"><b>تعذر تحميل البيانات</b>' + esc(AUTH.arError(e)) + "</div></div>";
+        if (window.__booted) window.__booted();
       });
     });
     window.addEventListener("hashchange", render);
@@ -5177,7 +5378,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
 <script>
 /* تسجيل الـService Worker + شريط التحديث */
 (function () {
-  window.__BUILD = "20270101-1900";
+  window.__BUILD = "20270102-1330";
 
   /* منع إن رجوع المتصفح يخرّج من التطبيق */
   (function () {
@@ -5614,135 +5815,6 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
   };
   window.MAPCARD = MC;
 })();
-
-</script>
-<script>
-/* بوابة الديمو: شاشة دخول بزرار واحد + شريط «نسخة تجريبية» فيه «إعادة الضبط» + كارت «اعمل حساب مكتب» في آخر المحتوى */
-(function () {
-  var START_URL = "login.html?reg=office";
-
-  var css = document.createElement("style");
-  css.textContent =
-    "#demoGate{position:fixed;inset:0;z-index:400;background:radial-gradient(120% 90% at 50% 0%,#1d2a22 0%,#0b0f0c 60%,#070a08 100%);" +
-    "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 22px;text-align:center;" +
-    "font-family:Cairo,system-ui,sans-serif;color:#f4efe2;transition:opacity .28s ease}" +
-    "#demoGate.hide{opacity:0;pointer-events:none}" +
-    "#demoGate .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:22px;color:#e9c877}" +
-    "#demoGate .dot{width:9px;height:9px;border-radius:50%;background:#e9c877;box-shadow:0 0 0 5px rgba(233,200,119,.14)}" +
-    "#demoGate h1{margin:6px 0 0;font-size:27px;line-height:1.45;font-weight:900}" +
-    "#demoGate p{margin:0;font-size:14.5px;line-height:1.8;color:#b9b3a2;max-width:420px}" +
-    "#demoGate .go{margin-top:12px;width:100%;max-width:360px;height:56px;border:0;border-radius:16px;cursor:pointer;" +
-    "background:linear-gradient(180deg,#f0d18a,#d9b25f);color:#20180a;font-family:inherit;font-size:18px;font-weight:900;" +
-    "box-shadow:0 10px 26px rgba(217,178,95,.28)}" +
-    "#demoGate .go:active{transform:translateY(1px)}" +
-    "#demoGate .tiny{font-size:12px;color:#8d8878}" +
-    "#demoGate .feat{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}" +
-    "#demoGate .feat span{font-size:12px;font-weight:700;color:#cfc8b4;border:1px solid #2b332c;background:#141a15;border-radius:999px;padding:6px 11px}" +
-    "#demobar{position:fixed;inset-inline:0;bottom:0;z-index:130;display:flex;align-items:center;justify-content:space-between;gap:10px;" +
-    "padding:7px 12px;background:#171f18;border-top:1px solid #2b3a2c;font-family:Cairo,system-ui,sans-serif}" +
-    "#demobar .lb{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:#9fb8a3;min-width:0}" +
-    "#demobar .lb i{width:7px;height:7px;border-radius:50%;background:#6ee08a;flex:0 0 auto;font-style:normal}" +
-    "#demobar .lb b{color:#cfe6d3;font-weight:800}" +
-    "#demobar .sm{display:none}" +
-    "#demobar .lb em{display:block;font-style:normal;font-size:10.5px;color:#7f8f83;font-weight:600}" +
-    "#demobar .act{display:flex;gap:7px;flex:0 0 auto}" +
-    "#demobar a.start{text-decoration:none;background:linear-gradient(180deg,#f0d18a,#d9b25f);color:#20180a;font-weight:900;font-size:12.5px;" +
-    "border-radius:10px;padding:8px 13px;white-space:nowrap}" +
-    "#demobar button.rs{border:1px solid #3a4a3c;background:#101512;color:#a9c2ae;font-family:inherit;font-size:12px;font-weight:800;" +
-    "border-radius:10px;padding:8px 10px;cursor:pointer}" +
-    ".bnav{bottom:46px!important}#toast{bottom:140px!important}.cta{bottom:100px!important}" +
-    ".mappick{bottom:46px!important}.psheet{bottom:46px!important}body.hasnav .wrap{padding-bottom:172px!important}#app{padding-bottom:150px}" +
-    ".m-actbar{bottom:134px!important}.cta{bottom:134px!important}" +
-    "body.hasnav .fab{bottom:104px!important}" +
-    "@media (max-width:560px){" +
-    "#demobar{padding:6px 10px}" +
-    "#demobar .lg{display:none}#demobar .sm{display:inline}" +
-    "#demobar .lb{font-size:11px}" +
-    "#demobar a.start{font-size:12px;padding:7px 11px}" +
-    "#demobar button.rs{font-size:11.5px;padding:7px 9px}" +
-    ".bnav{bottom:48px!important}#toast{bottom:150px!important}.cta{bottom:108px!important}" +
-    ".mappick{bottom:48px!important}.psheet{bottom:48px!important}body.hasnav .wrap{padding-bottom:174px!important}#app{padding-bottom:150px}" +
-    ".m-actbar{bottom:136px!important}.cta{bottom:136px!important}" +
-    "body.hasnav .fab{bottom:106px!important}" +
-    "}";
-  document.head.appendChild(css);
-
-  var gate = document.createElement("div");
-  gate.id = "demoGate";
-  gate.innerHTML =
-    '<div class="brand"><span class="dot"></span>فرسان العقار</div>' +
-    '<h1>جرّب لوحة المكتب<br>من غير تسجيل ولا باسوورد</h1>' +
-    '<p>دي نسخة تجريبية كاملة ببيانات وهمية: عقارات، مشتريين، طلبات، ومطابقة. دوس على أي حاجة وجرّب بنفسك — مفيش أي بيانات حقيقية بتتأثر.</p>' +
-    '<div class="feat"><span>عقارات ونشر</span><span>طلبات مشتريين</span><span>مطابقة تلقائية</span><span>إحصائيات</span></div>' +
-    '<button class="go" id="demoGo">جرّب التطبيق</button>' +
-    '<div class="tiny">مفيش تسجيل · مفيش باسوورد · البيانات بتترجع زي الأول بأي تحديث للصفحة</div>';
-  document.body.appendChild(gate);
-
-  function closeGate() {
-    gate.classList.add("hide");
-    setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 320);
-  }
-  gate.querySelector("#demoGo").onclick = closeGate;
-
-  var bar = document.createElement("div");
-  bar.id = "demobar";
-  bar.innerHTML =
-    '<div class="lb"><i></i><span class="lg"><b>نسخة تجريبية</b> — جرّب براحتك، أي حاجة تعملها مش بتتحفظ<em>أول ما تعمل تحديث للصفحة بترجع زي الأول</em></span><span class="sm"><b>نسخة تجريبية</b> — أي حاجة تعملها مش بتتحفظ</span></div>' +
-    '<div class="act"><button class="rs" id="demoReset" title="رجّع البيانات زي الأول">إعادة الضبط</button></div>';
-  document.body.appendChild(bar);
-  bar.querySelector("#demoReset").onclick = function () { location.reload(); };
-
-  /* طريق التسجيل الحقيقي: بعد محتوى الديمو (آخر الصفحة)، مش في الشريط */
-  var CTA_ID = "demoSignupCta";
-  function ctaHTML() {
-    return '<div id="' + CTA_ID + '" style="margin:18px 0 26px;padding:16px;border:1px solid #3a4a3c;border-radius:16px;background:#101712;text-align:center">' +
-      '<div style="font-size:15px;font-weight:900;color:#e9c877;margin-bottom:4px">عايز تجرب على عقاراتك الحقيقية؟</div>' +
-      '<div style="font-size:12.5px;line-height:1.7;color:#a9b7ab;margin-bottom:12px">افتح حساب مكتب على فرسان العقار وابدأ تنشر إعلاناتك — بياناتك بتبقى على حسابك لوحده.</div>' +
-      '<a href="' + START_URL + '" style="display:inline-block;text-decoration:none;background:linear-gradient(180deg,#f0d18a,#d9b25f);color:#20180a;font-weight:900;font-size:14px;border-radius:12px;padding:12px 22px">اعمل حساب مكتب</a>' +
-      '</div>';
-  }
-  function ensureCta() {
-    var app = document.getElementById("app");
-    if (!app || !app.innerHTML || app.innerHTML.length < 200) return;
-    if (document.getElementById(CTA_ID)) return;
-    if (document.getElementById("demoGate")) return;
-    var wrap = document.createElement("div");
-    wrap.innerHTML = ctaHTML();
-    app.appendChild(wrap.firstChild);
-  }
-  var obs = new MutationObserver(function () { ensureCta(); });
-  function startObs() {
-    var app = document.getElementById("app");
-    if (!app) return;
-    obs.observe(app, { childList: true });
-    ensureCta();
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startObs);
-  else startObs();
-})();
-
-  /* خريطة الموقع في صفحة العقار */
-  (function () {
-    function initDetailMap() {
-      var box = document.getElementById("dmap");
-      if (!box || box.getAttribute("data-ready")) return;
-      var m = (location.hash || "").match(/#\/aqar\/([A-Za-z0-9_-]+)/);
-      if (!m) return;
-      var p = (window.DEMO && window.DEMO.props || []).filter(function (x) { return x.id === m[1]; })[0];
-      if (!p || typeof p.lat !== "number" || typeof p.lng !== "number") return;
-      if (!window.L) return;
-      box.setAttribute("data-ready", "1");
-      try {
-        var map = window.L.map(box, { zoomControl: false, attributionControl: false }).setView([p.lat, p.lng], 14);
-        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
-        window.L.marker([p.lat, p.lng]).addTo(map);
-        setTimeout(function () { map.invalidateSize(); }, 250);
-      } catch (e) {}
-    }
-    window.addEventListener("hashchange", function () { setTimeout(initDetailMap, 120); });
-    document.addEventListener("click", function () { setTimeout(initDetailMap, 150); }, true);
-    setTimeout(initDetailMap, 300);
-  })();
 
 </script>
 </body>
