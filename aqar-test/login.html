@@ -857,11 +857,22 @@ window.APP_CONFIG = {
   /* يحمي صفحة: لو مفيش مستخدم يروح للدخول */
   function requireUser() {
     return new Promise(function (resolve) {
+      /* الجلسة موجودة أصلاً: نحل فورًا بدل ما نستنى onAuthStateChanged */
+      var cur = auth().currentUser;
+      if (cur) { resolve(cur); return; }
+      var done = false;
       var un = auth().onAuthStateChanged(function (u) {
+        if (done) return;
+        done = true;
         un();
         if (!u) { location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search)); }
         else resolve(u);
       });
+      setTimeout(function () {
+        if (done) return;
+        var u2 = auth().currentUser;
+        if (u2) { done = true; try { un(); } catch (e) {} resolve(u2); }
+      }, 6000);
     });
   }
 
@@ -1815,7 +1826,7 @@ window.APP_CONFIG = {
       field("iphone", "الموبايل", { inputmode: "tel", dir: "ltr", ph: "01012345678" }) +
       field("remail", "الإيميل", { type: "email", inputmode: "email", dir: "ltr", autocomplete: "email", ph: "you@example.com" }) +
       field("rpass", "كلمة السر", { type: "password", dir: "ltr", autocomplete: "new-password", ph: "٨ حروف على الأقل" }) +
-      '<div class="note" style="font-size:12.5px;margin:4px 0 2px">حساب الفرد مجاني: عقار واحد بس، وبيظهر في السوق المفتوح. مفيش لينك مكتب ولا إحصائيات ولا باقات.</div>' +
+      '<div class="note" style="font-size:12.5px;margin:4px 0 2px">حساب الفرد: إعلاناتك بتظهر في السوق المفتوح. مفيش لينك مكتب ولا إحصائيات.</div>' +
       '<div class="err" id="err"></div>' +
       '<button class="authbtn" id="go">إنشاء حساب فردي</button>';
   }
