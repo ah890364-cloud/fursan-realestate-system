@@ -1034,6 +1034,26 @@ textarea.tin{height:88px;padding:10px 14px;line-height:1.6;resize:vertical}
 .chipstatus.gift{background:#132a33;color:#8fd8e0;border:1px solid #2b5c6b}
 .oexpiry{font-size:12px;color:#c8a765;font-weight:800;margin:-4px 0 10px}
 
+/* شارة «موثّق» */
+.vbadge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#C9A227,#8B6B14);color:#1a1400;font-weight:900;font-size:11.5px;padding:3px 9px;border-radius:999px;letter-spacing:.2px}
+.vbadge::before{content:"✓";font-weight:900}
+.card .vbadge{position:absolute;top:10px;left:10px;z-index:3}
+.dtitle .vbadge{vertical-align:middle;margin-inline-start:8px;font-size:12px}
+/* محادثة «أنا مهتم» */
+.chatwrap{display:flex;flex-direction:column;min-height:calc(100vh - 64px)}
+.chatprop{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.chatprop img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.chatprop .ct{font-weight:800;font-size:13.5px;line-height:1.4}
+.chatprop .cp{color:var(--sgold2,#C9A227);font-weight:900;font-size:13px}
+.msgs{flex:1;padding:14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.bub{max-width:78%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.6;word-break:break-word}
+.bub.me{align-self:flex-start;background:linear-gradient(135deg,#C9A227,#8B6B14);color:#1a1400;font-weight:700}
+.bub.them{align-self:flex-end;background:#1b1b1f;border:1px solid var(--line)}
+.bub .t{display:block;font-size:10.5px;opacity:.6;margin-top:4px}
+.chatin{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg,#0d0d10);position:sticky;bottom:0}
+.chatin input{flex:1;border-radius:12px;border:1px solid var(--line);background:#141418;color:#fff;padding:12px}
+.chatin button{border:0;border-radius:12px;background:linear-gradient(135deg,#C9A227,#8B6B14);color:#1a1400;font-weight:900;padding:0 18px}
+.chatwa{display:block;text-align:center;margin:10px 14px;padding:11px;border-radius:12px;border:1px solid #2b5c33;background:#12250f;color:#9fe0a8;font-weight:800;font-size:13.5px;text-decoration:none}
 /* اختيارات نوع الحساب + زرار واتساب */
 .waout{display:block;text-align:center;text-decoration:none;margin:0 0 16px;border:1px solid #2b5c33;background:#12250f;color:#9fe0a8;border-radius:12px;padding:11px 12px;font-size:13.5px;font-weight:800}
 .wabtn{margin-top:12px;border:1px solid #2b5c33;background:#12250f;color:#9fe0a8;border-radius:12px;padding:11px 12px;font-size:13.5px;font-weight:800}
@@ -2738,6 +2758,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
         : '<div class="noimg ph"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span>بدون صورة</span></div>') +
       '<span class="tag">' + esc(l.type) + (l.purpose ? " · " + esc(UI.purpose(l.purpose)) : "") + "</span>" +
       (l.images && l.images.length ? '<span class="pcount">' + l.images.length + (l.images.length === 1 ? " صورة" : " صور") + "</span>" : "") +
+      (l.verified ? '<span class="vbadge">موثّق</span>' : "") +
       (l.reserved ? '<span class="rsvd">محجوز</span>' : "") +
       "</div>" +
       '<div class="bd">' +
@@ -3023,7 +3044,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
           }).join("") + "</div>" : "") + "</div>"
         : '<div class="gal"><div class="noimg ph" style="aspect-ratio:16/10"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span>بدون صورة</span></div></div>') +
       '<div class="detailbody">' +
-      '<h1 class="dtitle">' + esc(l.title) + "</h1>" +
+      '<h1 class="dtitle">' + esc(l.title) + (l.verified ? ' <span class="vbadge">موثّق</span>' : "") + "</h1>" +
       '<div class="dprice">' + money(l.price) + " <small>جنيه</small>" + (l.reserved ? ' <span class="rsvd" style="position:static;display:inline-block;margin-inline-start:8px">محجوز</span>' : "") + "</div>" +
       '<div class="addr">' + esc(l.district || "") + " — " + esc(l.type) + (l.purpose ? " " + esc(UI.purpose(l.purpose)) : "") + " · كود " + esc(l.ref) + "</div>" +
       '<div class="actions" style="grid-template-columns:1fr 1fr">' +
@@ -3034,7 +3055,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       '<h3 class="sec">الوصف</h3><p class="desc">' + esc(l.desc || "—") + "</p>" +
       (typeof l.lat === "number" ? '<h3 class="sec">الموقع</h3><div id="dmap" style="height:220px;border-radius:16px;overflow:hidden;border:1px solid var(--line)"></div>' : "") +
       "</div></div>" +
-      '<div class="cta"><button class="btn-interest" data-id="' + esc(l.id) + '" onclick="M.openLeadEl(this)">أنا مهتم</button></div>';
+      '<div class="cta"><button class="btn-interest" data-id="' + esc(l.id) + '" onclick="M.interestEl(this)">أنا مهتم</button></div>';
   }
 
   function bindDetailMap(l) {
@@ -3163,6 +3184,174 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     var st = S.state || {};
     return !!(String(st.q || "").trim() || (st.type && st.type !== "الكل") || (st.gov && st.gov !== "الكل") || st.district || st.pmin || st.pmax || st.amin || st.amax);
   }
+
+  /* ================= محادثة «أنا مهتم» =================
+     المشتري مش بيسجل حساب: بيدخل اسمه ورقمه مرة واحدة، والمحادثة بتتفتح على طول.
+     معرّف المحادثة = رقم الإعلان + رقم تليفونه، فلو رجع بنفس الرقم بيلاقي محادثته. */
+  var BUYER_KEY = "fursan_buyer";
+  var CHATS_KEY = "fursan_chats";
+  function buyerInfo() {
+    try { return JSON.parse(localStorage.getItem(BUYER_KEY) || "null"); } catch (e) { return null; }
+  }
+  function saveBuyer(name, phone) {
+    try { localStorage.setItem(BUYER_KEY, JSON.stringify({ name: name, phone: phone })); } catch (e) {}
+  }
+  function phoneDigits(v) { return String(v || "").replace(/[^0-9]/g, ""); }
+  /* توكن عشوائي لكل (إعلان + متصفح): مفيش حد يقدر يخمّنه حتى لو عارف رقم الإعلان والتليفون */
+  function allChats() {
+    try { return JSON.parse(localStorage.getItem(CHATS_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function chatTokenFor(propId, create) {
+    var m = allChats();
+    if (m[propId] && m[propId].token) return m[propId].token;
+    if (!create) return null;
+    var tok = "";
+    try {
+      var a = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(a);
+      tok = Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    } catch (e) {
+      tok = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    }
+    m[propId] = { token: tok, at: Date.now() };
+    try { localStorage.setItem(CHATS_KEY, JSON.stringify(m)); } catch (e) {}
+    return tok;
+  }
+  function fmtTime(ts) {
+    try {
+      var d = ts && ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return ""; }
+  }
+
+  function interestSheet(l) {
+    var old = document.getElementById("leadbd");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var b = buyerInfo() || {};
+    var bd = document.createElement("div");
+    bd.className = "backdrop"; bd.id = "leadbd";
+    bd.onclick = function (e) { if (e.target === bd) M.closeLead(); };
+    bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="sheethead"><b>أنا مهتم</b><button class="sheetx" onclick="M.closeLead()" aria-label="إغلاق">×</button></div>' +
+      '<div class="sheetbody">' +
+      '<div class="lprop">' + esc(l.title) + ' · كود ' + esc(l.ref || "") + '</div>' +
+      '<p class="note" style="margin:0 0 10px">اكتب اسمك ورقمك مرة واحدة، وهتفتح محادثة عن الوحدة دي على طول.</p>' +
+      '<span class="flabel">الاسم</span><input class="srch" id="lName" placeholder="اسمك" autocomplete="name" value="' + esc(b.name || "") + '">' +
+      '<span class="flabel">رقم التليفون</span><input class="srch" id="lPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="tel" value="' + esc(b.phone || "") + '">' +
+      '<div class="err" id="lErr"></div>' +
+      '<button class="btn-interest" id="lSend" onclick="M.startChat()">افتح المحادثة</button>' +
+      '</div></div>';
+    document.body.appendChild(bd);
+    window.__leadProp = l;
+    var f = document.getElementById("lName");
+    if (f) f.focus();
+    try { if (!(history.state && history.state.lead)) history.pushState({ lead: 1 }, "", location.hash); } catch (e) {}
+  }
+
+  function startChat() {
+    var l = window.__leadProp || {};
+    var name = (el("lName").value || "").trim();
+    var phone = phoneDigits(el("lPhone").value);
+    var box = el("lErr");
+    if (name.length < 2) { box.textContent = "اكتب اسمك"; box.className = "err show"; return; }
+    if (phone.length < 8 || phone.length > 15) { box.textContent = "اكتب رقم تليفون صح"; box.className = "err show"; return; }
+    saveBuyer(name, phone);
+    chatTokenFor(l.id, true);
+    M.closeLead();
+    location.hash = "#/chat/" + l.id;
+  }
+
+  function chatShell(l) {
+    var b = buyerInfo() || {};
+    var first = l.images && l.images.length ? l.images[0] : null;
+    return header("محادثة", l.title || "", true) +
+      '<div class="chatwrap">' +
+      '<div class="chatprop">' + (first ? '<img src="' + esc(IMAGES.src(first, 200)) + '" alt="">' : "") +
+        '<div><div class="ct">' + esc(l.title || "") + (l.verified ? ' <span class="vbadge">موثّق</span>' : "") + '</div>' +
+        '<div class="cp">' + money(l.price) + ' جنيه · كود ' + esc(l.ref || "") + '</div></div></div>' +
+      '<div class="msgs" id="msgs"><div class="note" style="text-align:center">بيحمّل المحادثة…</div></div>' +
+      '<div class="chatin"><input id="msgIn" placeholder="اكتب رسالتك…" maxlength="1000" onkeydown="if(event.key===\'Enter\')M.sendMsg()"><button onclick="M.sendMsg()">إرسال</button></div>' +
+      '</div>';
+  }
+
+  function chatView(propId) {
+    var l = null;
+    (S.props || []).forEach(function (x) { if (x.id === propId) l = x; });
+    if (!l) { location.hash = "#/"; return; }
+    var b = buyerInfo();
+    if (!b || !b.phone) { location.hash = "#/aqar/" + propId; setTimeout(function () { interestSheet(l); }, 400); return; }
+    el("app").innerHTML = chatShell(l);
+    document.body.className = "";
+    var db = window.FB.db;
+    var chatId = chatTokenFor(propId, true);
+    var chatRef = db.collection("chats").doc(chatId);
+    window.__chat = { id: chatId, ref: chatRef, prop: l, phone: phoneDigits(b.phone), name: b.name, unsub: null };
+
+    chatRef.get().then(function (snap) {
+      if (!snap.exists) {
+        return chatRef.set({
+          token: chatId,
+          propertyId: propId,
+          propertyTitle: String(l.title || "").slice(0, 160),
+          propertyImage: (l.images && l.images[0]) ? String(IMAGES.src(l.images[0], 400)) : "",
+          price: Number(l.price) || 0,
+          ref: String(l.ref || ""),
+          buyerName: String(b.name || "").slice(0, 40),
+          buyerPhone: phoneDigits(b.phone),
+          officeId: l.officeId || "",
+          ownerType: l.ownerType || "office",
+          lastMessage: "",
+          lastAt: window.FB.ts(),
+          unreadOwner: 0,
+          createdAt: window.FB.ts(),
+          updatedAt: window.FB.ts()
+        });
+      }
+    }).then(function () { listenChat(); }).catch(function (e) {
+      var m = el("msgs"); if (m) m.innerHTML = '<div class="note" style="color:#ff9a9a">' + esc(AUTH.arError(e)) + "</div>";
+    });
+
+    function listenChat() {
+      if (window.__chat.unsub) window.__chat.unsub();
+      window.__chat.unsub = chatRef.collection("messages").orderBy("at", "asc").limit(200)
+        .onSnapshot(function (q) {
+          var box = el("msgs");
+          if (!box) return;
+          if (!q.size) {
+            box.innerHTML = '<div class="note" style="text-align:center">ابدأ المحادثة — اسأل عن الوحدة أو اطلب معاينة.</div>';
+            return;
+          }
+          box.innerHTML = q.docs.map(function (d) {
+            var v = d.data() || {};
+            var mine = v.from === "buyer";
+            return '<div class="bub ' + (mine ? "me" : "them") + '">' + esc(v.text || "") +
+              '<span class="t">' + esc(fmtTime(v.at)) + "</span></div>";
+          }).join("");
+          box.scrollTop = box.scrollHeight;
+        }, function () {});
+    }
+  }
+
+  function sendMsg() {
+    var c = window.__chat;
+    var inp = el("msgIn");
+    if (!c || !inp) return;
+    var text = String(inp.value || "").trim();
+    if (!text) return;
+    inp.value = "";
+    var db = window.FB.db;
+    var msgId = db.collection("chats").doc(c.id).collection("messages").doc().id;
+    db.collection("chats").doc(c.id).collection("messages").doc(msgId).set({
+      from: "buyer", text: text.slice(0, 1000), at: window.FB.ts(), phone: c.phone
+    }).then(function () {
+      return db.collection("chats").doc(c.id).update({
+        lastMessage: text.slice(0, 120),
+        lastAt: window.FB.ts(),
+        unreadOwner: window.FB.inc(1),
+        updatedAt: window.FB.ts()
+      });
+    }).catch(function (e) { UI.toast(AUTH.arError(e)); });
+  }
+
   function render() {
     var tt = document.getElementById("toast"); if (tt) { tt.className = "toast"; }
     var h = location.hash || "#/";
@@ -3185,6 +3374,7 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
       window.scrollTo(0, 0);
       return;
     }
+    if (h.indexOf("#/chat/") === 0) { chatView(h.split("/")[2] || ""); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/fursan") === 0) { fursanView(); window.scrollTo(0, 0); return; }
     if (h.indexOf("#/filter") === 0) { document.body.className = "hasnav"; listView(); return; }
     document.body.className = "hasnav";
@@ -3295,6 +3485,16 @@ window.EG = EG; window.EG_GOVS = Object.keys(EG); window.POST_TYPES = POST_TYPES
     toggleFav: toggleFav,
     share: function (url, title) { UI.shareLink(url, title); },
     openLeadEl: function (btn) { var id = btn.getAttribute("data-id") || ""; var l = null; (S.props || []).forEach(function (x) { if (x.id === id) l = x; }); if (l) leadSheet(l); },
+    interestEl: function (btn) {
+      var id = btn.getAttribute("data-id") || ""; var l = null;
+      (S.props || []).forEach(function (x) { if (x.id === id) l = x; });
+      if (!l) return;
+      var b = buyerInfo();
+      if (b && b.phone && chatTokenFor(id, false)) { location.hash = "#/chat/" + id; return; }
+      interestSheet(l);
+    },
+    startChat: startChat,
+    sendMsg: sendMsg,
     closeLead: function () { if (history.state && history.state.lead) { history.back(); return; } leadClose(); },
     sendLead: sendLead,
     toggleFavEl: function (btn) { toggleFav(btn.getAttribute("data-id") || ""); },
